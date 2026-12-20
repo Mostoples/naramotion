@@ -129,18 +129,18 @@ const T = {id:"root",k:"root",n:"NaraMotion",d:"A low-cost platform that records
   {id:"q-lic",k:"concern",n:"Read every term",q:"“Gated weights, HF token, SAM licence… read every term!”"},
   {id:"x-lic",k:"conflict",n:"Non-commercial terms vs funding",d:"Several models and datasets allow only non-commercial use. That fits NaraMotion today but limits how the project can be funded later."}]},
  {id:"plat",k:"branch",b:"plat",n:"Platform & suit",d:"naramotion.web.app: a static web app. AI runs in the browser, so a learner’s video stays on the device.",c:[
-  {id:"studio",k:"thing",n:"Studio",d:"Replays 3D motion (AIST++ and Balinese movements reconstructed with fingers) and shows all ten sensor streams; records sessions."},
+  {id:"studio",k:"thing",n:"Studio",d:"Replays 3D motion with simulated 9-axis signals per body node. The live mode connects to the local SlimeVR Server and displays available tracker data; records sessions."},
   {id:"kelas",k:"thing",n:"Kelas Tari",d:"Camera AI names the movement, gives a 0–100 score and points to the joints to fix. Browser models: 98.0% (female set) and 88.5% (male set) test accuracy."},
   {id:"arsip",k:"thing",n:"Arsip",d:"The 24 Balinese basic movements as reference cards and animated 3D characters, with every source credited."},
   {id:"pipe",k:"thing",n:"AI pipeline",d:"MediaPipe 17 points → TCN in ONNX (3.65 MB female, 10.93 MB male ensemble) → DTW against 6 exemplars per movement → calibrated score."},
-  {id:"suit",k:"thing",n:"10-node GY-85 suit",d:"Head, torso, upper and lower arms, thighs, shins. ESP32-C3 + GY-85 (ADXL345, ITG-3205, HMC/QMC5883L), Madgwick fusion at 100 Hz, 26 kB/s for ten nodes.",c:[
-   {id:"q-suit",k:"concern",n:"Not built yet",q:"Designed and simulated, not yet built. Physical recordings are the next milestone."}]},
+  {id:"suit",k:"thing",n:"10-node sensor suit",d:"Design: ten ESP32-C3 + GY-85 9-DoF MARG body nodes, 100 Hz target with Madgwick fusion, and VR headset head tracking. The 16 Dec 2026 field test separately used ESP + MPU-6500 (6-axis) trackers, SlimeVR and 22.1–22.3 samples/s.",c:[
+   {id:"q-suit",k:"concern",n:"Early prototype",q:"Built on 12 Dec and first tested with Ekosdance dancers on 16 Dec. Upper-arm elevation correlation after DTW was 0.95 (Pendet), 0.75 (Saman) and 0.94 (Piring); MAE was 6.1°, 8.4° and 7.9°. Rapid forearm motion remained a limitation. The previous test configuration had no magnetometer."}]},
   {id:"loop",k:"thing",n:"Learning loop",d:"Practise → record → score → correct, repeated at home between lessons."},
   {id:"x-angle",k:"conflict",n:"2D score vs camera angle",d:"Scores from 2D keypoints depend on where the camera stands. The plan is to compare in 3D using SAM 3D Body references."}]},
  {id:"comp",k:"branch",b:"comp",n:"Compute & infrastructure",d:"Free cloud GPUs for training once; Firebase and the learner’s own browser for everything else.",c:[
   {id:"kaggle",k:"thing",n:"Kaggle T4 GPUs",d:"About 30 free GPU-hours a week, at most 2 batch sessions. Used for pose extraction (468,889 frames), TCN training and SAM 3D Body over 2,568 clips in 3 shards.",c:[
    {id:"q-kaggle",k:"concern",n:"Session limit reached",q:"“Session limit reached… queue the next shard.”"}]},
-  {id:"firebase",k:"thing",n:"Firebase",d:"Hosting, Auth and Realtime Database (live sensor streams)."},
+  {id:"firebase",k:"thing",n:"Firebase",d:"Hosting, Auth and Realtime Database for saved simulation sessions. Live tracker input connects locally to SlimeVR."},
   {id:"browsers",k:"thing",n:"Learners’ browsers",d:"WebAssembly with ONNX Runtime Web and MediaPipe; nothing to install."},
   {id:"x-device",k:"conflict",n:"Heavy AI vs low-end devices",d:"Running pose estimation and a recogniser in the browser is demanding; headless tests measured about 4–5 fps, so older phones are a real constraint."}]},
  {id:"soc",k:"branch",b:"soc",n:"Society & institutions",d:"The people and organisations around the project.",c:[
@@ -160,7 +160,7 @@ const X = [
  ["ds-f","kaggle","videos → GPU pose extraction",""],["ds-m","kaggle","videos → GPU pose extraction",""],["models","kaggle","pretrained weights","purple"],
  ["kaggle","pipe","ONNX models · exemplars",""],["kaggle","arsip","3D motion (.glb)",""],["firebase","studio","hosting · auth · live sensor DB",""],
  ["pipe","browsers","runs on-device",""],["learners","kelas","camera / video (stays on device)",""],["kelas","learners","score 0–100 + joints to fix","gold"],
- ["suit","studio","quaternions · 26 kB/s",""],["team","plat","build · train · document","gold"],["team","suit","assemble 10 nodes (next)","gold"],
+ ["suit","studio","quaternions · 26 kB/s",""],["team","plat","build · train · document","gold"],["team","suit","assemble · test with dancers","gold"],
  ["agencies","arsip","permissions · partnerships","purple"],["studio","research","future open inertial dataset","purple"],["arsip","public","open archive, credited","gold"],
  ["ds-aist","studio","synthetic IMU · playback",""],["x-auth","kelas","tension","purple"],["judges","team","paper · deck · video","purple"]
 ];

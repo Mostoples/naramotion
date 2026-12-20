@@ -1,44 +1,231 @@
-/* NaraMotion · halaman depan: video pembuka, feed video contoh tari (gaya Reels/TikTok), galeri sejarah tari. */
+/* NaraMotion · halaman depan: video pembuka, tiga tari uji (tab), peta tubuh interaktif, feed video contoh,
+   dialog sejarah tari, logo mitra, dan tombol kembali ke atas. Teks tampilan berbahasa Inggris (revisi 18 Des 2026). */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Video pembuka: 16:9 di layar lebar, 9:16 di ponsel ----------
-  const iv = $('#intro-vid');
-  if (iv) {
-    const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
-    iv.poster = tall ? 'assets/hero/hero_9x16.jpg' : 'assets/hero/hero_16x9.jpg';
-    if (!reduce) { iv.src = tall ? 'assets/hero/hero_9x16.mp4' : 'assets/hero/hero_16x9.mp4'; iv.play().catch(() => {}); }
-    $('#intro-pause').addEventListener('click', (e) => {
-      if (iv.paused) { if (!iv.src) iv.src = tall ? 'assets/hero/hero_9x16.mp4' : 'assets/hero/hero_16x9.mp4'; iv.play().catch(() => {}); e.currentTarget.textContent = 'Jeda video'; }
-      else { iv.pause(); e.currentTarget.textContent = 'Putar video'; }
-    });
-    if (reduce) $('#intro-pause').textContent = 'Putar video';
-  }
-
-  // ---------- Galeri sejarah ----------
-  const H = window.NaraHistory || [], hist = $('#hist-cards'), dlg = $('#hist-dlg');
+  // ---------- Dialog sejarah tari ----------
+  const H = window.NaraHistory || [], dlg = $('#hist-dlg');
   function openHistory(id) {
     const h = H.find((x) => x.id === id); if (!h || !dlg) return;
     $('#hist-body', dlg).innerHTML = `<p class="eyebrow">${esc(h.type)}</p><h2 class="h2" id="hist-title">${esc(h.name)}</h2><p class="hist-region">${esc(h.region)}</p>
       <p class="lead">${esc(h.lead)}</p>${h.sections.map(([t, p]) => `<h3>${esc(t)}</h3><p>${esc(p)}</p>`).join('')}
-      <p class="fine">Ringkasan dari sumber umum (ensiklopedia tari, katalog Warisan Budaya Takbenda Kemendikbud). Mohon diverifikasi guru tari untuk bahan ajar resmi.</p>`;
+      <p class="fine">Summarised from general sources (dance encyclopaedias, Indonesia's intangible heritage catalogue, UNESCO). To be checked by a dance teacher before use as official teaching material.</p>`;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
-  if (hist) {
-    hist.innerHTML = H.map((h, i) => `<button type="button" class="hist-card frame${i === 0 ? ' is-first' : ''}" data-hist="${h.id}">
-      <span class="hist-type">${esc(h.type)}</span><span class="hist-name">${esc(h.name)}</span><span class="hist-region">${esc(h.region)}</span>
-      <span class="hist-lead">${esc(h.lead)}</span><span class="hist-go">Baca sejarahnya →</span></button>`).join('');
-    hist.addEventListener('click', (e) => { const b = e.target.closest('[data-hist]'); if (b) openHistory(b.dataset.hist); });
-    $('#hist-close').addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+  if (dlg) {
+    $('#hist-close').addEventListener('click', () => (dlg.close ? dlg.close() : dlg.removeAttribute('open')));
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   }
   window.NaraOpenHistory = openHistory;
 
+  // ---------- Figur penari (dipakai di panel tiga tari) ----------
+  // Koordinat titik sensor pada viewBox 200 x 420 (sisi kiri layar = sisi kanan penari).
+  const PTS = {
+    head: [100, 40], chest: [100, 112], abdomen: [100, 170],
+    uArmR: [60, 101], uArmL: [140, 101], fArmR: [24, 80], fArmL: [176, 80],
+    thighR: [79, 257], thighL: [121, 257], shinR: [69, 341], shinL: [131, 341],
+  };
+  const FIG = '<circle class="fig-head" cx="100" cy="40" r="20"/><path class="fig-line" d="M100 60 V80 M72 92 Q100 82 128 92 M74 92 Q78 140 84 170 Q80 196 84 214 M126 92 Q122 140 116 170 Q120 196 116 214 M84 214 Q100 222 116 214 M72 92 L28 124 L22 62 M128 92 L172 124 L178 62 M86 216 L72 298 L66 384 L50 392 M114 216 L128 298 L134 384 L150 392"/>';
+  function figure(q) {
+    const labels = { uArmR: 'Right upper arm', uArmL: 'Left upper arm', fArmR: 'Right forearm', fArmL: 'Left forearm' };
+    const quality = { ok: 'strong agreement', mid: 'moderate or analysable', bad: 'unreliable' };
+    const description = Object.entries(q).map(([id, level]) => labels[id] + ': ' + quality[level]).join('; ');
+    const dots = Object.entries(PTS).map(([k, [x, y]]) => `<circle class="fig-dot ${q[k] || 'na'}" cx="${x}" cy="${y}" r="8"><title>${esc(labels[k] || k)}: ${quality[q[k]] || 'not assessed'}</title></circle>`).join('');
+    return `<svg viewBox="0 0 200 420" role="img" aria-label="${esc(description)}. Other segments not assessed.">${FIG}${dots}<text x="12" y="38" class="fig-side">R</text><text x="178" y="38" class="fig-side">L</text></svg>`;
+  }
+
+  // ---------- Tiga tari uji (16 Des 2026, laporan IMU vs video 18 Des 2026) ----------
+  const TESTED = {
+    pendet: {
+      name: 'Pendet', region: 'Bali', segment: 'Right upper arm',
+      blurb: 'A Balinese welcoming dance with lifted arms, expressive glances and delicate hand gestures.',
+      r: 0.90, dtwR: 0.95, mae: 7.5, dtwMae: 6.1, direction: [13.3, 11.6], samples: 22.1, timing: 67,
+      rows: [['ok', 'Right upper arm', 'Strong elevation correlation. Mean error fell to 6.1° after alignment.'],
+        ['mid', 'Right forearm & elbow', 'Forearm elevation r = 0.72 (MAE 18.5°); elbow bend r = 0.77 (MAE 16.7°). 6.3 forearm orientation jumps/min.'],
+        ['na', 'Other body segments', 'Outside the assessed right-arm segments.']],
+      q: { uArmR: 'ok', fArmR: 'mid' },
+      chart: { figure: 3, width: 1121, height: 1091, caption: 'Right upper/forearm elevation and elbow angle during a 30-second IMU segment.' },
+      act: { label: 'Practise Balinese basic moves', ds: 'putri', move: 'Agem Kanan' },
+    },
+    saman: {
+      name: 'Saman', region: 'Gayo Lues, Aceh', segment: 'Right upper arm',
+      blurb: 'A kneeling group dance with synchronised clapping, chest taps and rapid body movements.',
+      r: 0.70, dtwR: 0.75, mae: 9.9, dtwMae: 8.4, direction: [16.3, 14.0], samples: 22.3, timing: 33,
+      rows: [['mid', 'Right upper arm', 'Moderate elevation correlation, improving after DTW.'],
+        ['bad', 'Right forearm', '138 orientation jumps/min during fast movements prevented reliable assessment.'],
+        ['na', 'Other body segments', 'Only the right upper arm was assessed quantitatively.']],
+      q: { uArmR: 'mid', fArmR: 'bad' },
+      chart: { figure: 5, width: 1246, height: 805, caption: 'Right upper-arm elevation over the dance and a 30-second detail.' },
+    },
+    piring: {
+      name: 'Piring', region: 'Minangkabau, West Sumatra', segment: 'Left upper arm',
+      blurb: 'The Minangkabau plate dance, with fast swings and energetic steps.',
+      r: 0.88, dtwR: 0.94, mae: 10.5, dtwMae: 7.9, direction: [17.7, 12.4], samples: 22.1, timing: 33,
+      rows: [['ok', 'Left upper arm', 'Strong elevation correlation after DTW.'],
+        ['bad', 'Right upper arm & both forearms', 'Right upper-arm r = 0.00. Forearm orientation jumps: right 143/min, left 117/min.'],
+        ['na', 'Torso and other segments', 'Excluded from the reported quantitative arm comparison.']],
+      q: { uArmL: 'ok', uArmR: 'bad', fArmR: 'bad', fArmL: 'bad' },
+      chart: { figure: 6, width: 1245, height: 805, caption: 'Left upper-arm elevation over the dance and a 30-second detail.' },
+      act: { label: 'Watch Piring in the 3D Arena', href: 'arena.html?gerak=' + encodeURIComponent('yt/piring__GIO0MXLQO6M') },
+    },
+  };
+  const panel = $('#dance-panel'), tabs = $$('#dance-tabs [role="tab"]');
+  let activeDance = 'pendet', fieldClips = {};
+  function showDance(id, focus) {
+    const d = TESTED[id]; if (!d || !panel) return;
+    activeDance = id;
+    tabs.forEach((t) => { const on = t.dataset.dance === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    panel.setAttribute('aria-labelledby', 'tab-' + id);
+    const act = d.act ? (d.act.href ? `<a class="btn btn-gold btn-sm" href="${esc(d.act.href)}">${esc(d.act.label)}</a>`
+      : `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(d.act.ds)}" data-move="${esc(d.act.move)}">${esc(d.act.label)}</button>`) : '';
+    const clip = fieldClips[id];
+    const chart = 'assets/research/' + id + '-comparison.png';
+    const footage = clip ? `<figure class="dp-video">
+      <video controls playsinline preload="none" poster="assets/research/local-footage/${id}.jpg" src="assets/research/local-footage/${id}.mp4" aria-label="${d.name} field test video"></video>
+      <figcaption>Ekosdance field recording · 12 s excerpt from the original test (16 Dec 2026)</figcaption>
+    </figure>` : '';
+    panel.innerHTML = `<div class="dp-overview">
+        <p class="dp-region">${esc(d.region)} · ${esc(d.segment)}</p>
+        <h3 class="dp-name">${esc(d.name)}</h3>
+        <p class="dp-blurb">${esc(d.blurb)}</p>
+        <div class="dp-measures" aria-label="Upper arm elevation measurements before and after dynamic time warping">
+          <div><span>Correlation (r)</span><strong>${d.dtwR.toFixed(2)}</strong><small>${d.r.toFixed(2)} before DTW</small></div>
+          <div><span>MAE after DTW</span><strong>${d.dtwMae.toFixed(1)}°</strong><small>${d.mae.toFixed(1)}° before DTW</small></div>
+        </div>
+        <p class="dp-detail">Median 3D direction error <b>${d.direction[0].toFixed(1)}° → ${d.direction[1].toFixed(1)}°</b> · Local timing shift <b>${d.timing} ms</b> · IMU <b>${d.samples.toFixed(1)} Hz</b></p>
+        <ul class="dp-rows">${d.rows.map(([q, t, x]) => `<li><span class="qdot ${q}" aria-hidden="true"></span><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul>
+        <figure class="dp-fig">${figure(d.q)}
+          <figcaption class="dp-legend"><span><i class="qdot ok"></i>Strong agreement</span><span><i class="qdot mid"></i>Moderate / analysable</span><span><i class="qdot bad"></i>Unreliable</span><span><i class="qdot na"></i>Not assessed</span></figcaption>
+        </figure>
+        <div class="dp-acts">${act}<button type="button" class="btn btn-line btn-sm" data-hist="${id}">Read its history</button><a class="link-btn" href="#start" data-hero-preview="${id}">View simulation ↗</a></div>
+      </div>
+      <div class="dp-evidence">
+        ${footage}
+        <figure class="dp-graph">
+          <a href="${chart}" target="_blank" rel="noopener"><img width="${d.chart.width}" height="${d.chart.height}" loading="lazy" src="${chart}" alt="${esc(d.chart.caption)}"></a>
+          <figcaption>Fig. ${d.chart.figure} · ${esc(d.chart.caption)} <a href="${chart}" target="_blank" rel="noopener">Enlarge ↗</a></figcaption>
+        </figure>
+      </div>`;
+  }
+  if (panel) {
+    tabs.forEach((t) => t.addEventListener('click', () => showDance(t.dataset.dance)));
+    $('#dance-tabs').addEventListener('keydown', (e) => {
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      const index = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+      showDance(tabs[index].dataset.dance, true); e.preventDefault();
+    });
+    panel.addEventListener('click', (e) => {
+      const p = e.target.closest('[data-practice]');
+      if (p) { window.dispatchEvent(new CustomEvent('nara:practice', { detail: { ds: p.dataset.practice, move: p.dataset.move } })); return; }
+      const h = e.target.closest('[data-hist]'); if (h) openHistory(h.dataset.hist);
+    });
+    showDance(activeDance);
+    // The local preview includes original dance footage. The public build uses the report graphs.
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+      fetch('assets/research/local-footage/manifest.json').then((r) => r.ok ? r.json() : {}).then((clips) => {
+        fieldClips = clips || {}; showDance(activeDance);
+      }).catch(() => {});
+    }
+  }
+  const metrics = $('#field-metrics');
+  if (metrics) {
+    metrics.innerHTML = `<div class="research-table-wrap"><table class="research-table">
+      <caption class="sr">Comparison of upper arm elevation metrics calculated in the 18 December report</caption>
+      <thead><tr><th scope="col">Dance / segment</th><th scope="col">Correlation (r)<small>Before → after DTW</small></th>
+      <th scope="col">Mean absolute error<small>Before → after DTW (degrees)</small></th></tr></thead>
+      <tbody>${Object.entries(TESTED).map(([id, d]) => `<tr>
+        <th scope="row"><button type="button" class="research-dance" data-research-dance="${id}">${esc(d.name)} <span aria-hidden="true">↗</span></button><small>${esc(d.segment)}</small></th>
+        <td data-label="Correlation (r)"><div class="metric-values">${d.r.toFixed(2)} <span>→</span> <strong>${d.dtwR.toFixed(2)}</strong></div></td>
+        <td data-label="Mean absolute error"><div class="metric-values">${d.mae.toFixed(1)}° <span>→</span> <strong>${d.dtwMae.toFixed(1)}°</strong></div>
+          <div class="metric-track" aria-hidden="true"><span style="width:${(d.mae / 12 * 100).toFixed(2)}%"></span><span style="width:${(d.dtwMae / 12 * 100).toFixed(2)}%"></span></div></td>
+      </tr>`).join('')}</tbody></table></div>
+      <p class="metric-key"><span><i></i>Before DTW</span><span><i></i>After DTW</span><span>MAE scale: 0–12°</span></p>`;
+    metrics.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-research-dance]');
+      if (!b) return;
+      showDance(b.dataset.researchDance);
+      location.hash = 'dances';
+      $('#tab-' + b.dataset.researchDance).focus({ preventScroll: true });
+    });
+  }
+
+  // ---------- Peta tubuh interaktif + spesifikasi purwarupa / rancangan ----------
+  const PARTS = {
+    head: ['VR headset', 'Head', 'A standalone VR headset (Meta Quest 3/3S or Pico 4 Ultra class) tracks the head, so no extra sensor is worn there.'],
+    chest: ['Elastic chest strap', 'Chest', 'Worn under the chest like a heart-rate strap. Adjustable, no sewing into the costume, and no magnets near the sensor.'],
+    abdomen: ['Elastic strap', 'Abdomen', 'Pairs with the chest sensor by a short cable to measure how the upper body bends and twists.'],
+    uarm: ['Arm band', 'Upper arm', 'Shaped like a dancer’s arm ornament (kelat bahu). Pairs with the forearm sensor by a short cable.'],
+    farm: ['Bracelet', 'Forearm', 'Catches fast wrist rotation such as ukel. In the earlier Saman and Piring tests, fast forearm motion caused frequent orientation jumps.'],
+    thigh: ['Wide leg band', 'Thigh', 'Same design with a longer, wider strap so it stays put in the deep mendhak stance.'],
+    shin: ['Leg band', 'Shin', 'Pairs with the thigh sensor to measure knee bend and foot lifts.'],
+  };
+  const HW = {
+    proto: [['Board', 'ESP-based tracker'], ['Sensor', 'MPU-6500: accelerometer + gyroscope (6-axis)'], ['Gyroscope', '±1000 °/s'],
+      ['Firmware', 'SlimeVR (open source)'], ['Data rate', '22.1–22.3 samples/s in the 16 Dec test'], ['Wiring', 'Pairs linked by cable; one per pair sends over Wi-Fi'],
+      ['Heading', 'No magnetometer in the field-test configuration']],
+    design: [['Board', 'ESP32-C3 Super Mini'], ['Sensor', 'GY-85 9-DoF MARG module (3 + 3 + 3 axes)'], ['Accelerometer', '3 axes · ADXL345, up to ±16 g'], ['Gyroscope', '3 axes · ITG-3205, ±2000 °/s'],
+      ['Magnetometer', '3 axes · HMC5883L / QMC5883L variant'], ['Fusion', 'Madgwick filter · 100 Hz design target'], ['Power', '1000 mAh flat Li-Po, USB-C charging, OLED status']],
+  };
+  const map = $('#bodymap');
+  if (map) {
+    let hw = 'design';
+    const kick = $('#part-kicker'), nm = $('#part-name'), tx = $('#part-text'), spec = $('#hw-spec');
+    const renderSpec = () => {
+      spec.innerHTML = HW[hw].map(([k, v]) => `<li><span>${esc(k)}</span>${esc(v)}</li>`).join('');
+      $('#hw-note').textContent = hw === 'design'
+        ? 'GY-85 is the device design. The sampling rate and performance of this configuration still require field validation.'
+        : 'Configuration used for the 16 December measurements in the research report.';
+    };
+    function pick(btn) {
+      const [wear, name, text] = PARTS[btn.dataset.part];
+      $$('.hot', map).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      kick.textContent = wear; nm.textContent = btn.getAttribute('aria-label') || name; tx.textContent = text;
+    }
+    map.addEventListener('click', (e) => { const b = e.target.closest('.hot'); if (b) pick(b); });
+    $('#hw-switch').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hw]'); if (!b) return;
+      hw = b.dataset.hw; $$('#hw-switch [data-hw]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderSpec();
+    });
+    pick($('.hot[aria-pressed="true"]', map) || $('.hot', map)); renderSpec();
+  }
+
+  // ---------- Logo mitra (aset lokal) ----------
+  const LOGOS = {
+    brida: 'assets/mitra/brida.webp',
+    stp: 'assets/mitra/stp.webp',
+    disdik: 'assets/mitra/disdik.webp',
+    isi: 'assets/mitra/isi.webp',
+    ekosdance: 'assets/mitra/ekosdance.webp',
+    sman1: 'assets/mitra/sman1.webp',
+    abbs: 'assets/mitra/abbs.webp',
+  };
+  $$('.plogo[data-logo]').forEach((el) => {
+    const src = LOGOS[el.dataset.logo]; if (!src) return;
+    el.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
+  });
+
+  // ---------- Tombol kembali ke atas ----------
+  const top = $('#to-top');
+  if (top) {
+    let ticking = false;
+    const upd = () => { ticking = false; top.classList.toggle('is-on', window.scrollY > 700); };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(upd, 60));
+    top.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      const target = $('#landing').hidden ? $('#app-title') : $('.brand');
+      if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    });
+    upd();
+  }
+
   // ---------- Feed video contoh tari ----------
   const feed = $('#reels-feed'); if (!feed) return;
+  const prev = $('#reels-prev'), next = $('#reels-next');
   let items = [], filter = 'all';
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((en) => {
     const v = en.target.querySelector('video'); if (!v) return;
@@ -46,21 +233,38 @@
     else v.pause();
   }), { root: feed, threshold: [0, 0.6, 1] }) : null;
 
+  function currentReel() { return Math.round(feed.scrollTop / (feed.clientHeight || 1)); }
+  function updateReelNav() {
+    const index = currentReel(), count = feed.querySelectorAll('.reel').length;
+    prev.disabled = index <= 0;
+    next.disabled = index >= count - 1;
+  }
+  function browseReel(direction) {
+    const count = feed.querySelectorAll('.reel').length;
+    const index = Math.max(0, Math.min(count - 1, currentReel() + direction));
+    feed.scrollTo({ top: index * feed.clientHeight, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  prev.addEventListener('click', () => browseReel(-1));
+  next.addEventListener('click', () => browseReel(1));
+  feed.addEventListener('scroll', updateReelNav, { passive: true });
+
   function render() {
     const list = items.filter((r) => filter === 'all' || (filter === 'jawa' ? !r.ds : r.ds === filter));
+    if (io) io.disconnect();
     feed.innerHTML = list.map((r, i) => `<article class="reel" aria-label="${esc(r.title)}">
       <video muted loop playsinline preload="none" poster="assets/reels/${esc(r.file)}.jpg" data-src="assets/reels/${esc(r.file)}.mp4"></video>
       <div class="reel-info">
         <p class="reel-count">${i + 1} / ${list.length}</p>
         <h3>${esc(r.title)}</h3><p class="reel-region">${esc(r.region)}</p><p class="reel-note">${esc(r.note)}</p>
         <div class="reel-acts">
-          ${r.ds ? `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(r.ds)}" data-move="${esc(r.move)}">Latih gerak ini</button>` : `<a class="btn btn-gold btn-sm" href="#studio">Lihat di Studio</a>`}
-          <button type="button" class="btn btn-line btn-sm" data-hist="${r.ds ? 'bali-dasar' : esc(r.id)}">Sejarah</button>
+          ${r.ds ? `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(r.ds)}" data-move="${esc(r.move)}">Practise this move</button>` : `<a class="btn btn-gold btn-sm" href="#studio">See it in the Studio</a>`}
+          <button type="button" class="btn btn-line btn-sm" data-hist="${r.ds ? 'bali-dasar' : esc(r.id)}">History</button>
         </div>
       </div></article>`).join('');
     feed.scrollTop = 0;
     if (io) $$('.reel', feed).forEach((el) => io.observe(el));
     else $$('video', feed).forEach((v) => { v.src = v.dataset.src; });
+    updateReelNav();
   }
   feed.addEventListener('click', (e) => {
     const p = e.target.closest('[data-practice]');
@@ -75,13 +279,30 @@
   const wrap = $('#reels-wrap');
   // layar penuh: pindahkan feed ke <body> agar berada di atas bilah atas (latar batik membuat konteks tumpuk sendiri)
   const home = document.createComment('reels'); wrap.parentNode.insertBefore(home, wrap);
-  $('#reels-full').addEventListener('click', () => { document.body.appendChild(wrap); wrap.classList.add('is-full'); document.body.classList.add('no-scroll'); $('#reels-exit').focus(); });
-  $('#reels-exit').addEventListener('click', () => { wrap.classList.remove('is-full'); home.parentNode.insertBefore(wrap, home.nextSibling); document.body.classList.remove('no-scroll'); $('#reels-full').focus(); });
+  $('#reels-full').addEventListener('click', () => {
+    const index = currentReel();
+    document.body.appendChild(wrap); wrap.classList.add('is-full'); document.body.classList.add('no-scroll');
+    feed.scrollTop = index * feed.clientHeight; updateReelNav(); $('#reels-exit').focus();
+  });
+  $('#reels-exit').addEventListener('click', () => {
+    const index = currentReel();
+    wrap.classList.remove('is-full'); home.parentNode.insertBefore(wrap, home.nextSibling); document.body.classList.remove('no-scroll');
+    feed.scrollTop = index * feed.clientHeight; updateReelNav(); $('#reels-full').focus();
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && wrap.classList.contains('is-full')) $('#reels-exit').click();
-    if (!wrap.classList.contains('is-full') || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
-    e.preventDefault(); feed.scrollBy({ top: (e.key === 'ArrowDown' ? 1 : -1) * feed.clientHeight, behavior: reduce ? 'auto' : 'smooth' });
+    if ((!wrap.classList.contains('is-full') && e.target !== feed) || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault(); browseReel(e.key === 'ArrowDown' ? 1 : -1);
   });
-  fetch('assets/reels/reels.json').then((r) => r.json()).then((j) => { items = j; render(); })
-    .catch(() => { feed.innerHTML = '<p class="reel-empty">Video contoh belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>'; });
+  // Video dimuat saat bagian "Try it" mendekati layar, supaya beranda tidak berat di awal.
+  let reelsLoaded = false;
+  const loadReels = () => {
+    if (reelsLoaded) return; reelsLoaded = true;
+    fetch('assets/reels/reels.json').then((r) => r.json()).then((j) => { items = j; render(); })
+      .catch(() => { feed.innerHTML = '<p class="reel-empty">The example videos could not be loaded. Reload the page to try again.</p>'; });
+  };
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver((ents) => { if (ents.some((x) => x.isIntersecting)) { near.disconnect(); loadReels(); } }, { rootMargin: '600px 0px' });
+    near.observe(wrap);
+  } else loadReels();
 })();

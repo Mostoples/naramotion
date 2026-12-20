@@ -16,29 +16,27 @@
 
   // Parameter gaya: tempo (siklus/detik), lengan, siku, ukel, goyang, tekuk lutut (mendhak), angkat kaki, hentakan.
   const DANCES = [
-    { id: 'gambyong', name: 'Gambyong', region: 'Surakarta, Jawa Tengah', character: 'Luwes dan lembut',
-      about: 'Tari penyambutan yang menonjolkan kelenturan tangan, gerak ukel, dan permainan sampur, dengan posisi mendhak yang stabil.',
+    { id: 'gambyong', name: 'Gambyong', region: 'Surakarta, Central Java', character: 'Supple and gentle',
+      about: 'A welcoming dance that shows off supple hands, ukel rotations and sampur scarf play, over a steady mendhak stance.',
       motifs: ['Laku telu', 'Ukel karna', 'Seblak sampur', 'Kebyok sampur'],
       p: { tempo: 0.3, armBase: 0.45, armRange: 0.55, flex: 0.45, elbow: 1.25, ukel: 1.5, sway: 0.06, bend: 0.12, twist: 0.18, knee: 0.38, lift: 0.25, stamp: 0, head: 0.22, asym: 1.0 } },
-    { id: 'bedhaya', name: 'Bedhaya Ketawang', region: 'Keraton Surakarta, Jawa Tengah', character: 'Sakral dan sangat lambat',
-      about: 'Tarian sakral keraton yang dibawakan sembilan penari. Geraknya lambat, simetris, dan penuh kendali, sehingga menguji ketelitian sensor pada gerak halus.',
-      motifs: ['Sembahan', 'Lumaksana', 'Sindhet', 'Kapang-kapang'],
-      p: { tempo: 0.12, armBase: 0.3, armRange: 0.45, flex: 0.35, elbow: 1.0, ukel: 1.1, sway: 0.03, bend: 0.06, twist: 0.1, knee: 0.42, lift: 0.1, stamp: 0, head: 0.1, asym: 0.2 } },
-    { id: 'serimpi', name: 'Serimpi', region: 'Keraton Yogyakarta & Surakarta', character: 'Anggun dan tertata',
-      about: 'Tari keraton yang dibawakan empat penari putri. Polanya simetris dengan perpindahan berat badan yang halus dan tangan nyempurit.',
+    // Bedhaya Ketawang (tari sakral Keraton Surakarta) sengaja tidak dijadikan bahan latihan atau rekaman tanpa izin
+    // pihak keraton (ToR NaraMotion bagian M poin 2). Sejarahnya tetap ada di Galeri Sejarah (js/history.js).
+    { id: 'serimpi', name: 'Serimpi', region: 'Yogyakarta & Surakarta palaces', character: 'Graceful and orderly',
+      about: 'A palace dance for four female dancers. Symmetrical patterns, smooth weight shifts and nyempurit hands.',
       motifs: ['Sembahan', 'Nyempurit', 'Ulap-ulap', 'Lumaksana'],
       p: { tempo: 0.18, armBase: 0.4, armRange: 0.5, flex: 0.4, elbow: 1.15, ukel: 1.3, sway: 0.05, bend: 0.08, twist: 0.14, knee: 0.4, lift: 0.15, stamp: 0, head: 0.16, asym: 0.6 } },
-    { id: 'pendet', name: 'Pendet', region: 'Bali', character: 'Ceria dan ekspresif',
-      about: 'Tari penyambutan dari Bali dengan posisi tangan agem yang tinggi, tatapan seledet yang tajam, dan getaran jari yang cepat.',
+    { id: 'pendet', name: 'Pendet', region: 'Bali', character: 'Cheerful and expressive',
+      about: 'A Balinese welcoming dance with high agem arms, sharp seledet glances and quick finger vibrations.',
       motifs: ['Agem kanan', 'Agem kiri', 'Seledet', 'Nyeregseg'],
       p: { tempo: 0.42, armBase: 1.2, armRange: 0.3, flex: 0.25, elbow: 1.5, ukel: 2.0, sway: 0.07, bend: 0.1, twist: 0.22, knee: 0.5, lift: 0.2, stamp: 0, head: 0.35, asym: 1.4 } },
-    { id: 'jaipong', name: 'Jaipongan', region: 'Karawang & Bandung, Jawa Barat', character: 'Dinamis dan energik',
-      about: 'Tari kreasi Sunda yang lahir pada akhir 1970-an. Geraknya cepat, dengan patahan bahu dan pinggul yang tegas mengikuti kendang.',
+    { id: 'jaipong', name: 'Jaipongan', region: 'Karawang & Bandung, West Java', character: 'Dynamic and energetic',
+      about: 'A Sundanese creation from the late 1970s. Fast moves with sharp shoulder and hip accents on the drum beat.',
       motifs: ['Bukaan', 'Pencugan', 'Ngala', 'Mincid'],
       p: { tempo: 0.62, armBase: 0.7, armRange: 0.8, flex: 0.6, elbow: 1.3, ukel: 1.8, sway: 0.11, bend: 0.18, twist: 0.32, knee: 0.34, lift: 0.45, stamp: 0.4, head: 0.3, asym: 1.8 } },
-    { id: 'remo', name: 'Remo', region: 'Jombang & Surabaya, Jawa Timur', character: 'Gagah dan tegas',
-      about: 'Tari pembuka yang gagah dengan hentakan kaki gedrug dan gelang kerincing. Hentakan kakinya menghasilkan lonjakan akselerasi yang jelas pada sensor.',
-      motifs: ['Gedrug', 'Tepisan', 'Sabetan sampur', 'Hentak bahu'],
+    { id: 'remo', name: 'Remo', region: 'Jombang & Surabaya, East Java', character: 'Bold and firm',
+      about: 'A bold opening dance with gedrug foot stamps and ankle bells. The stamps show up as clear acceleration spikes on the sensors.',
+      motifs: ['Gedrug', 'Tepisan', 'Sabetan sampur', 'Shoulder accent'],
       p: { tempo: 0.5, armBase: 0.85, armRange: 0.6, flex: 0.5, elbow: 0.9, ukel: 1.2, sway: 0.08, bend: 0.1, twist: 0.25, knee: 0.48, lift: 0.6, stamp: 1, head: 0.28, asym: 2.2 } },
   ];
 
@@ -106,20 +104,25 @@
     return J;
   }
 
-  // 10 node IMU: kepala, badan, 2 per lengan (atas/bawah), 2 per kaki (paha/betis); sensor di tengah segmen.
+  // Sepuluh titik pose lama untuk Kelas dan sesi v1; urutan arsip dipertahankan.
   const NODES = [
-    { id: 'head', label: 'Kepala', at: 'head', seg: ['neck', 'head'] },
-    { id: 'torso', label: 'Badan', at: 'chest', seg: ['pelvis', 'chest'] },
-    { id: 'uArmL', label: 'Lengan atas kiri', at: 'uArmL', seg: ['shoulderL', 'elbowL'] },
-    { id: 'fArmL', label: 'Lengan bawah kiri', at: 'fArmL', seg: ['elbowL', 'wristL'] },
-    { id: 'uArmR', label: 'Lengan atas kanan', at: 'uArmR', seg: ['shoulderR', 'elbowR'] },
-    { id: 'fArmR', label: 'Lengan bawah kanan', at: 'fArmR', seg: ['elbowR', 'wristR'] },
-    { id: 'thighL', label: 'Paha kiri', at: 'thighL', seg: ['hipL', 'kneeL'] },
-    { id: 'shinL', label: 'Betis kiri', at: 'shinL', seg: ['kneeL', 'ankleL'] },
-    { id: 'thighR', label: 'Paha kanan', at: 'thighR', seg: ['hipR', 'kneeR'] },
-    { id: 'shinR', label: 'Betis kanan', at: 'shinR', seg: ['kneeR', 'ankleR'] },
+    { id: 'head', label: 'Head', at: 'head', seg: ['neck', 'head'] },
+    { id: 'torso', label: 'Torso', at: 'chest', seg: ['pelvis', 'chest'] },
+    { id: 'uArmL', label: 'Left upper arm', at: 'uArmL', seg: ['shoulderL', 'elbowL'] },
+    { id: 'fArmL', label: 'Left forearm', at: 'fArmL', seg: ['elbowL', 'wristL'] },
+    { id: 'uArmR', label: 'Right upper arm', at: 'uArmR', seg: ['shoulderR', 'elbowR'] },
+    { id: 'fArmR', label: 'Right forearm', at: 'fArmR', seg: ['elbowR', 'wristR'] },
+    { id: 'thighL', label: 'Left thigh', at: 'thighL', seg: ['hipL', 'kneeL'] },
+    { id: 'shinL', label: 'Left shin', at: 'shinL', seg: ['kneeL', 'ankleL'] },
+    { id: 'thighR', label: 'Right thigh', at: 'thighR', seg: ['hipR', 'kneeR'] },
+    { id: 'shinR', label: 'Right shin', at: 'shinR', seg: ['kneeR', 'ankleR'] },
   ];
+  // Studio follows the ten body IMUs plus the headset reference.
+  // Abdomen is appended so archives with the original ten slots stay readable.
+  const STUDIO_NODES = NODES.map((node) => node.id === 'torso' ? { ...node, label: 'Chest', seg: ['spine', 'chest'] } : node);
+  STUDIO_NODES.push({ id: 'abdomen', label: 'Abdomen', at: 'spine', seg: ['pelvis', 'spine'] });
   const nodeById = Object.fromEntries(NODES.map((n) => [n.id, n]));
+  nodeById.abdomen = STUDIO_NODES[STUDIO_NODES.length - 1];
 
   function segDir(J, node) { return norm(sub(J[node.seg[1]], J[node.seg[0]])); }
 
@@ -129,7 +132,7 @@
     down: [[1, 0, 0], [0, -1, 0]],
     side: [[0, 0, 1], [1, 0, 0]],
   };
-  const restOf = (node) => (node.id === 'head' || node.id === 'torso' ? REST.up : REST.down);
+  const restOf = (node) => (node.id === 'head' || node.id === 'torso' || node.id === 'abdomen' ? REST.up : REST.down);
 
   // Frame sensor = rotasi minimal (Rodrigues) dari arah istirahat ke arah segmen saat ini; kontinu tanpa lompatan.
   function frameOf(J, node) {
@@ -174,7 +177,7 @@
 
   function sensors(src, t, nodeId) {
     const h = 0.01;
-    const node = nodeById[nodeId];
+    const node = STUDIO_NODES.find((n) => n.id === nodeId) || nodeById[nodeId];
     const Jm = jointsAt(src, t - h), J0 = jointsAt(src, t), Jp = jointsAt(src, t + h);
     const pm = Jm[node.at], p0 = J0[node.at], pp = Jp[node.at];
     const accW = add(mul(add(sub(pp, mul(p0, 2)), pm), 1 / (h * h)), GRAV);
@@ -227,12 +230,21 @@
     const end = () => { dragX = null; };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('keydown', (event) => {
+      if (event.key === 'Home') { this.yaw = 0.5; this.pitch = 0.22; }
+      else if (event.key === 'ArrowLeft') this.yaw -= 0.16;
+      else if (event.key === 'ArrowRight') this.yaw += 0.16;
+      else if (event.key === 'ArrowUp') this.pitch = Math.min(0.7, this.pitch + 0.1);
+      else if (event.key === 'ArrowDown') this.pitch = Math.max(-0.3, this.pitch - 0.1);
+      else return;
+      event.preventDefault();
+    });
   }
 
   Stage.prototype.project = function (p) {
-    let v = rotY(sub(p, [0, 0.85, 0]), this.yaw);
+    let v = rotY(sub(p, [0, this.opt.centerY ?? 0.85, 0]), this.yaw);
     v = rotX(v, this.pitch);
-    const s0 = Math.min(this.h * 0.8 / 1.85, this.w * 0.9 / 1.7);
+    const s0 = Math.min(this.h * 0.8 / (this.opt.viewHeight || 1.85), this.w * 0.9 / 1.7);
     const D = 3.4, s = s0 * D / (D - v[2]);
     return [this.w / 2 + v[0] * s, this.h * 0.5 - v[1] * s, s];
   };
@@ -263,14 +275,14 @@
     ctx.fillStyle = P.text;
     ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const [lbl, x, z] of [['U', 0, -1.2], ['S', 0, 1.2], ['T', 1.2, 0], ['B', -1.2, 0]]) {
+    for (const [lbl, x, z] of [['N', 0, -1.2], ['S', 0, 1.2], ['E', 1.2, 0], ['W', -1.2, 0]]) {
       const q = this.project([x, 0, z]);
       ctx.fillText(lbl, q[0], q[1]);
     }
     ctx.restore();
   };
 
-  Stage.prototype.drawBody = function (J, color, width, glow) {
+  Stage.prototype.drawBody = function (J, color, width, glow, sampur = true) {
     const ctx = this.ctx, P = this.pal;
     const pr = {};
     for (const k in J) pr[k] = this.project(J[k]);
@@ -280,7 +292,7 @@
     if (glow) { ctx.shadowColor = P.glow; ctx.shadowBlur = 14; }
 
     // Sampur: selendang dari pinggang ke kedua tangan
-    if (glow) {
+    if (glow && sampur) {
       ctx.save();
       ctx.shadowBlur = 0;
       ctx.strokeStyle = P.sampur; ctx.globalAlpha = 0.75; ctx.lineWidth = width * 1.6;
@@ -342,19 +354,20 @@
       ctx.restore();
     }
 
-    const pr = this.drawBody(J, P.bone, o.width || 3, true);
+    const pr = this.drawBody(J, P.bone, o.width || 3, true, o.sampur !== false);
 
-    for (const n of NODES) {
+    for (const n of o.trackingNodes || NODES) {
       if (o.nodes === false) break;
       const q = pr[n.at], on = n.id === o.active;
+      const available = !o.nodeStates || o.nodeStates.has(n.id);
       const sz = on ? 6 : 4;
       ctx.save();
       ctx.translate(q[0], q[1]); ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = on ? P.node : P.ink;
-      ctx.strokeStyle = P.node; ctx.lineWidth = 1.5;
+      ctx.fillStyle = on && available ? P.node : P.ink;
+      ctx.strokeStyle = available ? P.node : P.text; ctx.lineWidth = 1.5;
       ctx.fillRect(-sz, -sz, sz * 2, sz * 2); ctx.strokeRect(-sz, -sz, sz * 2, sz * 2);
       ctx.restore();
-      if (on) {
+      if (on && available) {
         const pulse = (performance.now() / 900) % 1;
         ctx.save();
         ctx.strokeStyle = P.node; ctx.globalAlpha = 1 - pulse; ctx.lineWidth = 1;
@@ -425,5 +438,5 @@
     };
   }
 
-  root.NaraMotion = { DANCES, NODES, angles, skeleton, sensors, jointsAt, poseFromQuats, clipSource, positionSource, segDir, frameOf, quatFromFrame, euler, angleBetween, Stage, nodeById };
+  root.NaraMotion = { DANCES, NODES, STUDIO_NODES, angles, skeleton, sensors, jointsAt, poseFromQuats, clipSource, positionSource, segDir, frameOf, quatFromFrame, euler, angleBetween, Stage, nodeById };
 })(window);

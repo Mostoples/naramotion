@@ -1,46 +1,64 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0704">
-<title>NaraMotion</title>
-<meta name="description" content="NaraMotion — platform motion capture 9-DoF MARG berbasis AI untuk digitalisasi tari Nusantara dan pendidikan siswa.">
+<title>NaraMotion · Motion capture and AI for Indonesian traditional dance</title>
+<meta name="description" content="NaraMotion records Indonesian traditional dance with sensors worn by the dancer, keeps it as a 3D archive, and coaches students with joint-by-joint AI feedback.">
+<link rel="canonical" href="https://naramotion.web.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NaraMotion">
+<meta property="og:url" content="https://naramotion.web.app/">
+<meta property="og:title" content="NaraMotion · Motion capture and AI for Indonesian traditional dance">
+<meta property="og:description" content="Recording, preserving and teaching Indonesian traditional dance with wearable motion sensors and AI. By students of SMA Negeri 1 Surakarta and SMA ABBS Surakarta.">
+<meta property="og:image" content="https://naramotion.web.app/assets/og/naramotion-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/logo/naramotion-logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261220-1">
 </head>
 <body>
 
-<a class="skip" href="#main">Lewati ke konten</a>
+<dialog class="cinematic-opening" id="cinematic-opening" aria-label="NaraMotion opening animation">
+  <div class="cinematic-lockup" role="img" aria-label="NaraMotion">
+    <div class="cinematic-logo-part cinematic-emblem" aria-hidden="true"></div>
+    <div class="cinematic-logo-part cinematic-wordmark" aria-hidden="true"></div>
+  </div>
+  <button type="button" class="cinematic-skip" autofocus>Skip intro</button>
+</dialog>
+
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#" aria-label="NaraMotion, beranda">
-      <img class="brand-mark" src="assets/logo/naramotion-mark.png" alt="" width="40" height="39">
-      <span class="brand-name">NaraMotion</span>
+    <a class="brand" href="#" aria-label="NaraMotion, home">
+      <img class="brand-mark" src="assets/logo/naramotion-mark.webp" alt="" width="40" height="39">
+      <span class="brand-name"><img class="brand-wordmark" src="assets/logo/naramotion-wordmark.webp" alt="" width="885" height="88"></span>
     </a>
-    <nav class="nav" id="site-nav" aria-label="Navigasi utama">
-      <a href="#video-tari">Video</a>
-      <a href="#sejarah">Sejarah</a>
-      <a href="#tentang">Tentang</a>
-      <a href="#cara-kerja">Cara kerja</a>
-      <a href="#perangkat">Perangkat</a>
-      <a href="#ruang">Fitur</a>
-      <a href="#tim">Tim</a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="#dances">Dances</a>
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#results">Results</a>
+      <a href="#partners">Partners</a>
+      <a href="#team">Team</a>
       <a href="arena.html">Arena</a>
-      <a href="ekosistem.html">Ekosistem</a>
-      <a href="#studio" class="nav-cta">Buka Studio</a>
+      <a href="#studio" class="nav-cta">Open Studio</a>
     </nav>
     <div class="top-actions">
       <span id="user-chip" class="user-chip" hidden></span>
-      <button type="button" id="btn-logout" class="btn btn-line btn-sm" hidden>Keluar</button>
-      <a id="btn-login" class="btn btn-line btn-sm" href="#masuk">Masuk</a>
-      <a class="btn btn-gold btn-sm top-cta" href="#studio">Buka Studio</a>
-      <button type="button" class="menu-btn" id="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <button type="button" id="btn-logout" class="btn btn-line btn-sm" hidden>Sign out</button>
+      <a id="btn-login" class="btn btn-line btn-sm" href="#masuk">Sign in</a>
+      <a class="btn btn-gold btn-sm top-cta" href="#studio">Open Studio</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
@@ -49,420 +67,493 @@
 <!-- ========================= LANDING ========================= -->
 <div id="landing">
 
-  <section class="intro" aria-label="Video pembuka NaraMotion">
-    <video id="intro-vid" class="intro-vid" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+  <section class="intro" aria-label="NaraMotion opening video">
+    <video id="intro-vid" class="intro-vid" poster="assets/hero/hero_16x9.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
     <div class="intro-shade" aria-hidden="true"></div>
     <div class="wrap intro-in">
-      <h1 class="intro-title"><img class="intro-logo" src="assets/logo/naramotion-logo.png" alt="NaraMotion" width="900" height="838"></h1>
-      <p class="intro-tag">Merekam, melestarikan, dan mengajarkan tari Nusantara dengan sensor gerak dan kecerdasan buatan.</p>
+      <h1 class="intro-title"><img class="intro-logo" src="assets/logo/naramotion-logo.webp" alt="NaraMotion" width="600" height="559"></h1>
+      <p class="intro-tag">Recording, preserving and teaching Indonesian traditional dance with wearable motion sensors and AI.</p>
       <div class="hero-cta center">
-        <a class="btn btn-gold" href="#video-tari">Tonton video contoh tari</a>
-        <a class="btn btn-line" href="#sejarah">Kenali sejarah tarinya</a>
+        <a class="btn btn-gold" href="#dances">See the tested dances</a>
+        <a class="btn btn-line" href="#try">Try it yourself</a>
       </div>
-      <button type="button" class="intro-pause" id="intro-pause">Jeda video</button>
-      <a class="intro-down" href="#mulai">Gulir untuk mulai<span aria-hidden="true">↓</span></a>
+      <button type="button" class="intro-pause" id="intro-pause">Play video</button>
+      <a class="intro-down" href="#start">Scroll to start<span aria-hidden="true">↓</span></a>
     </div>
   </section>
+  <script src="js/opening.js?v=20261220-1"></script>
 
-  <section class="hero" id="mulai">
+  <section class="hero" id="start">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="aksara"><span lang="jv" class="aksara-jv">ꦤꦫ</span><span class="aksara-latin">nara (bahasa Kawi): manusia</span></p>
-        <p class="eyebrow">Motion Capture · 9-DoF MARG · Kecerdasan Buatan</p>
-        <h2 class="hero-title">NaraMotion</h2>
+        <p class="aksara"><span lang="jv" class="aksara-jv">ꦤꦫ</span><span class="aksara-latin">nara (Old Javanese): human</span></p>
+        <p class="eyebrow">Motion capture · 9-DoF MARG · Artificial intelligence</p>
+        <h2 class="hero-title"><img src="assets/logo/naramotion-wordmark.webp" alt="NaraMotion" width="885" height="88"></h2>
         <p class="hero-sub">An AI-Driven 9-DoF MARG Motion Capture Platform for Nusantara Cultural Dance Digitization and Student Education</p>
-        <p class="hero-lead">Merekam gerak tari Nusantara dalam tiga dimensi, menyimpannya sebagai arsip digital, dan mengajarkannya kembali kepada siswa dengan umpan balik per sendi.</p>
+        <p class="hero-lead">Captures a dancer's movement in 3D, keeps it as a digital archive, and teaches it back to students with joint-by-joint feedback.</p>
         <div class="hero-cta">
-          <a class="btn btn-gold" href="#studio">Masuk Studio Rekam</a>
-          <a class="btn btn-line" href="#cara-kerja">Lihat cara kerjanya</a>
+          <a class="btn btn-gold" href="#studio">Open the Studio</a>
+          <a class="btn btn-line" href="#how">How it works</a>
         </div>
         <dl class="stats">
-          <div><dt>Sumbu per node</dt><dd>9</dd></div>
-          <div><dt>Titik tubuh</dt><dd>10</dd></div>
-          <div><dt>Laju sampel</dt><dd>100<small>Hz</small></dd></div>
-          <div><dt>Tari &amp; gerak</dt><dd>30</dd></div>
+          <div><dt>Axes per node</dt><dd>9</dd></div>
+          <div><dt>Body points</dt><dd>10</dd></div>
+          <div title="Design target for the GY-85 node; the December field test measured 22.1–22.3 samples per second."><dt>Target rate</dt><dd>100<small>Hz</small></dd></div>
+          <div><dt>Dances &amp; moves</dt><dd>29</dd></div>
         </dl>
       </div>
 
-      <figure class="hero-stage">
-        <svg class="gunungan" viewBox="0 0 400 520" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#fbecc0"/>
-              <stop offset=".45" stop-color="#d4a94c"/>
-              <stop offset="1" stop-color="#8f6a2b"/>
-            </linearGradient>
-            <radialGradient id="gAura" cx=".5" cy=".55" r=".55">
-              <stop offset="0" stop-color="#d4a94c" stop-opacity=".34"/>
-              <stop offset=".6" stop-color="#d4a94c" stop-opacity=".08"/>
-              <stop offset="1" stop-color="#d4a94c" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="200" cy="290" rx="200" ry="240" fill="url(#gAura)"/>
-          <path class="g-line g1" d="M200 12 C262 92 330 190 352 300 C368 380 360 440 340 500 L60 500 C40 440 32 380 48 300 C70 190 138 92 200 12 Z"/>
-          <path class="g-line g2" d="M200 40 C252 110 310 200 328 300 C340 370 334 430 318 480 L82 480 C66 430 60 370 72 300 C90 200 148 110 200 40 Z"/>
-          <path class="g-line g3" d="M40 500 H360 M20 512 H380"/>
-        </svg>
-        <canvas id="hero-canvas" class="hero-canvas" aria-label="Animasi penari virtual yang digerakkan data sensor simulasi"></canvas>
-        <figcaption class="hero-cap"><span class="dot"></span>Pratinjau langsung: <strong id="hero-dance">Gambyong</strong> <span id="hero-region" class="muted">· Surakarta, Jawa Tengah</span></figcaption>
+      <figure class="hero-simulation" id="hero-simulation" aria-label="Interactive dance simulator">
+        <div class="hero-dance-switch" role="group" aria-label="Choose a simulated dance">
+          <button type="button" data-hero-dance="pendet" aria-pressed="true">Pendet<small>Bali</small></button>
+          <button type="button" data-hero-dance="saman" aria-pressed="false">Saman<small>Aceh</small></button>
+          <button type="button" data-hero-dance="piring" aria-pressed="false">Piring<small>West Sumatra</small></button>
+        </div>
+        <div class="hero-stage" id="hero-viewport">
+          <svg class="gunungan" viewBox="0 0 400 520" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fbecc0"/>
+                <stop offset=".45" stop-color="#d4a94c"/>
+                <stop offset="1" stop-color="#8f6a2b"/>
+              </linearGradient>
+              <radialGradient id="gAura" cx=".5" cy=".55" r=".55">
+                <stop offset="0" stop-color="#d4a94c" stop-opacity=".34"/>
+                <stop offset=".6" stop-color="#d4a94c" stop-opacity=".08"/>
+                <stop offset="1" stop-color="#d4a94c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="200" cy="290" rx="200" ry="240" fill="url(#gAura)"/>
+            <path class="g-line g1" d="M200 12 C262 92 330 190 352 300 C368 380 360 440 340 500 L60 500 C40 440 32 380 48 300 C70 190 138 92 200 12 Z"/>
+            <path class="g-line g2" d="M200 40 C252 110 310 200 328 300 C340 370 334 430 318 480 L82 480 C66 430 60 370 72 300 C90 200 148 110 200 40 Z"/>
+            <path class="g-line g3" d="M40 500 H360 M20 512 H380"/>
+          </svg>
+          <canvas id="hero-canvas" class="hero-canvas" tabindex="0" aria-label="Simulated dance character. Use the arrow keys to rotate the view and Home to reset it." aria-describedby="hero-dance hero-motion-description">Your browser does not support a canvas preview.</canvas>
+          <div class="hero-stage-head">
+            <span>Simulated motion <span class="hero-mode" id="hero-render-mode">3D view</span></span>
+            <button type="button" id="hero-markers" aria-pressed="false" title="Show the illustrative body tracking points and head reference">Tracking points</button>
+          </div>
+          <div class="hero-stage-foot" aria-hidden="true">Drag to rotate</div>
+        </div>
+        <figcaption class="hero-motion-info">
+          <div class="hero-motion-heading">
+            <div><strong id="hero-dance">Pendet</strong><span id="hero-region">Bali</span></div>
+            <a id="hero-results" href="#dances">View Pendet test →</a>
+          </div>
+          <p id="hero-motion-description">A lowered stance, graceful arm gestures and a flower bowl.</p>
+          <div class="hero-playback" role="group" aria-label="Simulation playback and camera">
+            <button type="button" id="hero-play" aria-label="Pause simulation">Pause</button>
+            <select id="hero-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+            <div class="hero-rotate" role="group" aria-label="Camera angle">
+              <button type="button" id="hero-turn-left" aria-label="Rotate camera left">←</button>
+              <button type="button" id="hero-reset" aria-label="Reset camera to front view">Front</button>
+              <button type="button" id="hero-turn-right" aria-label="Rotate camera right">→</button>
+            </div>
+          </div>
+          <div class="hero-seek">
+            <label class="sr" for="hero-progress">Position in the simulation</label>
+            <input id="hero-progress" type="range" min="0" max="100" step="0.1" value="0">
+            <span id="hero-time">0 / 8 s</span>
+          </div>
+          <div class="hero-sim-foot">
+            <label><input type="checkbox" id="hero-auto" checked> Auto-cycle dances</label>
+            <small>Illustrative animation</small>
+          </div>
+        </figcaption>
       </figure>
     </div>
   </section>
 
-  <section id="video-tari" class="section section-band batik-parang">
-    <div class="wrap reels-grid">
-      <div class="reels-copy">
-        <p class="eyebrow">Video contoh</p>
-        <h2 class="h2">Geser ke atas untuk melihat contoh setiap gerak</h2>
-        <p>Seperti Reels atau TikTok: satu video, satu gerak. Gambyong tampil pertama sebagai tari khas Solo, disusul 24 gerak dasar tari Bali yang direkam penari asli. Tekan <b>Latih gerak ini</b> untuk langsung berlatih dengan Kamera AI.</p>
-        <div class="seg reels-filter" role="group" aria-label="Saring video">
-          <button type="button" data-reels="all" aria-pressed="true">Semua</button>
-          <button type="button" data-reels="jawa" aria-pressed="false">Jawa</button>
-          <button type="button" data-reels="putri" aria-pressed="false">Bali putri</button>
-          <button type="button" data-reels="putra" aria-pressed="false">Bali putra</button>
-        </div>
-        <p class="fine">Video gerak Bali: Hendrawan dkk., Mendeley Data, CC BY 4.0. Gambyong ditampilkan sebagai animasi NaraMotion sampai rekaman penari tersedia.</p>
-      </div>
-      <div class="reels-wrap" id="reels-wrap">
-        <div class="reels-phone">
-          <div class="reels-feed" id="reels-feed" tabindex="0" aria-label="Video contoh tari, geser ke atas atau ke bawah"></div>
-          <button type="button" class="reels-btn" id="reels-full">Layar penuh</button>
-          <button type="button" class="reels-btn reels-exit" id="reels-exit" aria-label="Tutup layar penuh">✕</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="sejarah" class="section batik-truntum">
+  <!-- Tiga tari yang diuji bersama Ekosdance (16 Des 2026). Angka dari Laporan IMU vs Video (18 Des 2026). -->
+  <section id="dances" class="section section-band batik-parang">
     <div class="wrap">
-      <p class="eyebrow">Galeri sejarah tari</p>
-      <h2 class="h2">Kenali asal-usul tarinya sebelum mulai berlatih</h2>
-      <p class="lead">Setiap tari punya cerita: dari mana asalnya, untuk apa ditarikan, dan apa ciri geraknya. Di NaraMotion VR, galeri ini menjadi ruang pamer virtual yang dikunjungi sebelum kelas dimulai.</p>
-      <div class="hist-grid" id="hist-cards"></div>
+      <p class="eyebrow">Field test · 16 December 2026</p>
+      <h2 class="h2">Three dances, recorded with real dancers</h2>
+      <p class="lead">With dancers from Ekosdance Company, we recorded wearable IMU signals and a front-facing video at the same time. GVHMR estimated 3D poses from the video for comparison with the sensor measurements.</p>
+      <p class="fine dances-note">Field test configuration: ESP trackers with MPU-6500 (6-axis), SlimeVR firmware, ±1000 °/s gyroscope, 22.1–22.3 samples/s. The results below are from that configuration. The GY-85 9-axis design is presented in <a href="#how">How it works</a>.</p>
+      <div class="tabbar" role="tablist" aria-label="Tested dances" id="dance-tabs">
+        <button type="button" role="tab" id="tab-pendet" aria-controls="dance-panel" aria-selected="true" data-dance="pendet">Pendet<small>Bali</small></button>
+        <button type="button" role="tab" id="tab-saman" aria-controls="dance-panel" aria-selected="false" tabindex="-1" data-dance="saman">Saman<small>Aceh</small></button>
+        <button type="button" role="tab" id="tab-piring" aria-controls="dance-panel" aria-selected="false" tabindex="-1" data-dance="piring">Piring<small>West Sumatra</small></button>
+      </div>
+      <div class="dance-panel frame" id="dance-panel" role="tabpanel" aria-labelledby="tab-pendet" tabindex="0"></div>
     </div>
   </section>
 
   <dialog class="hist-dlg frame" id="hist-dlg" aria-labelledby="hist-title">
-    <button type="button" class="hist-close" id="hist-close" aria-label="Tutup">✕</button>
+    <button type="button" class="hist-close" id="hist-close" aria-label="Close">✕</button>
     <div id="hist-body"></div>
   </dialog>
 
-<div class="rule" aria-hidden="true"><svg viewBox="0 0 40 40" width="28" height="28"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="20" cy="10" rx="5" ry="8"/><ellipse cx="20" cy="30" rx="5" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="5"/><ellipse cx="30" cy="20" rx="8" ry="5"/></g><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg></div>
-
-  <section id="tentang" class="section">
-    <div class="wrap two-col">
-      <div>
-        <p class="eyebrow">Tentang</p>
-        <h2 class="h2">Tari diwariskan lewat tubuh. NaraMotion menyimpannya sebagai data.</h2>
-        <p>Selama ini tari tradisional diajarkan dari guru ke murid secara tatap muka. Rekaman video membantu, tetapi video hanya menangkap gambar dua dimensi: sudut siku, kedalaman mendhak, dan putaran ukel pergelangan tangan sering tidak terbaca.</p>
-        <p>NaraMotion membaca gerak di sepuluh titik tubuh penari: kepala dari headset VR, sisanya dari sembilan sensor kecil yang dipakai seperti jam tangan. Setiap sensor membaca percepatan, kecepatan sudut, dan medan magnet bumi sehingga orientasi setiap segmen tubuh bisa dihitung dalam 3D. Hasilnya menjadi arsip gerak maestro yang presisi dan bahan belajar yang terukur bagi siswa.</p>
-      </div>
-      <div class="table-wrap frame">
-        <table class="compare">
-          <caption>Perbandingan media dokumentasi</caption>
-          <thead><tr><th scope="col">Aspek</th><th scope="col">Video 2D</th><th scope="col">NaraMotion</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Kedalaman gerak</th><td>Hilang</td><td>Terekam (3D)</td></tr>
-            <tr><th scope="row">Sudut sendi</th><td>Diperkirakan</td><td>Dihitung tiap 10 ms</td></tr>
-            <tr><th scope="row">Pengaruh cahaya &amp; kostum</th><td>Besar</td><td>Hampir tidak berpengaruh</td></tr>
-            <tr><th scope="row">Perbandingan guru–siswa</th><td>Manual</td><td>Otomatis per sendi</td></tr>
-            <tr><th scope="row">Ukuran data per menit</th><td>±100 MB</td><td>±1,5 MB</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="cara-kerja" class="section section-band">
+  <section id="how" class="section batik-kawung">
     <div class="wrap">
-      <p class="eyebrow">Cara kerja</p>
-      <h2 class="h2">Dari gerak penari ke arsip digital dalam empat tahap</h2>
-      <ol class="steps">
-        <li class="step">
-          <span class="step-no">I</span>
-          <h3>Pasang sensor</h3>
-          <p>Kenakan headset VR untuk kepala, lalu sembilan sensor: satu di badan (tempel magnet), empat di lengan, dan empat di paha serta betis (tali model jam tangan).</p>
-        </li>
-        <li class="step">
-          <span class="step-no">II</span>
-          <h3>Fusi sensor</h3>
-          <p>Filter Madgwick menggabungkan sembilan sumbu data menjadi kuaternion orientasi setiap segmen tubuh, 100 kali per detik.</p>
-        </li>
-        <li class="step">
-          <span class="step-no">III</span>
-          <h3>Analisis AI</h3>
-          <p>Model AI mengenali gerak yang diperagakan (saat ini 24 gerak dasar tari Bali), lalu membandingkan gerak siswa dengan gerak acuan per sendi.</p>
-        </li>
-        <li class="step">
-          <span class="step-no">IV</span>
-          <h3>Arsip &amp; kelas</h3>
-          <p>Gerak disimpan sebagai arsip tari Nusantara. Siswa berlatih di kelas digital dan menerima skor serta saran per sendi.</p>
-        </li>
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2">Ten GY-85 sensor nodes and a VR headset</h2>
+      <p class="lead">Each body node combines three accelerometer, three gyroscope and three magnetometer axes. The headset provides head tracking. Select a point to explore the design and the earlier test configuration.</p>
+      <div class="how-grid">
+        <div class="bodymap" id="bodymap">
+          <svg viewBox="0 0 200 420" aria-hidden="true">
+            <circle class="fig-head" cx="100" cy="40" r="20"/>
+            <path class="fig-line" d="M100 60 V80 M72 92 Q100 82 128 92 M74 92 Q78 140 84 170 Q80 196 84 214 M126 92 Q122 140 116 170 Q120 196 116 214 M84 214 Q100 222 116 214 M72 92 L28 124 L22 62 M128 92 L172 124 L178 62 M86 216 L72 298 L66 384 L50 392 M114 216 L128 298 L134 384 L150 392"/>
+          </svg>
+          <button type="button" class="hot is-vr" style="left:50%;top:9.52%" data-part="head" aria-label="Head" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:50%;top:26.67%" data-part="chest" aria-label="Chest" aria-pressed="true"></button>
+          <button type="button" class="hot" style="left:50%;top:40.48%" data-part="abdomen" aria-label="Abdomen" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:30%;top:24.05%" data-part="uarm" aria-label="Right upper arm" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:70%;top:24.05%" data-part="uarm" aria-label="Left upper arm" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:12%;top:19.05%" data-part="farm" aria-label="Right forearm" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:88%;top:19.05%" data-part="farm" aria-label="Left forearm" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:39.5%;top:61.19%" data-part="thigh" aria-label="Right thigh" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:60.5%;top:61.19%" data-part="thigh" aria-label="Left thigh" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:34.5%;top:81.19%" data-part="shin" aria-label="Right shin" aria-pressed="false"></button>
+          <button type="button" class="hot" style="left:65.5%;top:81.19%" data-part="shin" aria-label="Left shin" aria-pressed="false"></button>
+        </div>
+        <div class="part-card frame" aria-live="polite">
+          <div class="tabbar" role="group" aria-label="Hardware version" id="hw-switch">
+            <button type="button" data-hw="design" aria-pressed="true">GY-85 design<small>9-axis MARG</small></button>
+            <button type="button" data-hw="proto" aria-pressed="false">Field test<small>16 Dec 2026</small></button>
+          </div>
+          <p class="part-kicker" id="part-kicker"></p>
+          <h3 class="part-name" id="part-name"></h3>
+          <p class="part-text" id="part-text"></p>
+          <ul class="spec-list" id="hw-spec"></ul>
+          <p class="fine" id="hw-note"></p>
+        </div>
+      </div>
+
+      <ol class="mini-steps">
+        <li><b>Wear</b>A VR headset for the head, ten sensors on the body, linked in pairs by short cables.</li>
+        <li><b>Fuse</b>One sensor in each pair turns the motion into body-segment orientation and sends it over Wi-Fi.</li>
+        <li><b>Analyse</b>AI recognises the move and compares every joint angle with a reference dancer.</li>
+        <li><b>Archive &amp; learn</b>The dance is stored in 3D. Students practise and get a score and tips per joint.</li>
       </ol>
-    </div>
-  </section>
-
-  <section id="sensor" class="section batik-kawung">
-    <div class="wrap">
-      <p class="eyebrow">Sensor 9-DoF MARG</p>
-      <h2 class="h2">Tiga jenis sensor, masing-masing tiga sumbu</h2>
-      <img class="node-hero" src="assets/3d/node.webp" alt="Ilustrasi 3D satu node sensor NaraMotion" width="384" height="384" loading="lazy">
-      <p class="lead">MARG adalah singkatan dari <em>Magnetic, Angular Rate, and Gravity</em>. Gabungan ketiganya memberi sembilan derajat kebebasan pengukuran pada setiap node.</p>
-      <div class="marg">
-        <article class="marg-card frame">
-          <p class="marg-sym"><img src="assets/3d/accel.webp" alt="" width="96" height="96" loading="lazy"></p>
-          <h3>Akselerometer</h3>
-          <p>Membaca gravitasi dan percepatan gerak. Menentukan kemiringan segmen dan mendeteksi hentakan kaki.</p>
-          <p class="spec"><span>Chip</span> ADXL345 · <span>Rentang</span> ±16 g</p>
-        </article>
-        <article class="marg-card frame">
-          <p class="marg-sym"><img src="assets/3d/gyro.webp" alt="" width="96" height="96" loading="lazy"></p>
-          <h3>Giroskop</h3>
-          <p>Membaca kecepatan putar. Menangkap gerak cepat dan halus seperti ukel pergelangan tangan.</p>
-          <p class="spec"><span>Chip</span> ITG-3205 · <span>Rentang</span> ±2000 °/s</p>
-        </article>
-        <article class="marg-card frame">
-          <p class="marg-sym"><img src="assets/3d/mag.webp" alt="" width="96" height="96" loading="lazy"></p>
-          <h3>Magnetometer</h3>
-          <p>Membaca medan magnet bumi sebagai kompas. Menjaga arah hadap penari agar tidak bergeser seiring waktu.</p>
-          <p class="spec"><span>Chip</span> HMC5883L · <span>Medan magnet bumi di Jawa</span> ±44 µT</p>
-        </article>
+      <div class="vs" aria-label="Video compared with NaraMotion">
+        <div><b>Movement depth</b><span class="vs-old">2D video: lost</span> → <em>NaraMotion: recorded in 3D</em></div>
+        <div><b>Lighting &amp; costume</b><span class="vs-old">Video: strong effect</span> → <em>NaraMotion: almost none</em></div>
+        <div><b>Data per minute</b><span class="vs-old">Video: about 100 MB</span> → <em>NaraMotion: under 1.5 MB</em></div>
       </div>
     </div>
   </section>
 
-  <section id="perangkat" class="section">
+  <section id="try" class="section section-band">
     <div class="wrap">
-      <p class="eyebrow">Perangkat keras</p>
-      <h2 class="h2">Isi satu node sensor</h2>
-      <p class="lead">Setiap node berdiri sendiri: punya baterai, prosesor, layar status, dan sensor gerak. Sembilan node identik dipakai di badan, lengan, dan kaki; gerak kepala dibaca headset VR.</p>
-      <ol class="bom">
-        <li><b>Modul sensor 9-DoF GY-85</b><span>Akselerometer ADXL345, giroskop ITG-3205, dan magnetometer HMC5883L dalam satu modul I²C.</span></li>
-        <li><b>ESP32-C3 Super Mini</b><span>Membaca sensor gerak, menghitung orientasi, dan mengirim data nirkabel.</span></li>
-        <li><b>Layar OLED</b><span>Menampilkan nomor node, status koneksi, dan sisa baterai.</span></li>
-        <li><b>Baterai Li-Po pipih 1000 mAh</b><span>Tipis agar muat di balik kostum.</span></li>
-        <li><b>Modul cas USB Type-C</b><span>Mengisi ulang baterai tanpa membongkar node.</span></li>
-      </ol>
-      <p class="fine">Penempatan: badan, lengan atas dan lengan bawah kiri-kanan, paha dan betis kiri-kanan. Kepala: headset VR.</p>
-
-      <h3 class="h3">Cara memakai sensor (konsep)</h3>
-      <div class="wear-grid">
-        <article class="wear frame">
-          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="40" y="18" width="40" height="44" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M48 18 V4 H72 V18 M48 62 V76 H72 V62" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="40" r="6" fill="currentColor"/><rect x="82" y="34" width="8" height="12" rx="3" fill="currentColor"/></svg>
-          <h4>Lengan · model jam tangan</h4>
-          <p>Node di lengan atas dan lengan bawah memakai tali seperti jam tangan atau gelang. Rekatkan untuk mengencangkan, tekan tombol pelepas untuk melonggarkan.</p>
-        </article>
-        <article class="wear frame">
-          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="30" y="12" width="60" height="56" rx="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M38 12 V2 H82 V12 M38 68 V78 H82 V68" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="40" r="8" fill="currentColor"/><rect x="92" y="32" width="10" height="16" rx="3" fill="currentColor"/></svg>
-          <h4>Kaki · tali lebih besar</h4>
-          <p>Desain yang sama untuk paha dan betis, dengan tali lebih panjang dan lebar agar pas di kaki dan tidak bergeser saat mendhak.</p>
-        </article>
-        <article class="wear frame">
-          <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M20 10 V70" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><rect x="26" y="26" width="16" height="28" rx="4" fill="currentColor" opacity=".55"/><rect x="48" y="20" width="44" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="70" cy="40" r="7" fill="currentColor"/><path d="M42 34 H48 M42 46 H48" stroke="currentColor" stroke-width="3"/></svg>
-          <h4>Badan · tempel magnet</h4>
-          <p>Pelat magnet dipasang di bagian dalam kostum, lalu node ditempelkan dari luar. Mudah dilepas-pasang tanpa menjahit atau melubangi kostum.</p>
-        </article>
-        <article class="wear frame">
-          <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 30 Q14 18 30 18 H90 Q106 18 106 30 V48 Q106 60 92 60 H76 L66 48 H54 L44 60 H28 Q14 60 14 48 Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="38" r="8" fill="currentColor" opacity=".55"/><circle cx="80" cy="38" r="8" fill="currentColor" opacity=".55"/></svg>
-          <h4>Kepala · headset VR mandiri</h4>
-          <p>Gerak kepala dibaca headset VR <i>standalone</i> yang menyala sendiri tanpa ponsel, misalnya kelas Meta Quest 3/3S atau Pico 4 Ultra. Bukan VR yang memakai HP sebagai layar.</p>
-        </article>
+      <p class="eyebrow">Try it</p>
+      <h2 class="h2">Explore the platform in your browser</h2>
+      <div class="try-grid">
+        <div class="rooms-4">
+          <a class="room frame room-technology" href="#studio">
+            <img class="room-icon" src="assets/3d/dancer.webp" alt="" width="120" height="120" loading="lazy">
+            <h3>Recording Studio</h3>
+            <p>Explore simulated motion or connect local SlimeVR trackers. Inspect orientation, available sensor channels and record sessions.</p>
+            <span class="room-go">Open Studio →</span>
+          </a>
+          <a class="room frame room-learning" href="#kelas">
+            <img class="room-icon" src="assets/3d/dial.webp" alt="" width="120" height="120" loading="lazy">
+            <h3>Dance Class</h3>
+            <p>Dance in front of your camera. AI scores how close you are to the reference and gives tips per joint.</p>
+            <span class="room-go">Open Class →</span>
+          </a>
+          <a class="room frame room-culture" href="#arsip">
+            <img class="room-icon" src="assets/3d/lontar.webp" alt="" width="120" height="120" loading="lazy">
+            <h3>Archive</h3>
+            <p>24 Balinese basic moves in 3D, down to the fingers, plus your saved sessions.</p>
+            <span class="room-go">Open Archive →</span>
+          </a>
+          <a class="room frame room-culture" href="arena.html">
+            <img class="room-icon" src="assets/3d/gunungan.webp" alt="" width="120" height="120" loading="lazy">
+            <h3>Dance Arena</h3>
+            <p>Watch digitised dances on a Javanese pendapa, at Borobudur or at the Trowulan gate.</p>
+            <span class="room-go">Open Arena →</span>
+          </a>
+        </div>
+        <div class="try-reels">
+          <div class="seg reels-filter" role="group" aria-label="Filter videos">
+            <button type="button" data-reels="all" aria-pressed="true">All</button>
+            <button type="button" data-reels="jawa" aria-pressed="false">Javanese</button>
+            <button type="button" data-reels="putri" aria-pressed="false">Bali female</button>
+            <button type="button" data-reels="putra" aria-pressed="false">Bali male</button>
+          </div>
+          <div class="reels-wrap" id="reels-wrap">
+            <div class="reels-phone">
+              <div class="reels-feed" id="reels-feed" tabindex="0" aria-label="Example dance moves. Swipe or use the up and down arrow keys to browse."></div>
+              <div class="reels-nav" role="group" aria-label="Browse dance videos">
+                <button type="button" class="reels-btn" id="reels-prev" aria-label="Previous dance video" aria-controls="reels-feed" disabled>↑</button>
+                <button type="button" class="reels-btn" id="reels-next" aria-label="Next dance video" aria-controls="reels-feed" disabled>↓</button>
+              </div>
+              <button type="button" class="reels-btn" id="reels-full">Full screen</button>
+              <button type="button" class="reels-btn reels-exit" id="reels-exit" aria-label="Exit full screen">✕</button>
+            </div>
+          </div>
+          <p class="fine">Swipe or use the arrow buttons to browse. Tap <b>Practise this move</b> to try it with the AI camera. Balinese videos: Hendrawan et al., Mendeley Data, CC BY 4.0.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="vr" class="section section-band batik-megamendung">
+  <section id="results" class="section">
     <div class="wrap">
-      <p class="eyebrow">NaraMotion VR · konsep pengembangan</p>
-      <h2 class="h2">Masuk ke dunia tari: kenali sejarahnya, belajar, lalu bermain</h2>
-      <p class="lead">Di dalam headset VR, siswa tidak langsung disodori latihan. Mereka masuk ke pendapa virtual, berkeliling galeri sejarah tari, baru kemudian berlatih atau bermain bersama penari virtual.</p>
-      <ol class="vr-flow">
-        <li class="vr-step frame"><span class="step-no">1</span><h3>Galeri sejarah</h3><p>Ruang pamer virtual berisi asal-usul, busana, gamelan, dan makna tiap tari. Gambyong menjadi ruang pertama.</p></li>
-        <li class="vr-step frame"><span class="step-no">2</span><h3>Belajar</h3><p>Ikuti penari virtual dari depan, samping, atau cermin. Sensor memberi tahu sendi mana yang belum tepat.</p></li>
-        <li class="vr-step frame"><span class="step-no">3</span><h3>Bermain</h3><p>Mode game: tirukan pose sesuai ketukan kendang, kumpulkan poin, buka level dan tari berikutnya, atau tantang teman.</p></li>
-      </ol>
-      <p class="fine">Status: konsep. Aplikasi VR belum dibuat; web, Kamera AI, dan simulasi sensor sudah bisa dicoba.</p>
-    </div>
-  </section>
-
-  <section id="ruang" class="section">
-    <div class="wrap">
-      <p class="eyebrow">Fitur aplikasi</p>
-      <h2 class="h2">Tiga ruang kerja</h2>
-      <div class="rooms">
-        <a class="room frame" href="#studio">
-          <img class="room-icon" src="assets/3d/dancer.webp" alt="" width="120" height="120" loading="lazy">
-          <h3>Studio Rekam</h3>
-          <p>Lihat avatar penari bergerak dari data sensor, pantau grafik 9 sumbu per node, baca kuaternion, dan rekam sesi.</p>
-          <span class="room-go">Buka Studio →</span>
+      <p class="eyebrow">Results so far</p>
+      <h2 class="h2">What we have measured</h2>
+      <p class="lead">Our IMU measurements are compared with single-camera GVHMR pose estimates. The other results use open datasets.</p>
+      <article class="research-summary frame" aria-labelledby="research-summary-title">
+        <div class="research-head">
+          <div><p class="eyebrow">IMU vs. GVHMR · 16 Dec 2026</p>
+            <h3 class="h3" id="research-summary-title">Upper-arm elevation agreement</h3></div>
+          <a class="btn btn-line btn-sm" href="#dances">Explore the three tests ↑</a>
+        </div>
+        <div class="research-method"><span>Initial calibration (20 s)</span><span>Time synchronisation</span><span>Dynamic Time Warping (DTW)</span></div>
+        <div id="field-metrics"></div>
+        <div class="research-findings">
+          <p><strong>1.7–5.3°</strong><span>Reduction in median 3D directional error after DTW</span></p>
+          <p><strong>33–67 ms</strong><span>Median local timing shifts across the three dances</span></p>
+          <p><strong>6.3 / 138 / 143 per min</strong><span>Right-forearm orientation jumps during Pendet, Saman and Piring</span></p>
+        </div>
+        <p class="fine">r measures linear correlation; MAE is mean absolute elevation error in degrees. The comparison uses video pose estimates as a reference. Rapid forearm motion remains the main tracking limitation. Gyroscope saturation is a possible cause; the study did not record raw gyroscope data. The next test will evaluate the ±2000 °/s range.</p>
+        <details class="research-figures">
+          <summary>View the supporting research graphs</summary>
+          <div class="research-graphs">
+            <figure><a href="assets/research/direction-error.png" target="_blank" rel="noopener"><img src="assets/research/direction-error.png" alt="Figure 7. Median 3D directional error before calibration, after calibration and after dynamic time warping." loading="lazy" width="1102" height="527"></a><figcaption>Fig. 7 · Directional error</figcaption></figure>
+            <figure><a href="assets/research/tracker-jumps.png" target="_blank" rel="noopener"><img src="assets/research/tracker-jumps.png" alt="Figure 2. Tracker orientation jumps per minute during the tested recordings." loading="lazy" width="1245" height="1120"></a><figcaption>Fig. 2 · Tracker stability</figcaption></figure>
+            <figure><a href="assets/research/local-timing.png" target="_blank" rel="noopener"><img src="assets/research/local-timing.png" alt="Figure 8. Local time shifts between IMU and video after DTW." loading="lazy" width="1244" height="986"></a><figcaption>Fig. 8 · Timing alignment</figcaption></figure>
+            <figure><a href="assets/research/heading-drift.png" target="_blank" rel="noopener"><img src="assets/research/heading-drift.png" alt="Figure 9. Relative IMU yaw drift for the three dances over time." loading="lazy" width="1123" height="503"></a><figcaption>Fig. 9 · Heading drift</figcaption></figure>
+          </div>
+        </details>
+        <p class="fine research-source">Source: NaraMotion, <cite>IMU vs. Video — Pendet, Saman and Piring</cite>, 18 December 2026. Graphs reproduced from the team’s technical report.</p>
+      </article>
+      <div class="results-4">
+        <a class="result frame" href="#dances">
+          <p class="result-num">0.95 · 0.75 · 0.94<small> r</small></p>
+          <h3>Our sensors vs video</h3>
+          <p>Upper-arm elevation correlation after DTW for Pendet, Saman and Piring, respectively.</p>
+          <span class="result-tag">Own prototype</span>
         </a>
-        <a class="room frame" href="#kelas">
-          <img class="room-icon" src="assets/3d/dial.webp" alt="" width="120" height="120" loading="lazy">
-          <h3>Kelas Tari</h3>
-          <p>Bandingkan gerak siswa dengan maestro. AI memberi skor kemiripan, galat sudut per sendi, dan saran perbaikan.</p>
-          <span class="room-go">Buka Kelas →</span>
-        </a>
-        <a class="room frame" href="#arsip">
-          <img class="room-icon" src="assets/3d/lontar.webp" alt="" width="120" height="120" loading="lazy">
-          <h3>Arsip Nusantara</h3>
-          <p>Jelajahi data tari dari Jawa, Bali, dan daerah lain, beserta ragam geraknya dan sesi rekaman yang sudah disimpan.</p>
-          <span class="room-go">Buka Arsip →</span>
-        </a>
+        <article class="result frame">
+          <p class="result-num">98.0 · 88.5<small>%</small></p>
+          <h3>Move recognition</h3>
+          <p>Test accuracy for 13 female-style and 11 male-style Balinese basic moves, trained on 2,568 video clips.</p>
+          <span class="result-tag">Early result</span>
+        </article>
+        <article class="result frame">
+          <p class="result-num">9.5° · 10.9°</p>
+          <h3>Similarity scoring</h3>
+          <p>Median joint-angle error for a correct move (female · male style), against 33.7° and 17.9° for a wrong one.</p>
+          <span class="result-tag">Early result</span>
+        </article>
+        <article class="result frame">
+          <p class="result-num">3.65<small> MB</small></p>
+          <h3>AI on the student's device</h3>
+          <p>The model runs in the browser with no server, so practice videos never leave the device.</p>
+          <span class="result-tag">Running</span>
+        </article>
       </div>
+      <details class="more">
+        <summary>More results</summary>
+        <div class="results">
+          <article class="result frame">
+            <p class="result-num">89.3<small>%</small></p>
+            <h3>Dance recognition from IMU data</h3>
+            <p>Real IMU data from a public Turkish folk-dance dataset, tested on dancers the model had never seen.</p>
+            <span class="result-tag">Early result</span>
+          </article>
+          <article class="result frame">
+            <p class="result-num">71.9<small>% · 10 points</small></p>
+            <h3>Why ten sensor points</h3>
+            <p>With synthetic sensor signals from AIST++, ten points recognise moves better than five (65.8%).</p>
+            <span class="result-tag">Design basis</span>
+          </article>
+          <article class="result frame">
+            <p class="result-num">24<small> moves</small></p>
+            <h3>3D archive with fingers</h3>
+            <p>Every Balinese basic move in the dataset rebuilt as a 3D animation with SAM 3D Body.</p>
+            <span class="result-tag">Running</span>
+          </article>
+        </div>
+      </details>
     </div>
   </section>
 
-  <section id="arsip-tari" class="section">
+  <!-- Urutan mitra tetap (9 Des 2026). Logo asli disimpan di assets/mitra/ dan ditampilkan oleh landing.js. -->
+  <section id="partners" class="section section-band">
     <div class="wrap">
-      <p class="eyebrow">Arsip tari</p>
-      <h2 class="h2">Enam tari dalam arsip demo</h2>
-      <div id="landing-dances" class="dance-mini"></div>
-    </div>
-  </section>
-
-  <div class="rule" aria-hidden="true"><svg viewBox="0 0 40 40" width="28" height="28"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="20" cy="10" rx="5" ry="8"/><ellipse cx="20" cy="30" rx="5" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="5"/><ellipse cx="30" cy="20" rx="8" ry="5"/></g><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg></div>
-
-  <section id="kredit" class="section">
-    <div class="wrap">
-      <p class="eyebrow">Sumber data &amp; kredit</p>
-      <h2 class="h2">Dibangun di atas data terbuka</h2>
-      <ul class="credits-list">
-        <li><b>Gerak dasar tari Bali</b> — I N. R. Hendrawan dkk. <i>Video Dataset of Woman / Male Basic Balinese Dance Movement for Action Recognition</i>, Mendeley Data (doi:10.17632/s2gv9d6gpb, 10.17632/tr9py7hzj4), CC BY 4.0. Dipakai untuk model Kamera AI dan gerak acuan Kelas Tari.</li>
-        <li><b>AIST++</b> — R. Li dkk., <i>AI Choreographer</i>, ICCV 2021; anotasi CC BY 4.0 (Google), video AIST Dance Video Database. Dipakai untuk rekaman mocap di Studio dan uji IMU sintetis 10 node.</li>
-        <li><b>Turkish Folk Dance IMU Dataset</b> — berkaykarakis (Kaggle), CC BY 4.0. Dipakai untuk menguji pengenal tari dari sensor.</li>
-        <li><b>Biomekanika tari Jawa</b> — M. Escobar Varela &amp; L. Hernández-Barraza, <i>Digital Dance Scholarship</i>, Digital Scholarship in the Humanities (2019), github.com/villaorlado/dance. Dipakai untuk analisis karakter alus–gagah (internal).</li>
-        <li><b>Tari Lenggang Nyai</b> — <i>Cool Tour Dance</i>, Imagine Cup Indonesia 2013, github.com/nandafirdaus/cool-tour-dance. Dipakai untuk riset gerak Betawi (internal).</li>
-        <li><b>Model 3D</b> — “Arjuna — Wayang Golek” oleh Virtual Museums of Małopolska (CC0); “GAMELAN JAWA” oleh eventdesignws, “Borobudur temple” oleh giga, “Rumah Joglo Jawa” oleh mokhammadsoni (CC BY 4.0, Sketchfab).</li>
-        <li><b>Animasi 3D</b> — Motion2MixamoRig (MaxLiu22, Apache 2.0) dengan GVHMR, HaMeR, model tubuh SMPL-X dan MANO (MPI, lisensi riset non-komersial), karakter Y Bot (Adobe Mixamo).</li>
-        <li><b>SAM 3D Body</b> — Meta, SAM License. Dipakai untuk pose 3D seluruh tubuh dan jari dari video gerak dasar tari Bali (Studio · gerak dasar Bali 3D), lalu dipasang ke rig karakter Y Bot (Adobe Mixamo) untuk animasi di Arsip.</li>
-        <li><b>Pustaka</b> — MediaPipe Pose (Google, Apache 2.0), ONNX Runtime Web (Microsoft, MIT), RTMW/rtmlib (OpenMMLab, Apache 2.0).</li>
+      <p class="eyebrow">Partnership</p>
+      <h2 class="h2">Built together with our partners</h2>
+      <p class="lead">Each partner has one clear role, from dance expertise to schools and regional innovation.</p>
+      <ul class="partner-grid">
+        <li class="pcard frame"><span class="plogo" data-logo="brida">BRIDA</span><span class="partner-name">BRIDA Kota Surakarta</span><p class="prole">Regional research &amp; innovation</p><p class="pgive">Guides NaraMotion as a Surakarta regional innovation.</p></li>
+        <li class="pcard frame"><span class="plogo" data-logo="stp">STP</span><span class="partner-name">Solo Technopark</span><p class="prole">Technical support &amp; incubation</p><p class="pgive">Technology support for the hardware and a path to incubation.</p></li>
+        <li class="pcard frame"><span class="plogo" data-logo="disdik">DISDIK</span><span class="partner-name">Dinas Pendidikan</span><p class="prole">Education office</p><p class="pgive">Access to arts and culture teachers, and archiving through schools.</p></li>
+        <li class="pcard frame"><span class="plogo" data-logo="isi">ISI</span><span class="partner-name">ISI Surakarta</span><p class="prole">Academic dance partner</p><p class="pgive">Expert guidance from the Indonesian Institute of the Arts and validation of the movements.</p></li>
+        <li class="pcard frame"><span class="plogo" data-logo="ekosdance">EDC</span><span class="partner-name">Ekosdance Company</span><p class="prole">Dance practice partner</p><p class="pgive">Dancers and dance material. Hosted our 16 Dec 2026 field test of Pendet, Saman and Piring.</p></li>
+        <li class="pcard frame"><span class="plogo" data-logo="sman1">SMAN 1</span><span class="partner-name">SMA Negeri 1 Surakarta</span><p class="prole">Team school</p><p class="pgive">Home school of three team members.</p></li>
+        <li class="pcard frame"><span class="plogo" data-logo="abbs">ABBS</span><span class="partner-name">SMA Al-Abidin Bilingual Boarding School Surakarta</span><p class="prole">Team school</p><p class="pgive">Home school of three team members.</p></li>
       </ul>
+      <div class="pcta">
+        <a class="btn btn-gold" href="mailto:naramotionn@gmail.com?subject=Partnership%20with%20NaraMotion">Partner with us</a>
+        <p>Schools, dance studios, museums and sponsors: <a href="mailto:naramotionn@gmail.com">naramotionn@gmail.com</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" class="section">
+    <div class="wrap">
+      <p class="eyebrow">Status &amp; roadmap</p>
+      <h2 class="h2">Where NaraMotion is going</h2>
+      <p class="roadmap-now"><span class="dot" aria-hidden="true"></span><span><b>Now:</b> prototype built on 12 Dec and field-tested with Ekosdance dancers on 16 Dec 2026. The GY-85 node design and improved tracking are the next hardware milestones. Studio supports simulation and a local connection to SlimeVR Server.</span></p>
+      <ol class="steps roadmap">
+        <li class="step is-now"><span class="step-no">2026</span><h3>Product development</h3><p>Build the device, test motion capture, record traditional dances with partners, first demo.</p></li>
+        <li class="step"><span class="step-no">2027</span><h3>Optimise &amp; integrate</h3><p>Refine sensor nodes for faster and finer motions, including finger tracking. Retest with dancers, pilot a VR practice room and evaluate learning outcomes in schools and studios.</p></li>
+        <li class="step"><span class="step-no">2028</span><h3>Expand</h3><p>More schools and communities, plus museums and local artists.</p></li>
+        <li class="step"><span class="step-no">2029</span><h3>Shared archive</h3><p>A collaborative 3D dance archive, regional recordings and instructor training.</p></li>
+      </ol>
     </div>
   </section>
 
   <div class="rule" aria-hidden="true"><svg viewBox="0 0 40 40" width="28" height="28"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="20" cy="10" rx="5" ry="8"/><ellipse cx="20" cy="30" rx="5" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="5"/><ellipse cx="30" cy="20" rx="8" ry="5"/></g><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg></div>
 
-  <section id="tim" class="section">
+  <section id="team" class="section">
     <div class="wrap">
-      <p class="eyebrow">Tim pengembang</p>
-      <h2 class="h2">Orang-orang di balik NaraMotion</h2>
+      <p class="eyebrow">Team</p>
+      <h2 class="h2">The people behind NaraMotion</h2>
       <div class="schools">
         <div class="school frame">
-          <h3 class="school-name">SMANSA</h3>
+          <h3 class="school-name">SMA Negeri 1 Surakarta</h3>
           <ul class="team">
-            <li class="member"><span class="medal" aria-hidden="true">K</span><span class="m-name">Kim Arumi Malika Putri</span></li>
-            <li class="member"><span class="medal" aria-hidden="true">A</span><span class="m-name">Afra Na’ila Arkana</span></li>
-            <li class="member"><span class="medal" aria-hidden="true">A</span><span class="m-name">Anyaila Wahyu</span></li>
+            <li class="member"><span class="medal" aria-hidden="true">A</span><span class="m-name">Afra Na’ila Arkana<small class="m-role">CEO · Team lead</small></span></li>
+            <li class="member"><span class="medal" aria-hidden="true">K</span><span class="m-name">Kim Arumi Malika Putri<small class="m-role">COO</small></span></li>
+            <li class="member"><span class="medal" aria-hidden="true">A</span><span class="m-name">Anyaila Wahyu<small class="m-role">CPO</small></span></li>
           </ul>
         </div>
         <div class="school frame">
-          <h3 class="school-name">ABBS</h3>
+          <h3 class="school-name">SMA Al-Abidin Bilingual Boarding School Surakarta</h3>
           <ul class="team">
-            <li class="member"><span class="medal" aria-hidden="true">K</span><span class="m-name">Khaifat Attallah Wibowo</span></li>
-            <li class="member"><span class="medal" aria-hidden="true">N</span><span class="m-name">Nabila Azalea</span></li>
-            <li class="member"><span class="medal" aria-hidden="true">K</span><span class="m-name">Khairan Athaya Wibowo</span></li>
+            <li class="member"><span class="medal" aria-hidden="true">K</span><span class="m-name">Khairan Athaya Wibowo<small class="m-role">CTO</small></span></li>
+            <li class="member"><span class="medal" aria-hidden="true">N</span><span class="m-name">Nabila Azalea<small class="m-role">CCO</small></span></li>
+            <li class="member"><span class="medal" aria-hidden="true">K</span><span class="m-name">Khaifat Attallah Wibowo<small class="m-role">CMO</small></span></li>
           </ul>
         </div>
       </div>
+      <!-- Mentor dan guru pembimbing: tambahkan di sini setelah nama dan gelarnya dikonfirmasi tim. -->
     </div>
   </section>
 
   <section class="section cta-band">
     <div class="wrap cta-in frame">
       <img class="emblem" src="assets/3d/gunungan.webp" alt="" width="120" height="120" loading="lazy">
-      <h2 class="h2">Mulai dari satu gerak ukel</h2>
-      <p>Daftar dengan email atau akun Google, lalu coba Studio sekarang. Studio memakai data sensor simulasi, jadi tidak perlu perangkat tambahan.</p>
+      <h2 class="h2">Start with a single move</h2>
+      <p>Explore the Studio with simulated signals or connect your local trackers. Sign in to sync simulated sessions, or export your live recordings from the local Archive.</p>
       <div class="hero-cta center">
-        <a class="btn btn-gold" href="#studio">Masuk Studio</a>
-        <a class="btn btn-line" href="#kelas">Coba Kelas Tari</a>
+        <a class="btn btn-gold" href="#studio">Open the Studio</a>
+        <a class="btn btn-line" href="#kelas">Try the Dance Class</a>
       </div>
     </div>
   </section>
 </div>
 
-<!-- ========================= APLIKASI ========================= -->
+<!-- ========================= APLIKASI (ruang kerja) ========================= -->
 <div id="app" hidden>
   <div class="wrap app-head">
     <div>
-      <p class="eyebrow">Ruang kerja NaraMotion</p>
-      <h1 class="app-title" id="app-title">Studio Rekam</h1>
+      <p class="eyebrow">NaraMotion workspace</p>
+      <h1 class="app-title" id="app-title">Recording Studio</h1>
     </div>
-    <div class="tabs" id="app-tabs" role="tablist" aria-label="Ruang kerja">
+    <div class="tabs" id="app-tabs" role="tablist" aria-label="Workspace">
       <a role="tab" href="#studio" data-tab="studio">Studio</a>
-      <a role="tab" href="#kelas" data-tab="kelas">Kelas</a>
-      <a role="tab" href="#arsip" data-tab="arsip">Arsip</a>
+      <a role="tab" href="#kelas" data-tab="kelas">Class</a>
+      <a role="tab" href="#arsip" data-tab="arsip">Archive</a>
     </div>
   </div>
 
-  <!-- MASUK / DAFTAR -->
+  <!-- MASUK / DAFTAR (sign in / sign up) -->
   <section id="view-auth" class="wrap view" hidden>
     <div class="auth-card frame">
       <img class="emblem" src="assets/3d/gunungan.webp" alt="" width="96" height="96">
-      <p class="auth-note" id="auth-note">Masuk untuk membuka Studio, Kelas, dan Arsip.</p>
-      <div class="seg auth-switch" id="auth-switch" role="group" aria-label="Pilih masuk atau daftar">
-        <button type="button" data-mode="login" aria-pressed="true">Masuk</button>
-        <button type="button" data-mode="signup" aria-pressed="false">Daftar akun baru</button>
+      <p class="auth-note" id="auth-note">Sign in to open the Studio, Class and Archive.</p>
+      <div class="auth-demo">
+        <button class="btn btn-gold" type="button" id="auth-demo">Try without signing in</button>
+        <p class="fine">Every feature works. Recordings are kept in this browser only.</p>
+        <div class="auth-or"><span>or sign in</span></div>
+      </div>
+      <div class="seg auth-switch" id="auth-switch" role="group" aria-label="Sign in or create an account">
+        <button type="button" data-mode="login" aria-pressed="true">Sign in</button>
+        <button type="button" data-mode="signup" aria-pressed="false">Create account</button>
       </div>
       <form id="auth-form" class="auth-form" novalidate>
-        <label class="field" id="f-name-wrap" hidden><span>Nama lengkap</span>
-          <input id="f-name" type="text" autocomplete="name" maxlength="60" placeholder="Nama yang tampil di Arsip">
+        <label class="field" id="f-name-wrap" hidden><span>Full name</span>
+          <input id="f-name" type="text" autocomplete="name" maxlength="60" placeholder="Name shown in the Archive">
         </label>
         <label class="field"><span>Email</span>
-          <input id="f-email" type="email" autocomplete="email" required placeholder="nama@sekolah.sch.id">
+          <input id="f-email" type="email" autocomplete="email" required placeholder="name@school.sch.id">
         </label>
-        <label class="field"><span>Kata sandi</span>
-          <input id="f-pass" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter">
+        <label class="field"><span>Password</span>
+          <input id="f-pass" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
         </label>
         <p class="auth-error" id="auth-error" role="alert" hidden></p>
-        <button class="btn btn-gold" type="submit" id="auth-submit">Masuk</button>
-        <div class="auth-or"><span>atau</span></div>
+        <button class="btn btn-gold" type="submit" id="auth-submit">Sign in</button>
+        <div class="auth-or"><span>or</span></div>
         <button class="btn btn-line" type="button" id="auth-google">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zm-5.6-8a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9l3.3-2.5zM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z"/></svg>
-          Masuk dengan Google
+          Sign in with Google
         </button>
-        <button class="link-btn" type="button" id="auth-reset">Lupa kata sandi?</button>
+        <button class="link-btn" type="button" id="auth-reset">Forgot password?</button>
       </form>
     </div>
   </section>
 
   <!-- STUDIO -->
   <section id="view-studio" class="wrap view" aria-labelledby="app-title" hidden>
+    <div class="studio-source frame">
+      <div class="studio-source-main">
+        <div><h2 class="h3">Motion source</h2><p class="fine" id="studio-source-note">Illustrative 9-axis signals generated from dance motion.</p></div>
+        <div class="seg" id="studio-source" role="group" aria-label="Motion source">
+          <button type="button" data-source="simulation" aria-pressed="true">Simulation</button>
+          <button type="button" data-source="live" aria-pressed="false">Live trackers</button>
+        </div>
+      </div>
+      <div id="studio-live-control" class="studio-live-control" hidden>
+        <label class="field"><span>SlimeVR server WebSocket</span><input type="url" id="studio-live-url" value="ws://127.0.0.1:21110" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="studio-live-status"></label>
+        <button type="button" id="studio-connect" class="btn btn-gold btn-sm">Connect</button>
+        <p class="fine studio-live-status" id="studio-live-status" role="status">Start your local tracking server, assign tracker positions and calibrate your body in SlimeVR.</p>
+      </div>
+    </div>
     <div class="toolbar frame">
-      <label class="field"><span>Tari</span>
+      <label class="field"><span>Dance</span>
         <select id="studio-dance"></select>
       </label>
-      <div class="field"><span>Kecepatan</span>
-        <div class="seg" id="studio-speed" role="group" aria-label="Kecepatan putar">
-          <button type="button" data-speed="0.5">0,5×</button>
+      <div class="field" id="studio-speed-field"><span>Speed</span>
+        <div class="seg" id="studio-speed" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="0.5">0.5×</button>
           <button type="button" data-speed="1" aria-pressed="true">1×</button>
-          <button type="button" data-speed="1.5">1,5×</button>
+          <button type="button" data-speed="1.5">1.5×</button>
         </div>
       </div>
       <div class="toolbar-actions">
-        <button type="button" class="btn btn-line btn-sm" id="studio-play">Jeda</button>
-        <button type="button" class="btn btn-line btn-sm" id="studio-cam">Putar kamera: aktif</button>
-        <button type="button" class="btn btn-gold btn-sm" id="studio-rec"><span class="rec-dot"></span><span id="studio-rec-label">Rekam</span></button>
+        <button type="button" class="btn btn-line btn-sm" id="studio-play">Pause</button>
+        <button type="button" class="btn btn-line btn-sm" id="studio-cam">Camera orbit: off</button>
+        <button type="button" class="btn btn-gold btn-sm" id="studio-rec"><span class="rec-dot"></span><span id="studio-rec-label">Record</span></button>
       </div>
-      <p class="sim-badge" title="Data dibangkitkan dari model gerak, bukan dari perangkat fisik">Mode simulasi · 10/10 node · 100 Hz</p>
+      <p class="sim-badge" id="studio-badge">Simulation · 10 body nodes · 20 Hz</p>
+      <button type="button" class="btn btn-line btn-sm" id="studio-download" hidden>Download last recording</button>
     </div>
 
     <div class="studio-grid">
       <div class="stage-card frame">
-        <canvas id="studio-canvas" class="stage" aria-label="Avatar penari 3D. Seret untuk memutar sudut pandang."></canvas>
+        <canvas id="studio-canvas" class="stage" tabindex="0" aria-label="Motion skeleton. Drag or use the arrow keys to rotate. Home resets the view."></canvas>
         <div class="stage-hud">
           <span id="studio-clock" class="mono">00:00.0</span>
           <span id="studio-rec-info" class="mono rec-info" hidden>● REC 00:00</span>
         </div>
-        <p class="stage-hint">Seret avatar untuk memutar sudut pandang</p>
+        <div class="stage-wait" id="studio-stage-wait" hidden>Waiting for live motion</div>
+        <div class="studio-stage-footer"><span id="studio-stage-source">Illustrative motion</span><button type="button" id="studio-front" class="btn btn-line btn-sm">Reset view</button></div>
       </div>
 
       <aside class="side">
         <div class="panel frame">
-          <h2 class="panel-title">Node sensor</h2>
-          <div id="node-list" class="node-list" role="group" aria-label="Pilih node sensor"></div>
+          <h2 class="panel-title">Body sensors <span id="studio-node-count" class="muted">10 simulated</span></h2>
+          <div id="node-list" class="node-list" role="group" aria-label="Choose a body sensor"></div>
+          <button type="button" id="studio-headset" class="node-btn node-headset" data-node="head" aria-pressed="false"><i></i>Head · VR reference</button>
         </div>
         <div class="panel frame">
-          <h2 class="panel-title">Orientasi <span id="q-node" class="muted">Pergelangan kanan</span></h2>
+          <h2 class="panel-title">Orientation <span id="q-node" class="muted">Right forearm</span></h2>
           <div class="quat mono">
             <div><span>w</span><b id="q-w">1.000</b></div>
             <div><span>x</span><b id="q-x">0.000</b></div>
@@ -474,28 +565,31 @@
             <div><span>Pitch</span><b id="e-p">0°</b></div>
             <div><span>Yaw</span><b id="e-y">0°</b></div>
           </div>
-          <p class="fine">Fusi Madgwick · β = 0,041 · kuaternion satuan</p>
+          <p class="fine" id="studio-orientation-note">Simulated segment orientation · unit quaternion (w, x, y, z).</p>
         </div>
-        <div class="panel frame">
-          <h2 class="panel-title">Pengenalan ragam gerak <span class="muted">AI</span></h2>
+        <div class="panel frame" id="studio-motif-panel">
+          <h2 class="panel-title">Movement motifs <span class="muted">illustration</span></h2>
           <ul id="motif-list" class="motif-list"></ul>
-          <p class="fine">Prediksi model untuk jendela 2 detik terakhir.</p>
+          <p class="fine">Illustrates the motif sequence in the simulated data, not model output. AI move recognition is in Dance Class · AI Camera.</p>
         </div>
       </aside>
     </div>
 
+    <div class="studio-scope-heading">
+      <h2 class="h3">Sensor channels</h2><p class="fine" id="studio-channel-note">GY-85 design · 3 × acceleration + 3 × angular velocity + 3 × magnetic field. Simulated values below.</p>
+    </div>
     <div class="scopes">
       <figure class="scope frame">
-        <figcaption><b>Akselerometer</b> <span class="muted">m/s²</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-acc"></span></figcaption>
-        <canvas id="scope-acc"></canvas>
+        <figcaption><b id="studio-acc-label">Accelerometer</b> <span class="muted">m/s²</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-acc"></span></figcaption>
+        <canvas id="scope-acc" aria-label="Acceleration graph"></canvas><p class="fine scope-state" id="scope-acc-state">Simulated · x, y, z</p>
       </figure>
       <figure class="scope frame">
-        <figcaption><b>Giroskop</b> <span class="muted">°/s</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-gyr"></span></figcaption>
-        <canvas id="scope-gyr"></canvas>
+        <figcaption><b>Gyroscope</b> <span class="muted">°/s</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-gyr"></span></figcaption>
+        <canvas id="scope-gyr" aria-label="Angular velocity graph"></canvas><p class="fine scope-state" id="scope-gyr-state">Simulated · x, y, z</p>
       </figure>
       <figure class="scope frame">
         <figcaption><b>Magnetometer</b> <span class="muted">µT</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-mag"></span></figcaption>
-        <canvas id="scope-mag"></canvas>
+        <canvas id="scope-mag" aria-label="Magnetic field graph"></canvas><p class="fine scope-state" id="scope-mag-state">Simulated · x, y, z</p>
       </figure>
     </div>
   </section>
@@ -503,82 +597,82 @@
   <!-- KELAS -->
   <section id="view-kelas" class="wrap view" hidden>
     <div class="toolbar frame" id="kelas-toolbar">
-      <label class="field"><span>Tari</span>
+      <label class="field"><span>Dance</span>
         <select id="kelas-dance"></select>
       </label>
-      <label class="field field-range"><span>Tingkat siswa <b id="kelas-skill-val">Menengah</b></span>
+      <label class="field field-range"><span>Student level <b id="kelas-skill-val">Intermediate</b></span>
         <input type="range" id="kelas-skill" min="0" max="100" value="55">
       </label>
       <div class="toolbar-actions">
-        <button type="button" class="btn btn-line btn-sm" id="kelas-play">Jeda</button>
+        <button type="button" class="btn btn-line btn-sm" id="kelas-play">Pause</button>
       </div>
-      <div class="seg" id="kelas-mode" role="group" aria-label="Mode kelas">
-        <button type="button" data-mode="sim" aria-pressed="true">Simulasi</button>
-        <button type="button" data-mode="cam" aria-pressed="false">Kamera AI</button>
+      <div class="seg" id="kelas-mode" role="group" aria-label="Class mode">
+        <button type="button" data-mode="sim" aria-pressed="true">Simulation</button>
+        <button type="button" data-mode="cam" aria-pressed="false">AI Camera</button>
       </div>
-      <p class="sim-badge" id="kelas-badge">Siswa contoh · data simulasi</p>
+      <p class="sim-badge" id="kelas-badge">Sample student · simulated data</p>
     </div>
 
     <div id="kelas-cam" class="cam-wrap" hidden>
       <div class="toolbar frame">
-        <label class="field"><span>Dataset gerak dasar Bali</span><select id="cam-dataset"></select></label>
-        <label class="field"><span>Gerak yang dilatih</span><select id="cam-target"></select></label>
-        <label class="field"><span>Jumlah penari</span><select id="cam-people"><option value="1">1 penari</option><option value="2">2 penari</option><option value="3">3 penari</option><option value="4">4 penari</option></select></label>
+        <label class="field"><span>Balinese basic-move dataset</span><select id="cam-dataset"></select></label>
+        <label class="field"><span>Move to practise</span><select id="cam-target"></select></label>
+        <label class="field"><span>Dancers</span><select id="cam-people"><option value="1">1 dancer</option><option value="2">2 dancers</option><option value="3">3 dancers</option><option value="4">4 dancers</option></select></label>
         <div class="toolbar-actions">
-          <button type="button" class="btn btn-gold btn-sm" id="cam-start">Nyalakan kamera</button>
-          <label class="btn btn-line btn-sm cam-upload">Unggah video<input type="file" id="cam-file" accept="video/*" hidden></label>
-          <button type="button" class="btn btn-line btn-sm" id="cam-recalib">Kalibrasi ulang</button>
-          <button type="button" class="btn btn-line btn-sm" id="cam-stop">Hentikan</button>
+          <button type="button" class="btn btn-gold btn-sm" id="cam-start">Start camera</button>
+          <label class="btn btn-line btn-sm cam-upload">Upload video<input type="file" id="cam-file" accept="video/*" hidden></label>
+          <button type="button" class="btn btn-line btn-sm" id="cam-recalib">Recalibrate</button>
+          <button type="button" class="btn btn-line btn-sm" id="cam-stop">Stop</button>
         </div>
-        <p class="cam-status mono" id="cam-status" role="status">Pilih dataset, lalu nyalakan kamera atau unggah video.</p>
+        <p class="cam-status mono" id="cam-status" role="status">Choose a dataset, then start the camera or upload a video.</p>
       </div>
       <div class="kelas-grid">
         <figure class="stage-card frame cam-view">
-          <figcaption class="stage-label">Kamera <span class="muted">diproses di perangkatmu</span></figcaption>
+          <figcaption class="stage-label">Camera <span class="muted">processed on your device</span></figcaption>
           <video id="cam-video" playsinline muted></video>
           <canvas id="cam-overlay"></canvas>
           <div class="calib" id="cam-calib" hidden>
             <div class="calib-head">
               <div class="calib-ring" id="calib-ring" aria-hidden="true"><span id="calib-pct">0%</span></div>
-              <div><p class="calib-title">Kalibrasi kamera</p><p class="calib-msg" id="calib-msg" role="status" aria-live="polite"></p></div>
+              <div><p class="calib-title">Camera calibration</p><p class="calib-msg" id="calib-msg" role="status" aria-live="polite"></p></div>
             </div>
             <ul class="calib-list">
-              <li data-c="light">Cahaya cukup</li>
-              <li data-c="body">Kepala sampai kaki terlihat</li>
-              <li data-c="dist">Jarak pas</li>
-              <li data-c="center">Berdiri di tengah</li>
+              <li data-c="light">Enough light</li>
+              <li data-c="body">Head to feet visible</li>
+              <li data-c="dist">Right distance</li>
+              <li data-c="center">Standing in the centre</li>
             </ul>
-            <button type="button" class="btn btn-gold btn-sm" id="cam-go" hidden>Mulai latihan</button>
+            <button type="button" class="btn btn-gold btn-sm" id="cam-go" hidden>Start practice</button>
           </div>
         </figure>
         <figure class="stage-card frame">
-          <figcaption class="stage-label">Gerak acuan <span class="muted">bayangan = kamu</span></figcaption>
+          <figcaption class="stage-label">Reference move <span class="muted">shadow = you</span></figcaption>
           <canvas id="cam-template" class="stage stage-sm"></canvas>
         </figure>
         <aside class="panel frame score-panel">
-          <h2 class="panel-title">Skor kemiripan</h2>
+          <h2 class="panel-title">Similarity score</h2>
           <div class="gauge-num cam-score"><b id="cam-score">–</b><span>/ 100</span></div>
-          <p class="grade" id="cam-grade">Menunggu gerakan…</p>
+          <p class="grade" id="cam-grade">Waiting for movement…</p>
           <p class="cam-note" id="cam-mode"></p>
           <ul class="cam-multi" id="cam-multi" hidden></ul>
-          <h3 class="panel-sub">Gerak terdeteksi <span class="muted">AI</span></h3>
+          <h3 class="panel-sub">Detected move <span class="muted">AI</span></h3>
           <ul class="motif-list" id="cam-top"></ul>
-          <p class="cam-note">Model dilatih dari 1.740 + 828 video penari Bali (Mendeley Data, CC BY 4.0). Video tidak dikirim ke server.</p>
+          <p class="cam-note">Trained on 1,740 + 828 videos of Balinese dancers (Mendeley Data, CC BY 4.0). Video never leaves your device.</p>
         </aside>
       </div>
     </div>
 
     <div class="kelas-grid" id="kelas-sim">
       <figure class="stage-card frame">
-        <figcaption class="stage-label">Maestro <span class="muted">referensi arsip</span></figcaption>
+        <figcaption class="stage-label">Maestro <span class="muted">simulated motion</span></figcaption>
         <canvas id="kelas-ref" class="stage stage-sm"></canvas>
       </figure>
       <figure class="stage-card frame">
-        <figcaption class="stage-label">Siswa <span class="muted">bayangan = maestro</span></figcaption>
+        <figcaption class="stage-label">Student <span class="muted">shadow = maestro</span></figcaption>
         <canvas id="kelas-stu" class="stage stage-sm"></canvas>
       </figure>
       <aside class="panel frame score-panel">
-        <h2 class="panel-title">Skor kemiripan</h2>
+        <h2 class="panel-title">Similarity score</h2>
         <div class="gauge">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="50" class="g-track"/>
@@ -586,27 +680,27 @@
           </svg>
           <div class="gauge-num"><b id="score-num">0</b><span>/ 100</span></div>
         </div>
-        <p class="grade" id="score-grade">Menghitung…</p>
+        <p class="grade" id="score-grade">Calculating…</p>
         <div class="metrics mono">
-          <div><span>Selisih waktu</span><b id="m-lag">0,00 s</b></div>
-          <div><span>Jarak DTW</span><b id="m-dtw">0,00</b></div>
+          <div><span>Time lag</span><b id="m-lag">0.00 s</b></div>
+          <div><span>DTW distance</span><b id="m-dtw">0.00</b></div>
         </div>
-        <canvas id="score-spark" class="spark" aria-label="Riwayat skor 30 detik terakhir"></canvas>
+        <canvas id="score-spark" class="spark" aria-label="Score history, last 30 seconds"></canvas>
       </aside>
     </div>
 
     <div class="kelas-bottom">
       <div class="panel frame">
-        <h2 class="panel-title">Galat sudut per sendi</h2>
+        <h2 class="panel-title">Angle error per joint</h2>
         <div class="table-wrap">
           <table class="joints">
-            <thead><tr><th scope="col">Node</th><th scope="col">Galat</th><th scope="col" class="bar-col">Sebaran</th><th scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">Node</th><th scope="col">Error</th><th scope="col" class="bar-col">Spread</th><th scope="col">Status</th></tr></thead>
             <tbody id="joint-rows"></tbody>
           </table>
         </div>
       </div>
       <div class="panel frame">
-        <h2 class="panel-title">Saran dari pelatih AI</h2>
+        <h2 class="panel-title">Tips from the AI coach</h2>
         <ul id="feedback" class="feedback"></ul>
       </div>
     </div>
@@ -614,64 +708,64 @@
 
   <!-- ARSIP -->
   <section id="view-arsip" class="wrap view" hidden>
-    <h2 class="h3">Koleksi tari</h2>
+    <h2 class="h3">Dance collection</h2>
     <div id="dance-cards" class="dance-cards"></div>
 
-    <h2 class="h3">Gerak dasar tari Bali</h2>
+    <h2 class="h3">Balinese basic moves</h2>
     <div id="bali-cards" class="dance-cards"></div>
 
-    <h2 class="h3">Animasi 3D dari video penari</h2>
-    <p class="fine anim-note">Ke-24 gerak dasar Bali dari video penari dipasang ke rig karakter 3D (Mixamo Y Bot). Sumber utama: hasil digitalisasi SAM 3D Body, lengkap dengan ruas jari. Pilih gerak, lalu seret untuk memutar, cubit atau gulir untuk memperbesar.</p>
+    <h2 class="h3">3D animation from dancer videos</h2>
+    <p class="fine anim-note">All 24 Balinese basic moves from dancer videos, retargeted to a 3D character rig (Mixamo Y Bot). Main source: SAM 3D Body digitisation, including the fingers. Pick a move, drag to rotate, pinch or scroll to zoom.</p>
     <div class="anim-viewer frame">
       <div class="anim-bar">
-        <div class="seg" role="tablist" aria-label="Kelompok gerak">
-          <button type="button" role="tab" class="seg-btn" data-ads="putri" aria-selected="true">Putri · 13</button>
-          <button type="button" role="tab" class="seg-btn" data-ads="putra" aria-selected="false">Putra · 11</button>
+        <div class="seg" role="tablist" aria-label="Move group">
+          <button type="button" role="tab" class="seg-btn" data-ads="putri" aria-selected="true">Female · 13</button>
+          <button type="button" role="tab" class="seg-btn" data-ads="putra" aria-selected="false">Male · 11</button>
         </div>
         <div class="chips" id="anim-moves"></div>
-        <div class="seg" role="group" aria-label="Sumber animasi">
-          <button type="button" class="seg-btn" data-asrc="rig" aria-pressed="true">SAM 3D Body + jari</button>
+        <div class="seg" role="group" aria-label="Animation source">
+          <button type="button" class="seg-btn" data-asrc="rig" aria-pressed="true">SAM 3D Body + fingers</button>
           <button type="button" class="seg-btn" data-asrc="m2mr" aria-pressed="false">Motion2Mixamo</button>
         </div>
       </div>
       <div class="anim-stage">
-        <model-viewer id="anim-mv" autoplay camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="1" camera-orbit="0deg 80deg auto" alt="Animasi 3D gerak tari Bali"></model-viewer>
+        <model-viewer id="anim-mv" autoplay camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="1" camera-orbit="0deg 80deg auto" alt="3D animation of a Balinese dance move"></model-viewer>
         <figure class="anim-cmp">
           <video id="anim-vid" muted loop playsinline autoplay preload="metadata"></video>
-          <figcaption>Video asli · kerangka 3D · karakter</figcaption>
+          <figcaption>Original video · 3D skeleton · character</figcaption>
         </figure>
       </div>
       <div class="anim-foot">
         <p id="anim-cap" class="anim-cap"></p>
         <div class="anim-acts">
-          <a class="btn btn-line btn-sm" id="anim-arena" href="arena.html">Tonton di Arena</a>
-          <a class="btn btn-line btn-sm" id="anim-dl" href="#" download>Unduh .glb</a>
-          <button type="button" class="btn btn-gold btn-sm" id="anim-practice">Latih gerak ini</button>
+          <a class="btn btn-line btn-sm" id="anim-arena" href="arena.html">Watch in Arena</a>
+          <a class="btn btn-line btn-sm" id="anim-dl" href="#" download>Download .glb</a>
+          <button type="button" class="btn btn-gold btn-sm" id="anim-practice">Practise this move</button>
         </div>
       </div>
       <p class="fine" id="anim-warn" hidden></p>
     </div>
 
-    <h2 class="h3">Sesi rekaman</h2>
+    <h2 class="h3">Recorded sessions</h2>
     <div class="panel frame">
       <div id="sessions-empty" class="empty">
         <img class="emblem sm" src="assets/3d/lontar.webp" alt="" width="96" height="96" loading="lazy">
-        <p>Belum ada sesi rekaman. Buka <a href="#studio">Studio</a>, pilih tari, lalu tekan <b>Rekam</b>.</p>
+        <p>No sessions yet. Open the <a href="#studio">Studio</a>, choose a dance, then press <b>Record</b>.</p>
       </div>
-      <p class="fine" id="sync-status">Memeriksa koneksi Firebase…</p>
+      <p class="fine" id="sync-status">Checking the Firebase connection…</p>
       <div class="table-wrap">
         <table class="sessions" id="sessions-table" hidden>
-          <thead><tr><th scope="col">Waktu</th><th scope="col">Tari</th><th scope="col">Oleh</th><th scope="col">Durasi</th><th scope="col">Frame</th><th scope="col"><span class="sr">Aksi</span></th></tr></thead>
+          <thead><tr><th scope="col">Time</th><th scope="col">Dance</th><th scope="col">By</th><th scope="col">Duration</th><th scope="col">Frames</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
           <tbody id="session-rows"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <nav class="bottom-nav" aria-label="Ruang kerja (seluler)">
+  <nav class="bottom-nav" aria-label="Workspace (mobile)">
     <a href="#studio" data-tab="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v6M12 13.5l-3.5 6M12 13.5l3.5 6M6 9.5l6 1.5 6-1.5"/></svg><span>Studio</span></a>
-    <a href="#kelas" data-tab="kelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg><span>Kelas</span></a>
-    <a href="#arsip" data-tab="arsip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10h14V9M10 13h4"/></svg><span>Arsip</span></a>
+    <a href="#kelas" data-tab="kelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg><span>Class</span></a>
+    <a href="#arsip" data-tab="arsip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10h14V9M10 13h4"/></svg><span>Archive</span></a>
   </nav>
 </div>
 </main>
@@ -679,12 +773,43 @@
 <footer class="footer">
   <div class="wrap footer-in">
     <div>
-      <p class="brand-name"><img class="brand-mark" src="assets/logo/naramotion-mark.png" alt="" width="40" height="39"> NaraMotion</p>
+      <p class="brand-name"><img class="brand-mark" src="assets/logo/naramotion-mark.webp" alt="" width="40" height="39"><img class="brand-wordmark" src="assets/logo/naramotion-wordmark.webp" alt="NaraMotion" width="885" height="88"></p>
       <p class="fine">An AI-Driven 9-DoF MARG Motion Capture Platform for Nusantara Cultural Dance Digitization and Student Education</p>
     </div>
-    <p class="fine">© 2026 Tim NaraMotion · Data sensor di Studio masih simulasi; video dan model AI memakai dataset terbuka yang dicantumkan di bagian kredit.</p>
+    <ul class="footer-links fine" aria-label="Contact and links">
+      <li><a href="mailto:naramotionn@gmail.com">naramotionn@gmail.com</a></li>
+      <li><a href="https://www.instagram.com/naramotion_id/" target="_blank" rel="noopener">Instagram @naramotion_id</a></li>
+      <li><a href="arena.html">Dance Arena</a> · <a href="ekosistem.html">Ecosystem</a> · <a href="#credits">Credits</a></li>
+    </ul>
+    <p class="fine">© 2026 Team NaraMotion · Studio offers simulated motion and local tracker input. The research section and credits identify each data source.</p>
+  </div>
+  <div class="wrap">
+    <details class="credits" id="credits">
+      <summary>Data sources &amp; credits</summary>
+      <ul class="credits-list">
+        <li><b>Balinese basic moves</b>: I N. R. Hendrawan et al., <i>Video Dataset of Woman / Male Basic Balinese Dance Movement for Action Recognition</i>, Mendeley Data (doi:10.17632/s2gv9d6gpb, 10.17632/tr9py7hzj4), CC BY 4.0. Used for the AI Camera model and Dance Class references.</li>
+        <li><b>AIST++</b>: R. Li et al., <i>AI Choreographer</i>, ICCV 2021; annotations CC BY 4.0 (Google), video from the AIST Dance Video Database. Used for mocap recordings in the Studio and the synthetic 10-node IMU test.</li>
+        <li><b>Turkish Folk Dance IMU Dataset</b>: berkaykarakis (Kaggle), CC BY 4.0. Used to test dance recognition from sensors.</li>
+        <li><b>Javanese dance biomechanics</b>: M. Escobar Varela &amp; L. Hernández-Barraza, <i>Digital Dance Scholarship</i>, Digital Scholarship in the Humanities (2019), github.com/villaorlado/dance. Internal analysis of refined and bold styles.</li>
+        <li><b>Lenggang Nyai dance</b>: <i>Cool Tour Dance</i>, Imagine Cup Indonesia 2013, github.com/nandafirdaus/cool-tour-dance. Internal research on Betawi movement.</li>
+        <li><b>3D models</b>: “Arjuna (Wayang Golek)” by Virtual Museums of Małopolska (CC0); “GAMELAN JAWA” by eventdesignws, “Borobudur temple” by giga, “Rumah Joglo Jawa” by mokhammadsoni (CC BY 4.0, Sketchfab).</li>
+        <li><b>3D animation</b>: Motion2MixamoRig (MaxLiu22, Apache 2.0) with GVHMR, HaMeR, SMPL-X and MANO body models (MPI, non-commercial research licence), Y Bot character (Adobe Mixamo).</li>
+        <li><b>SAM 3D Body</b>: Meta, SAM License. Full-body and finger 3D pose from the Balinese basic-move videos, retargeted to the Y Bot rig (Adobe Mixamo) for the Archive.</li>
+        <li><b>3D Arena</b>: “Gerbang Trowulan Majapahit” by aan.javanese32 (CC BY 4.0, Sketchfab); audience from Microsoft Rocketbox (MIT); sky and floor textures from Poly Haven (CC0).</li>
+        <li><b>Gamelan music</b>: Wikimedia Commons recordings “Gamelan Djoged Tjedjing-Kereman” (1931, public domain), gender wayang by Prateek Pattanaik (CC BY-SA 4.0), “Gambyong Pareanom” by Bedor PN (CC BY 3.0), “Ketawang Sekar Teja” by Dandung Adityo Argo Prasetyo, Karawitan Marta Yogiswara (CC BY-SA 4.0).</li>
+        <li><b>Dances from video</b>: “Beksan Menak Rengganis Widaninggar” (silihwigaarrr) and “Tari Piring Sendratasik UNP” (J-Two Media), YouTube videos under Creative Commons Attribution. Digitised with SAM 3D Body for the Arena.</li>
+        <li><b>Hero motion studies</b>: original illustrative character poses and costumes based on <a href="https://repositori.kemendikdasmen.go.id/10552/1/Pengetahuan%20Tari%201.pdf#page=55">Pendet teaching material</a>, <a href="https://ich.unesco.org/doc/src/17330-EN.pdf#page=50">UNESCO’s description of Saman</a> and <a href="https://pkplk.kemendikdasmen.go.id/bukudigital/upload/modules/pdf/Buku_2021_11_TR_GR_Belajar-tari-nusantara.pdf#page=262">Tari Piring teaching material</a>. These previews are illustrative simulations.</li>
+        <li><b>Partner logos</b>: official artwork from <a href="https://brida.surakarta.go.id/">BRIDA</a>, <a href="https://dinaspendidikan.surakarta.go.id/web/">Dinas Pendidikan</a>, <a href="https://spmb.isi-ska.ac.id/">ISI Surakarta</a> and <a href="https://sman1-slo.sch.id/">SMA Negeri 1 Surakarta</a>. The Solo Technopark logo is documented in the <a href="https://pustaka.sttw.ac.id/assets/repository/pkl/laporan_full-221126.pdf#page=12">STT Warga Surakarta repository</a>. The Ekosdance and SMA ABBS logos come from existing project materials.</li>
+        <li><b>GY-85 design</b>: <a href="https://www.sainsmart.com/products/gy-85-accelerometer-gyroscope-2-5mm-pin-itg3205-adxl345-hmc5883l-chip">GY-85 module specification</a> (ADXL345, ITG3205 and magnetometer). 100 Hz is the team’s design target.</li>
+        <li><b>Field test</b>: NaraMotion–Ekosdance, 16 Dec 2026; technical report dated 18 Dec 2026, using GVHMR pose estimates and the MPU-6500 configuration.</li>
+        <li><b>Live tracking</b>: <a href="https://github.com/SlimeVR/SolarXR-Protocol">SolarXR-Protocol</a> (MIT/Apache-2.0) and SlimeVR Server v21.1.0. Raw channels depend on the tracker and firmware.</li>
+        <li><b>Libraries</b>: MediaPipe Pose (Google, Apache 2.0), ONNX Runtime Web (Microsoft, MIT), RTMW/rtmlib (OpenMMLab, Apache 2.0), three.js (MIT), model-viewer (Google, Apache 2.0).</li>
+      </ul>
+    </details>
   </div>
 </footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -692,10 +817,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js"></script>
+<script src="js/motion.js?v=20261219-4"></script>
 <script src="js/camera.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=20261220-2"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js"></script>
+<script src="js/landing.js?v=20261219-5"></script>
+<script type="module" src="js/hero-motion.js?v=20261220-2"></script>
 </body>
 </html>

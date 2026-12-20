@@ -11,7 +11,13 @@
       "assets/ml/rig_penari/yt_internal/**",
       "assets/3d/*.png",
       "qa*.html",
+      "pemantau.html",
+      "assets/arena/semar.glb",
+      "assets/ml/anim/*.glb",
+      "assets/logo/naramotion-logo-source.png",
+      "assets/logo/icon-512.png",
       "assets_src/**",
+      "assets/research/local-footage/**",
       "tools/**",
       "marketing/**",
       "*.md",
@@ -29,7 +35,7 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(js|css)",
+        "source": "**/*.@(js|mjs|css)",
         "headers": [
           {
             "key": "Cache-Control",

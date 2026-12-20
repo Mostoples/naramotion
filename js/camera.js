@@ -20,8 +20,8 @@
   const SEGK = Object.keys(SEG), NS = SEGK.length;
   const BONES = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [0, 5], [0, 6]];
   const DATASETS = {
-    putri: { label: 'Putri · 13 gerak', model: 'assets/ml/putri_body17_model.onnx', tpl: 'assets/ml/templates_putri_body17.json', tpl3: 'assets/ml/templates3d_putri.json' },
-    putra: { label: 'Putra · 11 gerak', model: 'assets/ml/putra_body17_model.onnx', tpl: 'assets/ml/templates_putra_body17.json', tpl3: 'assets/ml/templates3d_putra.json' },
+    putri: { label: 'Female style · 13 moves', model: 'assets/ml/putri_body17_model.onnx', tpl: 'assets/ml/templates_putri_body17.json', tpl3: 'assets/ml/templates3d_putri.json' },
+    putra: { label: 'Male style · 11 moves', model: 'assets/ml/putra_body17_model.onnx', tpl: 'assets/ml/templates_putra_body17.json', tpl3: 'assets/ml/templates3d_putra.json' },
   };
   const CALIB_HOLD = 1500;
   // ---------- Skor 3D (tidak bergantung sudut kamera) ----------
@@ -61,7 +61,7 @@
   const pretty = (c) => c.replace(/_/g, ' ');
 
   function loadScript(src) {
-    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('gagal memuat ' + src)); document.head.appendChild(s); });
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('failed to load ' + src)); document.head.appendChild(s); });
   }
 
   // ---------- Fitur (cermin dari train.py) ----------
@@ -136,17 +136,17 @@
 
   // ---------- Dukungan perangkat ----------
   function cameraSupport() {
-    if (!root.isSecureContext) return 'Kamera hanya bisa dipakai di alamat https://. Buka naramotion.web.app langsung.';
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'Peramban ini belum mendukung kamera web. Pakai Chrome, Edge, atau Safari versi terbaru, atau unggah video.';
-    if (typeof WebAssembly !== 'object') return 'Peramban ini belum mendukung WebAssembly. Pakai Chrome, Edge, atau Safari versi terbaru.';
+    if (!root.isSecureContext) return 'The camera only works on an https:// address. Open naramotion.web.app directly.';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'This browser does not support web cameras. Use a recent Chrome, Edge or Safari, or upload a video.';
+    if (typeof WebAssembly !== 'object') return 'This browser does not support WebAssembly. Use a recent Chrome, Edge or Safari.';
     return null;
   }
   function cameraError(e) {
     const n = e && e.name;
-    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Izin kamera ditolak. Izinkan kamera di pengaturan situs peramban, lalu tekan Nyalakan kamera lagi.';
-    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Kamera tidak ditemukan. Sambungkan kamera, atau unggah video latihanmu.';
-    if (n === 'NotReadableError' || n === 'AbortError') return 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu (Zoom, Meet, kamera bawaan), lalu coba lagi.';
-    return 'Kamera tidak bisa dibuka: ' + ((e && e.message) || 'kesalahan tidak dikenal') + '. Kamu tetap bisa mengunggah video.';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Camera permission was denied. Allow the camera in the site settings, then press Start camera again.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera found. Connect a camera, or upload a practice video.';
+    if (n === 'NotReadableError' || n === 'AbortError') return 'Another app is using the camera. Close it (Zoom, Meet, the camera app) and try again.';
+    return 'The camera could not be opened: ' + ((e && e.message) || 'unknown error') + '. You can still upload a video.';
   }
 
   function CameraCoach(el, opts) {
@@ -169,26 +169,26 @@
     tgtSel.addEventListener('change', () => { st.tplT = 0; });
 
     async function loadDataset(ds) {
-      st.ds = ds; say('Memuat model gerak ' + DATASETS[ds].label + '…');
+      st.ds = ds; say('Loading the move model, ' + DATASETS[ds].label + '…');
       try {
         if (!root.ort) await loadScript(ORT_URL);
         root.ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
         root.ort.env.wasm.numThreads = root.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
         const [sess, tpl] = await Promise.all([root.ort.InferenceSession.create(DATASETS[ds].model, { executionProviders: ['wasm'] }),
-          fetch(DATASETS[ds].tpl).then((r) => { if (!r.ok) throw new Error('templat belum tersedia'); return r.json(); })]);
+          fetch(DATASETS[ds].tpl).then((r) => { if (!r.ok) throw new Error('templates not available'); return r.json(); })]);
         st.session = sess; st.tpl = tpl; st.refA = {}; st.tpl3 = null;
         fetch(DATASETS[ds].tpl3).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && st.ds === ds) st.tpl3 = j; }).catch(() => {});
         tgtSel.innerHTML = tpl.classes.map((c) => `<option value="${c}">${pretty(c)}</option>`).join('');
-        say(st.running ? (st.calibrated ? 'Kamera aktif. Peragakan gerak.' : 'Kalibrasi kamera dulu.') : 'Model siap. Nyalakan kamera atau unggah video.');
-      } catch (e) { say('Model belum bisa dimuat: ' + e.message + '. Periksa internet lalu muat ulang halaman.'); }
+        say(st.running ? (st.calibrated ? 'Camera on. Perform the move.' : 'Calibrate the camera first.') : 'Model ready. Start the camera or upload a video.');
+      } catch (e) { say('The model could not be loaded: ' + e.message + '. Check the internet and reload the page.'); }
     }
     const refAngles = (c) => st.refA[c] || (st.refA[c] = st.tpl.templates[c].exemplars.map((ex) => anglesOf(ex)));
 
     async function ensureLandmarker() {
       if (st.landmarker) return;
-      say('Memuat pendeteksi pose (MediaPipe)…');
+      say('Loading the pose detector (MediaPipe)…');
       let vision;
-      try { vision = await import(MP_URL + '/vision_bundle.mjs'); } catch (e) { throw new Error('pendeteksi pose tidak bisa dimuat di peramban ini. Perbarui peramban atau pakai Chrome'); }
+      try { vision = await import(MP_URL + '/vision_bundle.mjs'); } catch (e) { throw new Error('the pose detector cannot load in this browser. Update the browser or use Chrome'); }
       const fs = await vision.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       const make = (delegate) => vision.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: 'VIDEO', numPoses: 4,
         minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
@@ -197,7 +197,7 @@
 
     function setCalib(on) {
       calibBox.hidden = !on; goBtn.hidden = true; st.okSince = 0; st.calibDone = 0;
-      if (on) { st.calibrated = false; calibMsg.textContent = 'Berdiri 2–3 meter dari kamera hingga seluruh badan terlihat.'; ringTo(0); }
+      if (on) { st.calibrated = false; calibMsg.textContent = 'Stand 2–3 metres from the camera so your whole body is visible.'; ringTo(0); }
     }
     function ringTo(p) { calibRing.style.setProperty('--p', p.toFixed(3)); calibPct.textContent = Math.round(p * 100) + '%'; }
 
@@ -218,9 +218,9 @@
         }
         video.muted = true; video.setAttribute('playsinline', '');
         await video.play(); st.running = true; resetTracks(); st.mode = kind; st.lastVT = -1; st.result = null; el.classList.add('is-live');
-        if (kind === 'camera') { setCalib(true); say('Kalibrasi kamera: ikuti petunjuk di layar.'); }
-        else { setCalib(false); st.calibrated = true; say('Menganalisis video…'); }
-      } catch (e) { say(kind === 'camera' && e && e.name ? cameraError(e) : 'Tidak bisa memulai: ' + e.message + '.'); }
+        if (kind === 'camera') { setCalib(true); say('Camera calibration: follow the on-screen tips.'); }
+        else { setCalib(false); st.calibrated = true; say('Analysing the video…'); }
+      } catch (e) { say(kind === 'camera' && e && e.name ? cameraError(e) : 'Could not start: ' + e.message + '.'); }
     }
     function stop(silent) {
       st.running = false; el.classList.remove('is-live'); calibBox.hidden = true; goBtn.hidden = true;
@@ -231,7 +231,7 @@
     $('#cam-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) start('file', f); });
     $('#cam-stop').addEventListener('click', () => stop(false));
     goBtn.addEventListener('click', beginPractice);
-    $('#cam-recalib').addEventListener('click', () => { if (st.running && st.mode === 'camera') { setCalib(true); say('Kalibrasi ulang.'); } });
+    $('#cam-recalib').addEventListener('click', () => { if (st.running && st.mode === 'camera') { setCalib(true); say('Recalibrating.'); } });
 
     function sizeCanvas(cv) {
       const r = cv.getBoundingClientRect(), dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -261,22 +261,22 @@
     function calibChecks(lm, lum) {
       const vis = (i) => lm && (lm[i].visibility ?? 1) > 0.6 && lm[i].x > 0.02 && lm[i].x < 0.98 && lm[i].y > 0.01 && lm[i].y < 0.99;
       const C = { light: lum >= 55 && lum <= 228, body: false, dist: false, center: false }; let msg = '';
-      if (lum < 55) msg = 'Ruangan terlalu gelap. Nyalakan lampu atau hadap ke jendela.';
-      else if (lum > 228) msg = 'Terlalu silau. Jangan membelakangi jendela atau lampu terang.';
-      if (!lm) return [C, msg || 'Badan belum terdeteksi. Berdiri di depan kamera.'];
+      if (lum < 55) msg = 'The room is too dark. Turn on a light or face a window.';
+      else if (lum > 228) msg = 'Too much glare. Do not stand with a window or bright lamp behind you.';
+      if (!lm) return [C, msg || 'No body detected yet. Stand in front of the camera.'];
       const head = vis(0), feet = vis(27) && vis(28), core = [11, 12, 23, 24].every(vis);
       C.body = head && feet && core;
       const top = Math.min(lm[0].y, lm[2].y, lm[5].y), bot = Math.max(lm[27].y, lm[28].y, lm[29] ? lm[29].y : 0, lm[30] ? lm[30].y : 0), hgt = bot - top;
       const hipX = (lm[23].x + lm[24].x) / 2;
       C.dist = C.body && hgt >= 0.4 && hgt <= 0.92; C.center = core && hipX > 0.3 && hipX < 0.7;
       if (!msg) {
-        if (!feet && head && hgt > 0.6) msg = 'Terlalu dekat. Mundur sampai kaki terlihat.';
-        else if (!head) msg = 'Kepala terpotong. Mundur atau turunkan posisi kamera.';
-        else if (!feet) msg = 'Kaki belum terlihat. Mundur atau arahkan kamera sedikit ke bawah.';
-        else if (!core) msg = 'Bahu dan pinggul belum terlihat jelas. Hadap kamera dan jangan tertutup benda.';
-        else if (hgt < 0.4) msg = 'Terlalu jauh. Maju sedikit ke arah kamera.';
-        else if (hgt > 0.92) msg = 'Terlalu dekat. Mundur sedikit.';
-        else if (!C.center) msg = hipX <= 0.3 ? 'Geser ke kanan sampai berada di tengah bingkai.' : 'Geser ke kiri sampai berada di tengah bingkai.';
+        if (!feet && head && hgt > 0.6) msg = 'Too close. Step back until your feet are visible.';
+        else if (!head) msg = 'Your head is cut off. Step back or lower the camera.';
+        else if (!feet) msg = 'Your feet are not visible. Step back or tilt the camera down a little.';
+        else if (!core) msg = 'Shoulders and hips are not clear. Face the camera and keep them uncovered.';
+        else if (hgt < 0.4) msg = 'Too far. Step a little closer to the camera.';
+        else if (hgt > 0.92) msg = 'Too close. Step back a little.';
+        else if (!C.center) msg = hipX <= 0.3 ? 'Move right until you are in the centre of the frame.' : 'Move left until you are in the centre of the frame.';
       }
       return [C, msg];
     }
@@ -290,12 +290,12 @@
     function beginPractice() {
       if (st.calibrated) return;
       st.calibrated = true; st.calibDone = 0; calibBox.hidden = true; goBtn.hidden = true; resetTracks();
-      say('Latihan dimulai. Peragakan gerak; analisis tiap ½ detik.');
+      say('Practice started. Perform the move; analysed every ½ second.');
     }
     function calibStep(lm, now, w, h) {
       if (st.calibDone) {   // kalibrasi sudah lulus: kunci, hitung mundur lalu mulai otomatis
         const left = Math.ceil((st.calibDone + 3000 - now) / 1000);
-        calibMsg.textContent = left > 0 ? `Kalibrasi selesai. Latihan dimulai dalam ${left}…` : 'Mulai!';
+        calibMsg.textContent = left > 0 ? `Calibration done. Practice starts in ${left}…` : 'Go!';
         if (left <= 0) beginPractice();
         return;
       }
@@ -304,11 +304,11 @@
       let C = { light: lum >= 55 && lum <= 228, body: true, dist: true, center: true }, msg = '';
       if (list.length < st.np) {
         const [c0, m0] = calibChecks(list[0] || null, lum); C = { ...c0, body: false, center: list.length ? c0.center : false };
-        msg = !list.length ? m0 : `Baru ${list.length} dari ${st.np} penari terlihat. Pastikan semua penari masuk bingkai.`;
+        msg = !list.length ? m0 : `Only ${list.length} of ${st.np} dancers are visible. Make sure everyone is in the frame.`;
       } else for (let q = 0; q < st.np; q++) {
         const [cq, mq] = calibChecks(list[q], lum);
         C.light = cq.light; C.body = C.body && cq.body; C.dist = C.dist && cq.dist; C.center = st.np > 1 ? C.center : cq.center;
-        if (!msg && mq && !(st.np > 1 && /Geser/.test(mq))) msg = (st.np > 1 ? `Penari ${q + 1}: ` : '') + mq;
+        if (!msg && mq && !(st.np > 1 && /^Move (left|right)/.test(mq))) msg = (st.np > 1 ? `Dancer ${q + 1}: ` : '') + mq;
       }
       const all = C.light && C.body && C.dist && C.center;
       calibBox.querySelectorAll('[data-c]').forEach((li) => li.classList.toggle('ok', !!C[li.dataset.c]));
@@ -316,8 +316,8 @@
       if (all) {
         if (!st.okSince) st.okSince = now;
         const p = Math.min(1, (now - st.okSince) / CALIB_HOLD); ringTo(p);
-        calibMsg.textContent = p < 1 ? 'Bagus! Tahan posisi…' : 'Kalibrasi selesai. Gerakanmu terdeteksi dengan baik.';
-        if (p >= 1) { st.calibDone = now; goBtn.hidden = false; say('Kalibrasi selesai. Gerakanmu terdeteksi dengan baik.'); }
+        calibMsg.textContent = p < 1 ? 'Good! Hold that position…' : 'Calibration done. Your movement is detected well.';
+        if (p >= 1) { st.calibDone = now; goBtn.hidden = false; say('Calibration done. Your movement is detected well.'); }
       } else { st.okSince = 0; ringTo(0); goBtn.hidden = true; calibMsg.textContent = msg; }
     }
 
@@ -332,7 +332,7 @@
         if (!r) return;
         st.results[i] = r;
         if (i === 0) { st.result = r; if (opts.onResult) opts.onResult(r); }
-      })), Promise.resolve()).then(renderMulti).catch((e) => say('Analisis gagal: ' + e.message)).finally(() => { st.busy = false; });
+      })), Promise.resolve()).then(renderMulti).catch((e) => say('Analysis failed: ' + e.message)).finally(() => { st.busy = false; });
     }
     function renderMulti() {
       if (!multiBox) return;
@@ -340,7 +340,7 @@
       if (st.np < 2) return;
       const col = TRACK_COL();
       multiBox.innerHTML = Array.from({ length: st.np }, (_, i) => { const r = st.results[i];
-        return `<li><span class="mdot" style="background:${col[i]}"></span><span>Penari ${i + 1}</span><b>${r ? Math.round(r.score) : '–'}</b><span class="muted">${r ? pretty(r.top[0][0]) + (r.mode === '3d' ? ' · skor 3D' : '') : 'menunggu gerakan'}</span></li>`; }).join('');
+        return `<li><span class="mdot" style="background:${col[i]}"></span><span>Dancer ${i + 1}</span><b>${r ? Math.round(r.score) : '–'}</b><span class="muted">${r ? pretty(r.top[0][0]) + (r.mode === '3d' ? ' · 3D score' : '') : 'waiting for movement'}</span></li>`; }).join('');
     }
     function inferOne(buf) {
       const norm = normalise(buf); if (!norm) return Promise.resolve(null);
@@ -390,7 +390,7 @@
     dsSel.value = 'putri';
     const key = (c) => c.toLowerCase().replace(/[^a-z]/g, '');
     return {
-      activate() { if (!st.session) loadDataset(st.ds); const why = cameraSupport(); if (why) say(why + ' Unggah video tetap bisa dipakai.'); },
+      activate() { if (!st.session) loadDataset(st.ds); const why = cameraSupport(); if (why) say(why + ' Video upload still works.'); },
       async select(ds, move) {   // dari Arsip / Reels: pilih dataset & gerak target
         if (ds !== st.ds || !st.session) { dsSel.value = ds; await loadDataset(ds); }
         const hit = st.tpl && st.tpl.classes.find((c) => key(c) === key(move));
@@ -432,7 +432,7 @@
           st.lostSince = 0;
         } else if (st.calibrated && st.mode === 'camera') {
           if (!st.lostSince) st.lostSince = now;
-          if (now - st.lostSince > 2000) say('Badan tidak terlihat. Kembali ke tengah bingkai, atau tekan Kalibrasi ulang.');
+          if (now - st.lostSince > 2000) say('Body not visible. Return to the centre of the frame, or press Recalibrate.');
           return;
         }
         if (!st.calibrated) return;

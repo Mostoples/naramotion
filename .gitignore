@@ -40,3 +40,6 @@ ml/kaggle/sam3d_y*/
 ml/kaggle/sam3d_d*/
 ml/kaggle/yt_dataset/
 ml/kaggle/drive_dataset/
+
+# Documentation clips for the local preview until cleared for publication
+assets/research/local-footage/
