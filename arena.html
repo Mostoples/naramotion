@@ -482,30 +482,65 @@ function syncAudioToDance() {
   const tr = syncedTrack(); audio.playbackRate = tr ? speed : 1;
   if (tr && curClip && audio.readyState >= 1) audio.currentTime = (danceTime % curClip.duration) + (tr.offset || 0);
 }
-function playAudio() {
-  syncAudioToDance();
-  return audio.play().then(() => { $('#mplay').textContent = 'Pause music'; }).catch(() => {});
+// Satu status "musik diinginkan" (default menyala, tersimpan). Musik berbunyi bila diinginkan DAN tari sedang
+// diputar; bila browser menahan autoplay, dicoba lagi pada sentuhan/klik/tombol pertama pengguna.
+const M_KEY = 'naramotion-arena-music';
+let musicWanted = (() => { try { return localStorage.getItem(M_KEY) !== 'off'; } catch { return true; } })();
+let audioRetry = 0;
+const mBtn = () => { $('#mplay').textContent = audio.paused ? 'Play music' : 'Pause music'; };
+function updateAudio() {
+  const should = musicWanted && playing && !!audio.getAttribute('src');
+  if (should && audio.paused) {
+    syncAudioToDance();
+    // diblokir kebijakan autoplay: beri tahu pengguna, lalu dicoba lagi pada interaksi pertama
+    audio.play().catch((e) => { if (e.name === 'NotAllowedError' && audio.paused) $('#mplay').textContent = 'Tap to start music'; });
+  }
+  else if (!should && !audio.paused) audio.pause();
+  mBtn();
 }
-async function initMusic(recs) {
-  MUSIC = await (await fetch('assets/music/music.json')).json();
+const playAudio = () => updateAudio();
+audio.addEventListener('play', mBtn); audio.addEventListener('pause', mBtn);
+audio.addEventListener('playing', () => { audioRetry = 0; });
+// gangguan jaringan saat streaming: muat ulang trek dari posisi terakhir (maks. 3 kali berturut-turut)
+audio.addEventListener('error', () => {
+  if (!audio.getAttribute('src') || audioRetry >= 3) return;
+  const t = audio.currentTime || 0; audioRetry++;
+  setTimeout(() => { audio.load(); audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = t; } catch { /* */ } }, { once: true }); updateAudio(); }, 1500 * audioRetry);
+});
+for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend']) addEventListener(ev, (e) => {
+  if (musicWanted && audio.paused && e.isTrusted && !e.target.closest?.('#mplay, #play')) updateAudio();
+}, { capture: true, passive: true });
+// HP menjeda audio saat tab/aplikasi di latar belakang: lanjutkan lagi saat halaman kembali terlihat
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAudio(); });
+addEventListener('pageshow', () => updateAudio());
+async function initMusic(recs, first) {
+  for (let i = 0; ; i++) {   // jaringan tersendat: coba lagi agar daftar musik tidak hilang
+    try { MUSIC = await (await fetch('assets/music/music.json')).json(); break; }
+    catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); }
+  }
   for (const [dance, meta] of Object.entries(recs)) if (meta.audio) {
     MUSIC['rec_' + dance] = { file: meta.audio.file, title: `Original accompaniment of the ${meta.title} recording`, author: 'NaraMotion field test', license: `source video ${meta.source}, 16 December 2026` };
     MUSIC_NAMES['rec_' + dance] = `${meta.title.replace('Tari ', '')} · original`;
   }
   $('#music').innerHTML = Object.keys(MUSIC).map((k) => `<button type="button" class="chip" data-music="${k}" aria-pressed="false">${escH(MUSIC_NAMES[k] || k)}</button>`).join('');
   $('#music').addEventListener('click', (e) => { const b = e.target.closest('[data-music]'); if (b) { userPickedMusic = true; setMusic(b.dataset.music, true); } });
-  setMusic(curMove ? musicFor(curMove) : 'bali_joged', false);
+  const m = curMove || first; setMusic(m ? musicFor(m) : 'bali_joged', false);
 }
 function setMusic(k, play) {
   const M = MUSIC[k]; if (!M) return;
   $('#music').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.music === k)));
-  const was = !audio.paused; if (!audio.src.endsWith(M.file)) { audio.src = M.file; }
+  if (!audio.src.endsWith(M.file)) { audio.src = M.file; audioRetry = 0; }
   $('#mcredit').innerHTML = `Music: ${M.url ? `<a href="${M.url}" target="_blank" rel="noopener">${escH(M.title)}</a>` : escH(M.title)} · ${escH(M.author || 'Wikimedia Commons')} · ${escH(M.license)}.`;
-  if (play || was) playAudio();
-  else syncAudioToDance();
+  if (play) { musicWanted = true; try { localStorage.setItem(M_KEY, 'on'); } catch { /* */ } if (!playing) { playing = true; $('#play').textContent = 'Pause'; } }
+  updateAudio();
 }
 audio.addEventListener('loadedmetadata', () => { if (syncedTrack()) syncAudioToDance(); });
-$('#mplay').addEventListener('click', () => { if (audio.paused) playAudio(); else { audio.pause(); $('#mplay').textContent = 'Play music'; } });
+$('#mplay').addEventListener('click', () => {
+  musicWanted = audio.paused;
+  try { localStorage.setItem(M_KEY, musicWanted ? 'on' : 'off'); } catch { /* mode privat */ }
+  if (musicWanted && !playing) { playing = true; $('#play').textContent = 'Pause'; }   // musik ikut tari: putar keduanya
+  updateAudio();
+});
 $('#crowd').addEventListener('change', (e) => { crowdOn = e.target.checked; crowd.visible = crowdOn; if (crowdOn) buildCrowd(); });
 
 // ---------- UI ----------
@@ -527,7 +562,7 @@ $('#quality').addEventListener('click', (e) => {
   location.replace(u);
 });
 $('#play').addEventListener('click', (e) => { playing = !playing; e.currentTarget.textContent = playing ? 'Pause' : 'Play';
-  if (!playing) { audio.pause(); $('#mplay').textContent = 'Play music'; } });
+  updateAudio(); });
 $('#orbit').addEventListener('click', (e) => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); e.currentTarget.textContent = controls.autoRotate ? 'Camera orbiting' : 'Camera still'; });
 function resetCamera() {
   controls.reset();
@@ -724,11 +759,12 @@ renderer.setAnimationLoop(() => {
     sel.value = String(start);
     if (charId) document.querySelectorAll('#chars .chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.char === charId)));
     else matchCostume(moves[start]);
+    const musicReady = initMusic(recs, moves[start]).catch((e) => console.warn('Musik tidak tersedia', e));
     getDancer(charId); getClip(moves[start]);   // mulai unduh penari & gerak bersamaan dengan arena
     await showArena(arena0); await showMove(moves[start]);
     arenaReady = true;
     checkVRSupport();
-    await initMusic(recs);
+    await musicReady;
     if (crowdOn) buildCrowd();
   } catch (e) { fail(e); }
 })();
