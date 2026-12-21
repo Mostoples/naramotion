@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, dancerPose, loadClientAvatars, hasClientMotion } from './dance-motion.mjs?v=20261221-j';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-j';
+import { DANCES, dancerPose, loadClientAvatars, hasClientMotion } from './dance-motion.mjs?v=20261221-k';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-k';
 
 // Video-derived dance references, with the illustrative joint preview as fallback.
 const TAU = Math.PI * 2;

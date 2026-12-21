@@ -841,12 +841,9 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .anim-cap { margin: 0; font: 600 1rem var(--f-display); color: var(--gold-bright); letter-spacing: .04em; }
 @media (max-width: 760px) { .anim-stage { grid-template-columns: minmax(0, 1fr); } .anim-stage model-viewer { height: 340px; } }
 
-/* ---------- Cinematic logo opening ---------- */
+/* ---------- Cinematic opening video ---------- */
 html:has(#cinematic-opening[open]) { overflow: hidden; }
 .cinematic-opening {
-  --opening-logo: url("../assets/logo/naramotion-logo.webp");
-  --opening-duration: 7.6s;
-  --opening-ease: cubic-bezier(.35, .1, .3, 1);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -856,131 +853,44 @@ html:has(#cinematic-opening[open]) { overflow: hidden; }
   margin: 0;
   padding: 0;
   border: 0;
-  background: #090604;
+  background: #000;
   color: var(--cream);
   overflow: hidden;
   overscroll-behavior: contain;
-  isolation: isolate;
+  opacity: 1;
+  transition: opacity .7s cubic-bezier(.35, .1, .3, 1);
 }
-.cinematic-opening[open] {
-  display: grid;
-  place-items: center;
-  animation: cinematic-exit var(--opening-duration) linear both;
-  cursor: pointer;
-}
-.cinematic-opening::backdrop { background: transparent; }
+.cinematic-opening[open] { display: block; cursor: pointer; }
+.cinematic-opening.is-ending { opacity: 0; }
+.cinematic-opening::backdrop { background: #000; }
 .cinematic-opening:focus { outline: none; }
-.cinematic-opening::before,
-.cinematic-opening::after {
-  content: "";
+.cinematic-video {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
   pointer-events: none;
 }
-.cinematic-opening::before {
-  z-index: -2;
-  background: url("../assets/batik/parang.svg") center / 320px repeat;
-  mask-image: radial-gradient(ellipse at center, transparent 34%, #000 100%);
-  animation: cinematic-pattern 6.8s var(--opening-ease) both;
-}
-.cinematic-opening::after {
-  z-index: -1;
-  background: radial-gradient(ellipse at 50% 38%, rgba(158, 96, 35, .16), transparent 64%);
-  animation: cinematic-light 4.8s var(--opening-ease) both;
-}
-.cinematic-lockup {
-  position: relative;
-  width: min(82vw, 560px, 65svh);
-  aspect-ratio: 600 / 559;
-  animation: cinematic-logo-exit var(--opening-duration) linear both;
-}
-.cinematic-lockup::after {
-  content: "";
-  position: absolute;
-  bottom: -12px;
-  left: 24%; right: 24%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #c08a4c 45%, #e9c58c 50%, #c08a4c 55%, transparent);
-  transform-origin: center;
-  animation: cinematic-rule 2.5s 3.35s var(--opening-ease) both;
-}
-.cinematic-logo-part {
-  position: absolute;
-  inset: 0;
-  background: var(--opening-logo) center / contain no-repeat;
-  mask-image: linear-gradient(100deg, #000 45%, transparent 55%);
-  mask-size: 260% 100%;
-  mask-repeat: no-repeat;
-  mask-position: 100% 50%;
-}
-.cinematic-emblem {
-  clip-path: inset(0 0 22% 0);
-  transform-origin: 50% 37%;
-  animation: cinematic-reveal 2.35s .35s linear both;
-}
-.cinematic-wordmark {
-  clip-path: inset(79% 0 0 0);
-  transform-origin: 50% 87%;
-  animation: cinematic-reveal 1.65s 2.05s linear both;
-}
-.cinematic-logo-part::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  mask: var(--opening-logo) center / contain no-repeat;
-  background: linear-gradient(108deg, transparent 38%, rgba(255, 218, 146, .2) 46%, rgba(255, 238, 195, .88) 50%, rgba(255, 218, 146, .24) 54%, transparent 62%) 100% 50% / 250% 100% no-repeat;
-  mix-blend-mode: screen;
-  animation: cinematic-sweep 2.4s .7s linear both;
-}
-.cinematic-wordmark::after { animation-duration: 1.9s; animation-delay: 2.45s; }
+/* Tall screens show the whole frame so the closing logo is never cropped. */
+@media (max-aspect-ratio: 4/3) { .cinematic-video { object-fit: contain; } }
 .cinematic-skip {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   bottom: max(18px, env(safe-area-inset-bottom, 0px));
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border: 0;
-  background: transparent;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .35);
   color: var(--muted);
   font: 400 .75rem/1.2 var(--f-mono);
   cursor: pointer;
   white-space: nowrap;
 }
 .cinematic-skip:hover { color: var(--gold-pale); }
-@keyframes cinematic-reveal {
-  from { opacity: 0; mask-position: 100% 50%; transform: scale(1.045); }
-  20% { opacity: 1; mask-position: 72% 50%; }
-  72% { mask-position: 25% 50%; }
-  to { opacity: 1; mask-position: 0% 50%; transform: scale(1); }
-}
-@keyframes cinematic-sweep {
-  from { background-position: 100% 50%; opacity: 0; }
-  15%, 82% { opacity: 1; }
-  to { background-position: 0% 50%; opacity: 0; }
-}
-@keyframes cinematic-light {
-  0% { opacity: 0; transform: scale(.88); }
-  66%, 100% { opacity: 1; transform: scale(1); }
-}
-@keyframes cinematic-pattern {
-  0% { opacity: 0; transform: scale(1.14); }
-  45%, 82% { opacity: .10; transform: scale(1); }
-  100% { opacity: .04; transform: scale(1); }
-}
-@keyframes cinematic-rule {
-  0% { opacity: 0; transform: scaleX(0); }
-  40%, 78% { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0; transform: scaleX(1.04); }
-}
-@keyframes cinematic-logo-exit {
-  0%, 77% { opacity: 1; transform: scale(1); animation-timing-function: var(--opening-ease); }
-  86%, 100% { opacity: 0; transform: scale(1.025); }
-}
-@keyframes cinematic-exit {
-  0%, 86% { opacity: 1; animation-timing-function: var(--opening-ease); }
-  100% { opacity: 0; }
-}
 
 /* ---------- Video pembuka ---------- */
 .intro { position: relative; min-height: calc(100svh - 64px); display: grid; align-items: end; overflow: hidden; background: #0d0804; }
@@ -1507,3 +1417,43 @@ a.result:hover h3 { color: var(--gold-pale); }
   #view-studio .stage { height: clamp(310px, 31svh, 355px); }
 }
 #view-studio .studio-source .h3 { color: var(--gold-pale); }
+
+/* ---------- Modul sensor terurai (How it works) ---------- */
+.device-breakdown { margin-top: 28px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; box-shadow: none; background: var(--surface); }
+.db-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+.db-head .h3 { margin: 4px 0 0; }
+.db-controls { display: flex; align-items: center; gap: 14px; }
+.db-slider input { width: 160px; accent-color: var(--gold); }
+.db-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 960px) { .db-grid { grid-template-columns: minmax(0, 1fr) 260px; } }
+.db-stage { position: relative; height: clamp(320px, 52vw, 540px); border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+  background: radial-gradient(120% 90% at 55% 40%, #3a2a1c 0%, #1d140d 55%, #0c0704 100%); }
+.db-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.db-stage canvas:active { cursor: grabbing; }
+.db-stage canvas:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+.db-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.db-lines polyline { fill: none; stroke: rgba(240, 211, 162, .55); stroke-width: 1; }
+.db-lines circle { fill: var(--gold-bright); }
+.db-labels { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.db-labels.is-on { opacity: 1; }
+.db-labels span { position: absolute; left: 0; top: 0; padding: 5px 10px; border-radius: 6px; background: rgba(18, 11, 7, .86); border: 1px solid var(--line);
+  color: var(--cream); font: 600 .78rem var(--f-body); white-space: nowrap; }
+.db-labels span.is-active { border-color: var(--gold-bright); color: var(--gold-pale); }
+.db-labels small { display: block; color: var(--muted); font: 400 .7rem var(--f-body); }
+.db-status { position: absolute; inset: auto 0 45% 0; text-align: center; margin: 0; }
+.db-hint { position: absolute; right: 12px; bottom: 8px; margin: 0; color: var(--dim); }
+.db-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+@media (min-width: 960px) { .db-parts { flex-direction: column; flex-wrap: nowrap; } }
+.db-parts button { width: 100%; min-height: 36px; padding: 0 12px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: transparent;
+  color: var(--cream); font: 500 .86rem var(--f-body); cursor: pointer; }
+.db-parts button:hover, .db-parts button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-pale); background: rgba(192, 138, 76, .1); }
+.db-detail { margin-top: 14px; min-height: 92px; }
+.db-detail h4 { margin: 0 0 4px; color: var(--gold-pale); font: 600 1rem var(--f-display); }
+.db-detail p { margin: 0; color: var(--cream); font-size: .92rem; }
+@media (max-width: 600px) {
+  .device-breakdown { padding: 12px; }
+  .db-controls { width: 100%; }
+  .db-slider { flex: 1; }
+  .db-slider input { width: 100%; }
+  .db-parts li { flex: 1 1 calc(50% - 6px); }
+}

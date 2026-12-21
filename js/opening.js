@@ -4,6 +4,7 @@
   const opening = document.getElementById('cinematic-opening');
   const video = document.getElementById('intro-vid');
   const playButton = document.getElementById('intro-pause');
+  const openingVideo = document.getElementById('cinematic-video');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
   const videoBase = tall ? 'assets/hero/hero_9x16' : 'assets/hero/hero_16x9';
@@ -96,8 +97,21 @@
     }
 
     let fallback;
+    let ending = false;
+    function armFallback(ms) {
+      clearTimeout(fallback);
+      fallback = window.setTimeout(finish, ms);
+    }
+    // Fade out, then close once the fade has finished.
+    function endOpening() {
+      if (ending || !opening.open) return;
+      ending = true;
+      opening.classList.add('is-ending');
+      armFallback(900);
+    }
     function finish(event) {
       clearTimeout(fallback);
+      openingVideo.pause();
       reducedMotion.removeEventListener('change', onMotionPreference);
       window.removeEventListener('hashchange', finish);
       window.removeEventListener('pagehide', finish);
@@ -120,8 +134,14 @@
       event.preventDefault();
       finish(event);
     });
-    opening.addEventListener('animationend', (event) => {
-      if (event.target === opening && event.animationName === 'cinematic-exit') finish();
+    opening.addEventListener('transitionend', (event) => {
+      if (event.target === opening && ending) finish();
+    });
+    openingVideo.addEventListener('ended', endOpening);
+    openingVideo.addEventListener('error', endOpening);
+    // Once the length is known, allow the whole video plus a little slack.
+    openingVideo.addEventListener('loadedmetadata', () => {
+      if (!ending && Number.isFinite(openingVideo.duration)) armFallback((openingVideo.duration + 3) * 1000);
     });
     window.addEventListener('hashchange', finish);
     window.addEventListener('pagehide', finish);
@@ -131,8 +151,13 @@
     opening.showModal();
     opening.focus({ preventScroll: true });
     window.NaraAudio?.opening();
-    // Safety fallback shortly after the 7.6-second CSS animation.
-    fallback = window.setTimeout(finish, 8000);
+    // Silent opening video; smaller file on phones and narrow screens.
+    const small = Math.min(screen.width, screen.height) < 720 || navigator.connection?.saveData;
+    openingVideo.src = small ? 'assets/opening/pembuka_540p.mp4' : 'assets/opening/pembuka_720p.mp4';
+    openingVideo.muted = true;
+    openingVideo.play().catch(endOpening);
+    // Skip ahead if the video cannot start loading within a few seconds.
+    armFallback(6000);
     prepareVideo();
   } else {
     window.NaraAudio?.site();

@@ -50,7 +50,7 @@ function fingerHinges(model, suffix) {
   });
 }
 
-function makeRig(model, clip) {
+export function makeRig(model, clip) {
   const group = new THREE.Group();
   const basis = new THREE.Group(), root = new THREE.Group(), orientation = new THREE.Group();
   group.add(basis); basis.add(root); root.add(orientation);
@@ -106,8 +106,10 @@ function makeRig(model, clip) {
           }
         }
       }
-      const floor = Math.min(...feet.map((bone) => position(bone).y - ground),
-        ...knees.map(({ bone, local }) => bone.localToWorld(local.clone()).y));
+      // relatif terhadap tinggi grup, agar penari juga menapak bila diletakkan di lantai yang lebih tinggi (arena)
+      const base = group.matrixWorld.elements[13];
+      const floor = Math.min(...feet.map((bone) => position(bone).y - base - ground),
+        ...knees.map(({ bone, local }) => bone.localToWorld(local.clone()).y - base));
       root.position.y -= floor;
       for (const { object, index } of eyelids) object.morphTargetInfluences[index] = frame.blink;
       group.updateMatrixWorld(true);
