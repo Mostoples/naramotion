@@ -1217,6 +1217,8 @@ a.result:hover h3 { color: var(--gold-pale); }
 .dp-evidence figcaption, .research-graphs figcaption { margin-top: 8px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
 .research-summary { padding: 20px; margin: 24px 0; border-top: 3px solid var(--indigo-text); }
 #results > .wrap { width: min(1512px, 100%); }
+.research-dances { margin: 28px 0; padding-block: 24px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.research-dances > .wrap { width: 100%; padding-inline: clamp(12px, 3vw, 24px); }
 #results .research-summary > .fine { max-width: none; }
 #results .research-head .h3 { margin: 4px 0 0; }
 #results .research-summary, .research-gallery { border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }

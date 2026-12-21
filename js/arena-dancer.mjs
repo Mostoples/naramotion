@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { makeRig } from './client-avatars.mjs?v=20261221-o';
+import { makeRig } from './client-avatars.mjs?v=20261221-p';
 
 // Penari Dance Arena: kostum klien Nara Motion (Pendet, Piring, Saman; rig MPFB) yang digerakkan
 // oleh (a) tari rekaman lengkap dari assets/arena/tari/*.bin (tools/build_arena_dances.py) atau

@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221-o">
+<link rel="stylesheet" href="css/style.css?v=20261221-p">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -42,11 +42,11 @@
       <span class="brand-name"><img class="brand-wordmark" src="assets/logo/naramotion-wordmark.webp" alt="" width="885" height="88"></span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
-      <a href="#dances">Dances</a>
       <a href="#how">How it works</a>
       <a href="#demo">Demo</a>
       <a href="#try">Try it</a>
       <a href="#results">Results</a>
+      <a href="#dances">Dances</a>
       <a href="#partners">Partners</a>
       <a href="#team">Team</a>
       <a href="arena.html">Arena</a>
@@ -90,8 +90,8 @@
   </section>
   <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
   <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="auto" loop></audio>
-  <script src="js/audio.js?v=20261221-o"></script>
-  <script src="js/opening.js?v=20261221-o"></script>
+  <script src="js/audio.js?v=20261221-p"></script>
+  <script src="js/opening.js?v=20261221-p"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -174,22 +174,6 @@
           </div>
         </figcaption>
       </figure>
-    </div>
-  </section>
-
-  <!-- Tiga tari yang diuji bersama Ekosdance (16 Des 2026). Angka dari Laporan IMU vs Video (18 Des 2026). -->
-  <section id="dances" class="section section-band batik-parang">
-    <div class="wrap">
-      <p class="eyebrow">Field test · 16 December 2026</p>
-      <h2 class="h2">Three dances, recorded with real dancers</h2>
-      <p class="lead">With dancers from Ekosdance Company, we recorded wearable IMU signals and a front-facing video at the same time. GVHMR estimated 3D poses from the video for comparison with the sensor measurements.</p>
-      <p class="fine dances-note">Field test configuration: ESP trackers with MPU-6500 (6-axis), SlimeVR firmware, ±1000 °/s gyroscope, 22.1–22.3 samples/s. The results below are from that configuration. The GY-85 9-axis design is presented in <a href="#how">How it works</a>.</p>
-      <div class="tabbar" role="tablist" aria-label="Tested dances" id="dance-tabs">
-        <button type="button" role="tab" id="tab-pendet" aria-controls="dance-panel" aria-selected="true" data-dance="pendet">Pendet<small>Bali</small></button>
-        <button type="button" role="tab" id="tab-saman" aria-controls="dance-panel" aria-selected="false" tabindex="-1" data-dance="saman">Saman<small>Aceh</small></button>
-        <button type="button" role="tab" id="tab-piring" aria-controls="dance-panel" aria-selected="false" tabindex="-1" data-dance="piring">Piring<small>West Sumatra</small></button>
-      </div>
-      <div class="dance-panel frame" id="dance-panel" role="tabpanel" aria-labelledby="tab-pendet" tabindex="0"></div>
     </div>
   </section>
 
@@ -393,7 +377,7 @@
         <div class="research-head">
           <div><p class="eyebrow">IMU vs. GVHMR · 16 Dec 2026</p>
             <h3 class="h3" id="research-summary-title">Upper-arm elevation agreement</h3></div>
-          <a class="btn btn-line btn-sm" href="#dances">Explore the three tests ↑</a>
+          <a class="btn btn-line btn-sm" href="#dances">Explore the three tests ↓</a>
         </div>
         <div class="research-method"><span>MPU-6500 · 6-axis</span><span>22.1–22.3 Hz · ±1000°/s</span><span>20 s initial calibration</span><span>Dynamic Time Warping (DTW)</span></div>
         <div class="research-data-grid">
@@ -420,6 +404,21 @@
         <p class="fine">r measures linear correlation; MAE is mean absolute elevation error in degrees. The comparison uses video pose estimates as a reference. Rapid forearm motion remains the main tracking limitation. Gyroscope saturation is a possible cause; the study did not record raw gyroscope data. The next test will evaluate the ±2000 °/s range.</p>
         <p class="fine research-source">Source: NaraMotion, <cite>IMU vs. Video — Pendet, Saman and Piring</cite>, 18 December 2026, Tables 1, 2 and 4, Sections 4.6 and 7. The GY-85 9-axis configuration remains the device design.</p>
       </article>
+      <!-- Tiga tari yang diuji bersama Ekosdance (16 Des 2026). Angka dari Laporan IMU vs Video (18 Des 2026). -->
+      <section id="dances" class="section section-band batik-parang research-dances" aria-labelledby="dances-title">
+        <div class="wrap">
+          <p class="eyebrow">Field test · 16 December 2026</p>
+          <h3 class="h2" id="dances-title">Three dances, recorded with real dancers</h3>
+          <p class="lead">With dancers from Ekosdance Company, we recorded wearable IMU signals and a front-facing video at the same time. GVHMR estimated 3D poses from the video for comparison with the sensor measurements.</p>
+          <p class="fine dances-note">Field test configuration: ESP trackers with MPU-6500 (6-axis), SlimeVR firmware, ±1000 °/s gyroscope, 22.1–22.3 samples/s. The results below are from that configuration. The GY-85 9-axis design is presented in <a href="#how">How it works</a>.</p>
+          <div class="tabbar" role="tablist" aria-label="Tested dances" id="dance-tabs">
+            <button type="button" role="tab" id="tab-pendet" aria-controls="dance-panel" aria-selected="true" data-dance="pendet">Pendet<small>Bali</small></button>
+            <button type="button" role="tab" id="tab-saman" aria-controls="dance-panel" aria-selected="false" tabindex="-1" data-dance="saman">Saman<small>Aceh</small></button>
+            <button type="button" role="tab" id="tab-piring" aria-controls="dance-panel" aria-selected="false" tabindex="-1" data-dance="piring">Piring<small>West Sumatra</small></button>
+          </div>
+          <div class="dance-panel frame" id="dance-panel" role="tabpanel" aria-labelledby="tab-pendet" tabindex="0"></div>
+        </div>
+      </section>
       <article class="research-gallery frame" id="research-gallery" aria-labelledby="research-gallery-title">
         <div class="research-head"><div><h3 class="h3" id="research-gallery-title">Research figures</h3><p class="fine">Original graphs from the team's technical report · 18 December 2026</p></div><a class="btn btn-line btn-sm" id="research-figure-link" href="assets/research/direction-error.png" target="_blank" rel="noopener">Open original ↗</a></div>
         <div class="research-gallery-grid">
@@ -969,17 +968,17 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/offline.js?v=20261221-o"></script>
+<script src="js/offline.js?v=20261221-p"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261221-o"></script>
-<script src="js/camera.js?v=20261221-o"></script>
-<script src="js/app.js?v=20261221-o"></script>
+<script src="js/motion.js?v=20261221-p"></script>
+<script src="js/camera.js?v=20261221-p"></script>
+<script src="js/app.js?v=20261221-p"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261221-o"></script>
-<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-o'; initDeviceBreakdown();</script>
-<script type="module" src="js/hero-motion.js?v=20261221-o"></script>
+<script src="js/landing.js?v=20261221-p"></script>
+<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-p'; initDeviceBreakdown();</script>
+<script type="module" src="js/hero-motion.js?v=20261221-p"></script>
 </body>
 </html>

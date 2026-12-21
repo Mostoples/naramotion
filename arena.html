@@ -46,8 +46,8 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- unduh modul lokal sejak awal (paralel), bukan menunggu rantai import -->
 <link rel="modulepreload" href="./js/vendor/three.module.min.js">
-<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-o">
-<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-o">
+<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-p">
+<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-p">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
@@ -96,7 +96,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
-import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-o';
+import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-p';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

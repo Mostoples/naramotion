@@ -150,7 +150,8 @@
       const b = e.target.closest('[data-research-dance]');
       if (!b) return;
       showDance(b.dataset.researchDance);
-      location.hash = 'dances';
+      if (location.hash === '#dances') $('#dances').scrollIntoView();
+      else location.hash = 'dances';
       $('#tab-' + b.dataset.researchDance).focus({ preventScroll: true });
     });
   }
@@ -330,7 +331,8 @@
   // Reading progress, current navigation section and back-to-top share a scroll update.
   const top = $('#to-top');
   if (top) {
-    const sections = $$('#landing > section');
+    // Check the nested dances section before its parent research section.
+    const sections = $$('#landing > section, #results #dances').reverse();
     const sectionLinks = new Map($$('#site-nav a[href^="#"]').map((link) => [link.hash.slice(1), link]));
     const hero = $('#start');
     let ticking = false;
