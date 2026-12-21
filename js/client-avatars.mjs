@@ -25,7 +25,8 @@ const presets = {
   piring: [[5, 6, 4], [5, 6, 4], [5, 6, 4], [5, 6, 4]],
 };
 const library = new Map();
-let loading;
+const pending = new Map();
+let resources;
 let cloneSkeleton;
 
 function worldQuaternion(bone, quaternion) {
@@ -43,10 +44,53 @@ function fingerHinges(model, suffix) {
   const direction = position(fingers[1][2]).sub(position(hand)).normalize();
   const palm = direction.clone().cross(across).normalize();
   if (position(model.getObjectByName(`thumb_01_${suffix}`)).sub(position(hand)).dot(palm) < 0) palm.negate();
-  return fingers.map((bones) => {
+  const chains = fingers.map((bones) => {
     const fingerDirection = position(bones[2]).sub(position(bones[0]));
     const axis = across.clone().multiplyScalar(Math.sign(across.clone().cross(fingerDirection).dot(palm)) || 1);
     return bones.map((bone) => ({ bone, rest: bone.quaternion.clone(), axis: axis.clone().applyQuaternion(bone.parent.getWorldQuaternion(Q()).invert()) }));
+  });
+  const thumb = [1, 2, 3].map((joint) => model.getObjectByName(`thumb_0${joint}_${suffix}`));
+  const thumbDirection = position(thumb[2]).sub(position(thumb[0])).normalize();
+  const thumbTarget = position(fingers[1][0]).sub(position(thumb[0])).normalize();
+  const thumbAxis = thumbDirection.cross(thumbTarget).normalize();
+  return { chains, thumb: thumb.map((bone) => ({ bone, rest: bone.quaternion.clone(), axis: thumbAxis.clone().applyQuaternion(bone.parent.getWorldQuaternion(Q()).invert()) })) };
+}
+
+// When individual finger measurements are missing, use the captured hand
+// positions and orientations to estimate the grip and clap articulation.
+function estimatedHands(style, bones) {
+  const hands = ['l', 'r'].map((side) => {
+    const wrist = bones.get(`hand_${side}`);
+    const knuckle = position(bones.get(`middle_01_${side}`));
+    const across = position(bones.get(`index_01_${side}`)).sub(position(bones.get(`pinky_01_${side}`))).normalize();
+    const direction = knuckle.clone().sub(position(wrist)).normalize();
+    const normal = direction.clone().cross(across).normalize();
+    if (position(bones.get(`thumb_01_${side}`)).sub(position(wrist)).dot(normal) < 0) normal.negate();
+    return { wrist, center: midpoint(position(wrist), knuckle), normal };
+  });
+  const between = hands[1].center.clone().sub(hands[0].center);
+  const distance = between.length();
+  const approach = distance > 0.0001 ? between.clone().normalize() : V(1, 0, 0);
+  const clap = style === 'saman' ? 1 - THREE.MathUtils.smoothstep(distance, 0.09, 0.25) : 0;
+  return hands.map((hand, side) => {
+    if (style === 'saman') {
+      // Straight, together fingers at a clap; relaxed fingers between claps.
+      // Rotate the wrist only a little towards the other palm near contact.
+      if (clap > 0.001) {
+        const target = approach.clone().multiplyScalar(side === 0 ? 1 : -1);
+        const correction = Q().setFromUnitVectors(hand.normal, target);
+        const angle = correction.angleTo(Q());
+        const weight = clap * Math.min(1, THREE.MathUtils.degToRad(22) / Math.max(angle, 0.0001));
+        worldQuaternion(hand.wrist, hand.wrist.getWorldQuaternion(Q()).premultiply(Q().slerp(correction, weight)));
+      }
+      const contact = Math.max(clap, 1 - THREE.MathUtils.smoothstep(hand.center.distanceTo(position(bones.get('spine_03'))), 0.12, 0.32));
+      return { fingers: [8, 10, 13, 17].flatMap((curl) => [curl, curl * 0.8, curl * 0.4].map((angle) => THREE.MathUtils.lerp(angle, 2, contact))), thumb: 7 * (1 - contact) };
+    }
+    // Piring is supported on the palm; increase the stabilising grip when the
+    // plate is tilted, without curling fingers through the plate surface.
+    const tilt = 1 - Math.abs(hand.normal.y);
+    const grip = THREE.MathUtils.smoothstep(tilt, 0.1, 0.9);
+    return { fingers: [9, 12, 15, 17].flatMap((curl) => [curl + grip * 7, curl * 0.75 + grip * 4, curl * 0.45]), thumb: 7 + grip * 7 };
   });
 }
 
@@ -98,13 +142,18 @@ export function makeRig(model, clip) {
       for (const entry of driven) {
         worldQuaternion(entry.bone, facing.clone().multiply(frame.deltas[entry.source]).multiply(entry.rest));
       }
+      const estimated = frame.handStyle ? estimatedHands(frame.handStyle, bones) : null;
       for (const [side, hand] of fingers.entries()) {
-        for (const [finger, chain] of hand.entries()) {
+        for (const [finger, chain] of hand.chains.entries()) {
           for (const [joint, hinge] of chain.entries()) {
-            const angle = frame.fingers[side][finger * 3 + joint];
+            const angle = (estimated?.[side].fingers || frame.fingers[side])[finger * 3 + joint];
             hinge.bone.quaternion.copy(hinge.rest).premultiply(Q().setFromAxisAngle(hinge.axis, THREE.MathUtils.degToRad(angle)));
           }
         }
+        hand.thumb.forEach((hinge, index) => {
+          const angle = (estimated?.[side].thumb || 0) * [1, 0.6, 0.3][index];
+          hinge.bone.quaternion.copy(hinge.rest).premultiply(Q().setFromAxisAngle(hinge.axis, THREE.MathUtils.degToRad(angle)));
+        });
       }
       // relatif terhadap tinggi grup, agar penari juga menapak bila diletakkan di lantai yang lebih tinggi (arena)
       const base = group.matrixWorld.elements[13];
@@ -150,31 +199,40 @@ function sampleFrame(clip, time) {
   }
   const blinkPosition = (local + 0.9) % 3.6;
   const blink = Math.max(0, 1 - Math.abs(blinkPosition - 0.11) / 0.11);
-  return { deltas, position: translation.map((value, i) => value - clip.center[i]), fingers, blink };
+  return { deltas, position: translation.map((value, i) => value - clip.center[i]), fingers, blink, handStyle: clip.handStyle };
 }
 
-export function loadClientAvatars() {
-  loading ||= Promise.all([
+export function loadClientAvatar(id) {
+  if (!Object.hasOwn(presets, id)) return Promise.resolve(false);
+  if (library.has(id)) return Promise.resolve(true);
+  if (pending.has(id)) return pending.get(id);
+  resources ||= Promise.all([
     import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js'),
     import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js'),
     fetch(new URL('../assets/3d/client/motion.json', import.meta.url)).then((response) => {
       if (!response.ok) throw new Error('Client motion is unavailable');
       return response.json();
     }),
-  ]).then(async ([{ GLTFLoader }, { clone }, clips]) => {
+  ]).catch((error) => { resources = null; throw error; });
+  const request = resources.then(async ([{ GLTFLoader }, { clone }, clips]) => {
     cloneSkeleton = clone;
     const loader = new GLTFLoader();
-    await Promise.all(Object.entries(clips).map(async ([id, clip]) => {
-      try {
-        clip.id = id;
-        clip.center = [0, 1].map((axis) => clip.frames.reduce((sum, frame) => sum + (frame.p?.[axis] || 0), 0) / clip.frames.length);
-        const gltf = await loader.loadAsync(new URL(`../assets/3d/client/${id}.glb`, import.meta.url).href);
-        const sampler = makeRig(cloneSkeleton(gltf.scene), clip);
-        library.set(id, { clip, template: gltf.scene, sampler });
-      } catch (error) { console.warn(`Client dancer ${id} unavailable`, error.message); }
-    }));
-  }).catch((error) => console.warn('Client dance references unavailable', error.message));
-  return loading;
+    const clip = clips[id];
+    clip.id = id;
+    clip.center = [0, 1].map((axis) => clip.frames.reduce((sum, frame) => sum + (frame.p?.[axis] || 0), 0) / clip.frames.length);
+    clip.handStyle = id !== 'pendet' && !clip.frames.some((frame) => frame.jt || frame.j || frame.g) ? id : null;
+    const lite = matchMedia('(max-width: 767px)').matches || (navigator.deviceMemory || 8) <= 4 || navigator.connection?.saveData;
+    const load = (light) => loader.loadAsync(new URL(`../assets/3d/client/${light ? 'lite/' : ''}${id}.glb`, import.meta.url).href);
+    const gltf = lite ? await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js')
+      .then(({ MeshoptDecoder }) => { loader.setMeshoptDecoder(MeshoptDecoder); return load(true); })
+      .catch(() => load(false)) : await load(false);
+    const sampler = makeRig(cloneSkeleton(gltf.scene), clip);
+    library.set(id, { clip, template: gltf.scene, sampler });
+    return true;
+  }).catch((error) => { console.warn(`Client dancer ${id} unavailable`, error.message); return false; })
+    .finally(() => pending.delete(id));
+  pending.set(id, request);
+  return request;
 }
 
 export function hasClientMotion(id) { return library.has(id); }

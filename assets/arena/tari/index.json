@@ -30,7 +30,8 @@
    "RIGHT_FOOT"
   ],
   "hasPosition": true,
-  "audio": null
+  "audio": null,
+  "handStyle": null
  },
  "piring": {
   "title": "Tari Piring",
@@ -63,7 +64,8 @@
    "RIGHT_FOOT"
   ],
   "hasPosition": true,
-  "audio": null
+  "audio": null,
+  "handStyle": "piring"
  },
  "saman": {
   "title": "Tari Saman",
@@ -96,6 +98,7 @@
    "RIGHT_FOOT"
   ],
   "hasPosition": false,
-  "audio": null
+  "audio": null,
+  "handStyle": "saman"
  }
 }

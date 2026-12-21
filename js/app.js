@@ -21,17 +21,30 @@
     .map(([name, value]) => [name, value.toArray()]));
   let fieldDances;
   function loadFieldDances() {
-    fieldDances ||= import('./dance-motion.mjs?v=20261221-p').then(async ({ DANCES, dancerPose, studentDancePose, loadClientAvatars, hasClientMotion }) => {
-      await loadClientAvatars();
+    fieldDances ||= import('./dance-motion.mjs?v=20261221-q').then(({ DANCES, dancerPose, studentDancePose, loadClientAvatar, hasClientMotion }) => {
       return Object.entries(DANCES).map(([id, dance]) => {
         const key = 'sim-' + id, motifs = FIELD_MOTIFS[id];
-        return danceById[key] = {
+        let pending;
+        const entry = danceById[key] = {
           id: key, name: dance.name, region: dance.region, about: dance.description, motifs,
-          motionModel: true, motionId: id, motionSource: hasClientMotion(id) ? 'video' : 'illustrative', pose: (t) => dancerPose(id, t),
+          motionModel: true, motionId: id, motionSource: hasClientMotion(id) ? 'video' : 'unloaded', pose: (t) => dancerPose(id, t),
           studentPose: (t, skill) => studentDancePose(id, t, skill),
           p: { tempo: motifs.length / dance.duration },
           clip: (t) => poseJoints(dancerPose(id, t)),
+          prepare() {
+            if (hasClientMotion(id)) { entry.motionSource = 'video'; return Promise.resolve(true); }
+            if (!pending) {
+              entry.motionSource = 'loading';
+              pending = loadClientAvatar(id).then((loaded) => {
+                entry.motionSource = loaded ? 'video' : 'illustrative';
+                pending = null;
+                return loaded;
+              });
+            }
+            return pending;
+          },
         };
+        return entry;
       });
     });
     return fieldDances;
@@ -440,7 +453,7 @@
     function loadAvatar() {
       if (avatar || avatarLoading) return;
       avatarLoading = true;
-      import('./studio-view.mjs?v=20261221-p').then(({ createStudioView }) =>
+      import('./studio-view.mjs?v=20261221-q').then(({ createStudioView }) =>
         createStudioView(modelCanvas, { nodes: studioNodes, bones: M.BONES, cameraState: stage, onSelectNode: selectNode })
       ).then((instance) => {
         avatar = instance;
@@ -470,7 +483,8 @@
       if (!danceById[id] || st.record) return;
       st.dance = id; st.userSelected ||= user; sel.value = id; st.t = 0;
       stage.trails = {}; clearScopes();
-      updateStageSource();
+      danceById[id].prepare?.().then(() => { if (st.dance === id) updateControls(); });
+      updateControls();
     }
     fillSelect(sel, st.dance);
     sel.addEventListener('change', () => setDance(sel.value));
@@ -557,7 +571,8 @@
       const source = live ? 'SlimeVR · server-solved body pose'
         : st.dance.startsWith('aist-') ? 'AIST++ mocap · synthetic IMU channels'
         : st.dance.startsWith('sam3d-') ? 'SAM 3D Body pose · synthetic IMU channels'
-        : danceById[st.dance]?.motionSource === 'video' ? 'Field video pose · simulated IMU channels'
+        : danceById[st.dance]?.motionSource === 'loading' ? 'Loading 3D motion reference…'
+        : danceById[st.dance]?.motionSource === 'video' ? `Field video pose · simulated IMU channels${st.dance === 'sim-saman' || st.dance === 'sim-piring' ? ' · estimated hand articulation' : ''}`
         : 'Illustrative dance · simulated IMU channels';
       $('#studio-stage-source').textContent = source;
     }
@@ -571,7 +586,7 @@
       if (liveStatus.textContent !== liveMessageText) liveStatus.textContent = liveMessageText;
       sourceButtons.forEach((btn) => { btn.disabled = !!st.record || st.saving; btn.setAttribute('aria-pressed', String(btn.dataset.source === st.source)); });
       sel.disabled = !!st.record || st.saving;
-      recBtn.disabled = st.saving || (!st.record && live && (!liveFresh() || !liveCount()));
+      recBtn.disabled = st.saving || (!st.record && (live ? (!liveFresh() || !liveCount()) : danceById[st.dance]?.motionSource === 'loading'));
       playBtn.hidden = live;
       playBtn.disabled = !!st.record;
       $('#studio-speed-field').hidden = live;
@@ -643,6 +658,7 @@
     function startRec() {
       const live = st.source === 'live';
       if (live && (!liveFresh() || !liveCount())) { toast('Connect at least one live body tracker before recording.'); return; }
+      if (!live && danceById[st.dance]?.motionSource === 'loading') return;
       if (!live) setPlaying(true);
       const now = performance.now();
       st.record = {
@@ -790,6 +806,7 @@
       tick(dt) {
         const now = performance.now(), isLive = st.source === 'live';
         const d = danceById[st.dance];
+        if (!isLive && d.motionSource === 'loading') return;
         stage.tick(dt);
         let s, J;
         if (isLive) {
@@ -879,13 +896,13 @@
         classChoices = true;
         loadFieldDances().then((dances) => {
           addFieldChoices(sel, dances);
-          if (!st.userSelected) st.dance = 'sim-pendet';
-          sel.value = st.dance; reset();
+          if (!st.userSelected) selectDance('sim-pendet', false);
+          else { sel.value = st.dance; reset(); }
         }).catch(() => {});
       }
       if (classLoading) return;
       classLoading = true;
-      import('./studio-view.mjs?v=20261221-p').then(({ createStudioView }) => Promise.all([
+      import('./studio-view.mjs?v=20261221-q').then(({ createStudioView }) => Promise.all([
         createStudioView(referenceCanvas, { nodes: [], bones: M.BONES, cameraState: ref, classroom: true }),
         createStudioView(studentCanvas, { nodes: M.NODES, bones: M.BONES, cameraState: stu, classroom: true }),
       ])).then((views) => {
@@ -897,7 +914,12 @@
     }
     [referenceCanvas, studentCanvas].forEach((canvas) => canvas.addEventListener('webglcontextlost', classFallback));
     fillSelect(sel, st.dance);
-    sel.addEventListener('change', () => { st.dance = sel.value; st.userSelected = true; st.t = 0; reset(); });
+    function selectDance(id, user = true) {
+      st.dance = id; st.userSelected ||= user; st.t = 0; sel.value = id;
+      danceById[id].prepare?.().then(() => { if (st.dance === id) reset(); });
+      reset();
+    }
+    sel.addEventListener('change', () => selectDance(sel.value));
     function skillLabel(v) { return v < 0.35 ? 'Beginner' : v < 0.7 ? 'Intermediate' : 'Advanced'; }
     skillEl.addEventListener('input', () => { st.skill = skillEl.value / 100; skillVal.textContent = skillLabel(st.skill); reset(); });
     const playBtn = $('#kelas-play');
@@ -907,7 +929,8 @@
       st.hist = []; st.refBuf = []; st.stuBuf = []; st.err = {};
       st.score = null; st.lag = 0; st.dtw = 0; st.acc = 0; st.sampT = 0; st.fbT = 0;
       ref.trails = {}; stu.trails = {};
-      $('#kelas-reference-source').textContent = danceById[st.dance]?.motionSource === 'video' ? 'video-derived reference' : 'simulated motion';
+      $('#kelas-reference-source').textContent = danceById[st.dance]?.motionSource === 'loading' ? 'loading reference…'
+        : danceById[st.dance]?.motionSource === 'video' ? (st.dance === 'sim-saman' || st.dance === 'sim-piring' ? 'video reference · estimated hand articulation' : 'video-derived reference') : 'simulated motion';
     }
 
     // Mode Kamera AI (js/camera.js): pengenal gerak dasar tari Bali + skor terhadap gerak acuan
@@ -1035,7 +1058,7 @@
       setDance(id) {
         if (!danceById[id]) return;
         if (st.mode !== 'sim') $('#kelas-mode [data-mode="sim"]').click();
-        st.dance = id; st.userSelected = true; st.t = 0; sel.value = id; reset();
+        selectDance(id);
       },
       leave() { if (cam && st.mode === 'cam') cam.deactivate(); },
       openCam(ds, move) {
@@ -1045,8 +1068,9 @@
       },
       tick(dt) {
         if (st.mode === 'cam') { cam.tick(dt, performance.now()); return; }
-        if (st.playing) st.t += dt;
         const dance = danceById[st.dance], p = dance.p;
+        if (dance.motionSource === 'loading') return;
+        if (st.playing) st.t += dt;
         const referencePose = dance.pose?.(st.t), studentPose = dance.studentPose?.(st.t, st.skill);
         const Jr = referencePose ? poseJoints(referencePose) : M.skeleton(M.angles(p, st.t));
         const Js = studentPose ? poseJoints(studentPose) : M.skeleton(studentAngles(p, st.t, st.skill));
@@ -1132,7 +1156,7 @@
             <div class="archive-dance-body">
               <div><h3>${esc(dance.name)}</h3><span class="region">${esc(dance.region)}</span></div>
               <p>${esc(dance.about)}</p>
-              <p class="fine">${dance.motionSource === 'video' ? 'Video-derived 3D reference' : 'Illustrative 3D reference'} · dance tested 16 Dec 2026</p>
+              <p class="fine">${dance.motionSource === 'illustrative' ? 'Illustrative 3D reference' : 'Video-derived 3D reference'} · dance tested 16 Dec 2026</p>
               <div class="acts"><button type="button" class="btn btn-line btn-sm" data-go="studio" data-d="${esc(dance.id)}">Open Studio</button>
               <button type="button" class="btn btn-gold btn-sm" data-go="kelas" data-d="${esc(dance.id)}">Practise</button></div>
             </div>

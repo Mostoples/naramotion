@@ -113,6 +113,7 @@ def main():
             "title": title, "region": region, "source": video, "recording": name,
             "fps": data["fps"], "frames": len(frames), "duration": round(len(frames) / data["fps"], 3),
             "bones": bones, "hasPosition": "p" in frames[0], "audio": audio,
+            "handStyle": dance if dance != "pendet" and not any(frame.get("jt") or frame.get("j") or frame.get("g") for frame in frames) else None,
         }
         print(dance, len(frames), "frame", f"{len(blob) / 1e6:.2f} MB", "audio" if audio else "tanpa audio")
     (destination / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")

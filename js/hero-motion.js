@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, dancerPose, loadClientAvatars, hasClientMotion } from './dance-motion.mjs?v=20261221-p';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-p';
+import { DANCES, dancerPose, loadClientAvatar, hasClientMotion } from './dance-motion.mjs?v=20261221-q';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-q';
 
 // Video-derived dance references, with the illustrative joint preview as fallback.
 const TAU = Math.PI * 2;
@@ -21,13 +21,17 @@ function create3D(canvas, anatomy) {
 
   const characters = {};
   function getCharacters(id) {
-    if (characters[id]) return characters[id];
+    const client = hasClientMotion(id);
+    if (characters[id]?.client === client) return characters[id].dancers;
+    characters[id]?.dancers.forEach((dancer) => scene.remove(dancer.group));
     const count = id === 'saman' ? 3 : 1;
-    return characters[id] = Array.from({ length: count }, (_, i) => {
+    const dancers = Array.from({ length: count }, (_, i) => {
       const dancer = buildDancer(id, anatomy);
       if (count > 1) dancer.group.position.x = (i - 1) * SAMAN_SPACING;
       dancer.group.visible = false; scene.add(dancer.group); return dancer;
     });
+    characters[id] = { client, dancers };
+    return dancers;
   }
   const resize = () => {
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -43,7 +47,7 @@ function create3D(canvas, anatomy) {
       getCharacters(id);
       const platformSize = id === 'saman' ? 1.15 : id === 'piring' ? 0.88 : 0.76;
       platform.scale.set(platformSize, 1, platformSize);
-      for (const [key, dancers] of Object.entries(characters)) {
+      for (const [key, { dancers }] of Object.entries(characters)) {
         dancers.forEach((dancer, index) => {
           dancer.group.visible = key === id;
           if (key === id) {
@@ -91,6 +95,7 @@ const auto = $('#hero-auto'), progress = $('#hero-progress'), elapsed = $('#hero
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let selected = 'pendet', time = 0, playing = !reduced, showMarkers = false, seeking = false;
 let yaw = 0.14, elevation = 0.12, active = false, frame = 0, last = 0, view, initialising = false;
+let avatarPending = false, selectionVersion = 0;
 const cycle = Object.keys(DANCES);
 auto.checked = !reduced;
 
@@ -102,7 +107,25 @@ function updateProgress() {
 }
 
 function draw() {
-  if (view) view.draw(selected, time, yaw, elevation, showMarkers);
+  if (view && !avatarPending) view.draw(selected, time, yaw, elevation, showMarkers);
+}
+
+function prepareSelectedDance() {
+  if (!view) return;
+  const id = selected, version = ++selectionVersion;
+  function finish() {
+    if (version !== selectionVersion) return;
+    avatarPending = false;
+    panel.removeAttribute('aria-busy');
+    $('#hero-motion-source').textContent = hasClientMotion(id)
+      ? `Video-derived motion · ${id === 'pendet' ? 'field footage' : 'estimated hand articulation'}` : 'Illustrative choreography';
+    draw();
+  }
+  if (hasClientMotion(id)) { finish(); return; }
+  avatarPending = true;
+  panel.setAttribute('aria-busy', 'true');
+  $('#hero-motion-source').textContent = `Loading ${DANCES[id].name} avatar…`;
+  loadClientAvatar(id).then(finish);
 }
 
 function selectDance(id, manual = false) {
@@ -112,8 +135,7 @@ function selectDance(id, manual = false) {
   name.textContent = dance.name; region.textContent = dance.region; description.textContent = dance.description;
   danceButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.heroDance === id)));
   results.textContent = `View ${dance.name} test →`;
-  $('#hero-motion-source').textContent = hasClientMotion(id) ? 'Video-derived motion · field footage' : 'Illustrative choreography';
-  updateProgress(); draw();
+  updateProgress(); prepareSelectedDance();
 }
 
 function updatePlayback() {
@@ -124,7 +146,7 @@ function updatePlayback() {
 function tick(now) {
   frame = 0;
   const delta = last ? Math.min(0.25, (now - last) / 1000) : 0; last = now;
-  if (playing && active && !seeking) {
+  if (playing && active && !seeking && !avatarPending) {
     time += delta * Number(speed.value);
     const duration = DANCES[selected].duration;
     if (time >= duration) {
@@ -179,7 +201,10 @@ function setupCanvas(canvas) {
 async function initialise() {
   if (view || initialising) return;
   initialising = true;
-  const [anatomy] = await Promise.all([loadAnatomy(), loadClientAvatars()]);
+  avatarPending = true;
+  panel.setAttribute('aria-busy', 'true');
+  $('#hero-motion-source').textContent = `Loading ${DANCES[selected].name} avatar…`;
+  const [anatomy] = await Promise.all([loadAnatomy(), loadClientAvatar(selected)]);
   try { view = create3D($('#hero-canvas'), anatomy); }
   catch (error) {
     console.warn('NaraMotion hero: using the simplified joint preview.', error);
@@ -187,8 +212,7 @@ async function initialise() {
     $('#hero-render-mode').textContent = 'Joint view';
   }
   initialising = false;
-  $('#hero-motion-source').textContent = hasClientMotion(selected) ? 'Video-derived motion · field footage' : 'Illustrative choreography';
-  setupCanvas(view.canvas); draw();
+  setupCanvas(view.canvas); prepareSelectedDance();
   panel.dataset.ready = 'true';
 }
 

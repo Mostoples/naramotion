@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { loadClientAvatars, hasClientMotion, sampleClientPose, swingClientArm } from './client-avatars.mjs?v=20261221-p';
-export { loadClientAvatars, hasClientMotion };
+import { loadClientAvatar, hasClientMotion, sampleClientPose, swingClientArm } from './client-avatars.mjs?v=20261221-q';
+export { loadClientAvatar, hasClientMotion };
 
 // Illustrative choreography, informed by the three local dance references.
 const TAU = Math.PI * 2;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { makeRig } from './client-avatars.mjs?v=20261221-p';
+import { makeRig } from './client-avatars.mjs?v=20261221-q';
 
 // Penari Dance Arena: kostum klien Nara Motion (Pendet, Piring, Saman; rig MPFB) yang digerakkan
 // oleh (a) tari rekaman lengkap dari assets/arena/tari/*.bin (tools/build_arena_dances.py) atau
@@ -47,7 +47,7 @@ export async function loadRecordedClip(meta, url) {
     if (meta.hasPosition) { p[2 * i] = raw[o + NB * 4] / 1000; p[2 * i + 1] = raw[o + NB * 4 + 1] / 1000; }
   }
   const f = new Int8Array(buf, n * stride * 2, n * 24);
-  return finishClip({ fps: meta.fps, n, q, p, f, blend: 0.6 });
+  return finishClip({ fps: meta.fps, n, q, p, f, blend: 0.6, handStyle: meta.handStyle });
 }
 
 // tulang Mixamo per bagian tubuh; [tulang, anak, arah netral] untuk ruas lengan & kaki (sama dengan client-avatars.mjs)
@@ -130,5 +130,6 @@ export function sampleClip(clip, t, frame) {
   }
   const blinkPosition = (local + 0.9) % 3.6;
   frame.blink = Math.max(0, 1 - Math.abs(blinkPosition - 0.11) / 0.11);
+  frame.handStyle = clip.handStyle || null;
   return frame;
 }

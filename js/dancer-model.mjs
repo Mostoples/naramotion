@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { createClientActor } from './client-avatars.mjs?v=20261221-p';
-import { DANCES } from './dance-motion.mjs?v=20261221-p';
+import { createClientActor } from './client-avatars.mjs?v=20261221-q';
+import { DANCES } from './dance-motion.mjs?v=20261221-q';
 
 // Shared illustrative dancer geometry for the landing simulation and Studio.
 const TAU = Math.PI * 2;

@@ -46,14 +46,14 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- unduh modul lokal sejak awal (paralel), bukan menunggu rantai import -->
 <link rel="modulepreload" href="./js/vendor/three.module.min.js">
-<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-p">
-<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-p">
+<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-q">
+<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-q">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
 <div class="top">
   <a class="brand" href="./"><img src="assets/logo/naramotion-mark.webp" alt="" width="38" height="37">Dance Arena</a>
-  <div class="top-actions"><button type="button" class="pill" id="toggle-panel" aria-controls="arena-panel" aria-expanded="true">Hide controls</button><a class="pill" href="./#arsip">← Back</a></div>
+  <div class="top-actions"><button type="button" class="pill" id="toggle-panel" aria-controls="arena-panel" aria-expanded="true">Hide controls</button><a class="pill" href="./#try">← Back</a></div>
 </div>
 <div id="load" role="status">Preparing the arena…</div>
 <aside class="panel" id="arena-panel" aria-label="Arena controls">
@@ -96,7 +96,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
-import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-p';
+import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-q';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -404,7 +404,7 @@ async function showMove(m) {
     ? `Movement: the full ${escH(m.meta.title)} (${mmss(m.meta.duration)}), recorded with NaraMotion from field-test footage (${escH(m.meta.source)}, 16 December 2026) using video pose estimation.`
     : m.url ? `Movement digitised (SAM 3D Body) from <a href="${escH(m.url)}" target="_blank" rel="noopener">${escH(m.title || m.url)}</a>${m.channel ? ' · ' + escH(m.channel) : ''} · ${escH(m.license)}, retargeted to this costume.`
       : 'Movement: SAM 3D Body from videos by Hendrawan et al. (CC BY 4.0), retargeted from a Mixamo rig to this costume.';
-  $('#ccredit').innerHTML = `${escH(ch.credit)}. ${moveCredit}`;
+  $('#ccredit').innerHTML = `${escH(ch.credit)}. ${moveCredit}${clip.handStyle ? ' Hand articulation estimated from body pose.' : ''}`;
   if (MUSIC && !userPickedMusic) setMusic(musicFor(m), false);
   else if (fresh) syncAudioToDance();
   if (crowdMix.length && crowd.visible) applause();

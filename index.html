@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221-p">
+<link rel="stylesheet" href="css/style.css?v=20261221-q">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -90,8 +90,8 @@
   </section>
   <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
   <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="auto" loop></audio>
-  <script src="js/audio.js?v=20261221-p"></script>
-  <script src="js/opening.js?v=20261221-p"></script>
+  <script src="js/audio.js?v=20261221-q"></script>
+  <script src="js/opening.js?v=20261221-q"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -952,7 +952,7 @@
         <li><b>3D Arena</b>: “Gerbang Trowulan Majapahit” by aan.javanese32 (CC BY 4.0, Sketchfab); audience from Microsoft Rocketbox (MIT); sky and floor textures from Poly Haven (CC0).</li>
         <li><b>Gamelan music</b>: Wikimedia Commons recordings “Gamelan Djoged Tjedjing-Kereman” (1931, public domain), gender wayang by Prateek Pattanaik (CC BY-SA 4.0), “Gambyong Pareanom” by Bedor PN (CC BY 3.0), “Ketawang Sekar Teja” by Dandung Adityo Argo Prasetyo, Karawitan Marta Yogiswara (CC BY-SA 4.0).</li>
         <li><b>Dances from video</b>: “Beksan Menak Rengganis Widaninggar” (silihwigaarrr) and “Tari Piring Sendratasik UNP” (J-Two Media), YouTube videos under Creative Commons Attribution. Digitised with SAM 3D Body for the Arena.</li>
-        <li><b>Field dance avatars &amp; motion</b>: Nara Motion client costumes, MakeHuman / MPFB 2 body and rig (CC0 1.0). Motion excerpts use GVHMR video pose estimates from 00059.MTS (Pendet), 00070.MTS (Saman), and 00046.MTS (Piring), 16 Dec 2026. The short loops include light motion smoothing and blended transitions. Studio IMU signals are simulated.</li>
+        <li><b>Field dance avatars &amp; motion</b>: Nara Motion client costumes, MakeHuman / MPFB 2 body and rig (CC0 1.0). Motion excerpts use GVHMR video pose estimates from 00059.MTS (Pendet), 00070.MTS (Saman), and 00046.MTS (Piring), 16 Dec 2026. The short loops include light motion smoothing and blended transitions. Saman and Piring hand articulation is estimated from body pose. Studio IMU signals are simulated.</li>
         <li><b>Illustrative fallback</b>: poses and costumes informed by <a href="https://repositori.kemendikdasmen.go.id/10552/1/Pengetahuan%20Tari%201.pdf#page=55">Pendet teaching material</a>, <a href="https://ich.unesco.org/doc/src/17330-EN.pdf#page=50">UNESCO’s description of Saman</a> and <a href="https://pkplk.kemendikdasmen.go.id/bukudigital/upload/modules/pdf/Buku_2021_11_TR_GR_Belajar-tari-nusantara.pdf#page=262">Tari Piring teaching material</a>.</li>
         <li><b>Partner logos</b>: official artwork from <a href="https://brida.surakarta.go.id/">BRIDA</a>, <a href="https://dinaspendidikan.surakarta.go.id/web/">Dinas Pendidikan</a>, <a href="https://spmb.isi-ska.ac.id/">ISI Surakarta</a> and <a href="https://sman1-slo.sch.id/">SMA Negeri 1 Surakarta</a>. The Solo Technopark logo is documented in the <a href="https://pustaka.sttw.ac.id/assets/repository/pkl/laporan_full-221126.pdf#page=12">STT Warga Surakarta repository</a>. The Ekosdance and SMA ABBS logos come from existing project materials.</li>
         <li><b>GY-85 design</b>: <a href="https://www.sainsmart.com/products/gy-85-accelerometer-gyroscope-2-5mm-pin-itg3205-adxl345-hmc5883l-chip">GY-85 module specification</a> (ADXL345, ITG3205 and magnetometer). 100 Hz is the team’s design target.</li>
@@ -968,17 +968,17 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/offline.js?v=20261221-p"></script>
+<script src="js/offline.js?v=20261221-q"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261221-p"></script>
-<script src="js/camera.js?v=20261221-p"></script>
-<script src="js/app.js?v=20261221-p"></script>
+<script src="js/motion.js?v=20261221-q"></script>
+<script src="js/camera.js?v=20261221-q"></script>
+<script src="js/app.js?v=20261221-q"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261221-p"></script>
-<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-p'; initDeviceBreakdown();</script>
-<script type="module" src="js/hero-motion.js?v=20261221-p"></script>
+<script src="js/landing.js?v=20261221-q"></script>
+<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-q'; initDeviceBreakdown();</script>
+<script type="module" src="js/hero-motion.js?v=20261221-q"></script>
 </body>
 </html>

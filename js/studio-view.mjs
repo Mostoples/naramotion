@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, loadClientAvatars } from './dance-motion.mjs?v=20261221-p';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-p';
+import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261221-q';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-q';
 
 const V = (point) => new THREE.Vector3(...point);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -45,7 +45,7 @@ function trackingPose(joints) {
 }
 
 export async function createStudioView(canvas, { nodes, bones, cameraState, onSelectNode, classroom = false }) {
-  const [anatomy] = await Promise.all([loadAnatomy(), loadClientAvatars()]);
+  const anatomy = await loadAnatomy();
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!context) throw new Error('WebGL 2 is unavailable');
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
@@ -56,8 +56,11 @@ export async function createStudioView(canvas, { nodes, bones, cameraState, onSe
   const platform = makePlatform(); platform.scale.set(0.82, 1, 0.82); scene.add(platform);
   const actors = new Map();
   const getActor = (id) => {
-    if (!actors.has(id)) {
+    const client = hasClientMotion(id), previous = actors.get(id);
+    if (!previous || previous.client !== client) {
+      if (previous) scene.remove(previous.group);
       const actor = buildDancer(id, anatomy);
+      actor.client = client;
       scene.add(actor.group); actors.set(id, actor);
     }
     return actors.get(id);
