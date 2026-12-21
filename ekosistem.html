@@ -103,7 +103,7 @@ text{font-family:var(--body)}
 
 <script>
 // kind: root | branch | actor | thing | concern | conflict
-const T = {id:"root",k:"root",n:"NaraMotion",d:"A low-cost platform that records, archives and teaches Indonesian traditional dance: a ten-node 9-DoF sensor suit, a browser platform (Studio, Kelas Tari, Arsip) and AI trained on open Balinese dance videos. Non-commercial, for cultural preservation.",c:[
+const T = {id:"root",k:"root",n:"NaraMotion",d:"A low-cost platform that records, archives and teaches Indonesian traditional dance: a ten-node 9-DoF sensor suit, a dedicated recording app, a browser platform (Kelas Tari, Arsip) and AI trained on open Balinese dance videos. Non-commercial, for cultural preservation.",c:[
  {id:"trad",k:"branch",b:"trad",n:"Living tradition",d:"Dance knowledge lives in the bodies of masters and is passed on body to body in pura and sanggar.",c:[
   {id:"maestro",k:"actor",n:"Maestro (Bali / Jawa)",d:"Master dancers who hold the movement vocabulary, style and feeling of each dance.",c:[
    {id:"q-maestro",k:"concern",n:"A number can’t hold taksu",q:"“A number can’t hold taksu… but my movements must not vanish with me.”"}]},
@@ -119,7 +119,7 @@ const T = {id:"root",k:"root",n:"NaraMotion",d:"A low-cost platform that records
   {id:"ds",k:"thing",n:"Datasets",d:"Five datasets are used.",c:[
    {id:"ds-f",k:"thing",n:"Woman Basic Balinese",d:"1,740 videos, 13 movements, 9 dancers, 3 cameras. CC BY 4.0. Used for recognition, references and 3D."},
    {id:"ds-m",k:"thing",n:"Male Basic Balinese",d:"828 videos, 11 movements, 4 dancers. CC BY 4.0. Used for recognition, references and 3D."},
-   {id:"ds-aist",k:"thing",n:"AIST++",d:"411 sequences, 10 genres with SMPL motion. Annotations CC BY 4.0. Used to synthesise ten-node IMU signals and for Studio playback."},
+   {id:"ds-aist",k:"thing",n:"AIST++",d:"411 sequences, 10 genres with SMPL motion. Annotations CC BY 4.0. Used to synthesise ten-node IMU signals and for motion playback."},
    {id:"ds-tr",k:"thing",n:"Turkish folk-dance IMU",d:"30 sessions, 3 dances, 5 real ESP32-C6 + MPU6050 nodes. CC BY 4.0. Used for sensor-based recognition."},
    {id:"ds-jv",k:"thing",n:"Javanese VICON",d:"6 character types, 39 markers, 100 Hz. No licence, so it is used for internal analysis only and never redistributed."}]},
   {id:"authors",k:"actor",n:"Dataset authors",d:"Researchers who released the data openly.",c:[
@@ -129,7 +129,7 @@ const T = {id:"root",k:"root",n:"NaraMotion",d:"A low-cost platform that records
   {id:"q-lic",k:"concern",n:"Read every term",q:"“Gated weights, HF token, SAM licence… read every term!”"},
   {id:"x-lic",k:"conflict",n:"Non-commercial terms vs funding",d:"Several models and datasets allow only non-commercial use. That fits NaraMotion today but limits how the project can be funded later."}]},
  {id:"plat",k:"branch",b:"plat",n:"Platform & suit",d:"naramotion.web.app: a static web app. AI runs in the browser, so a learner’s video stays on the device.",c:[
-  {id:"studio",k:"thing",n:"Studio",d:"Replays 3D motion with simulated 9-axis signals per body node. The live mode connects to the local SlimeVR Server and displays available tracker data; records sessions."},
+  {id:"studio",k:"thing",n:"NaraMotion App",d:"The dedicated recording app, separate from the website. Connects to the sensor suit, shows live tracker data and records sessions."},
   {id:"kelas",k:"thing",n:"Kelas Tari",d:"Camera AI names the movement, gives a 0–100 score and points to the joints to fix. Browser models: 98.0% (female set) and 88.5% (male set) test accuracy."},
   {id:"arsip",k:"thing",n:"Arsip",d:"The 24 Balinese basic movements as reference cards and animated 3D characters, with every source credited."},
   {id:"pipe",k:"thing",n:"AI pipeline",d:"MediaPipe 17 points → TCN in ONNX (3.65 MB female, 10.93 MB male ensemble) → DTW against 6 exemplars per movement → calibrated score."},
@@ -158,7 +158,7 @@ const T = {id:"root",k:"root",n:"NaraMotion",d:"A low-cost platform that records
 const X = [
  ["maestro","teacher","body-to-body transmission","gold"],["teacher","learners","imitation & correction","gold"],
  ["ds-f","kaggle","videos → GPU pose extraction",""],["ds-m","kaggle","videos → GPU pose extraction",""],["models","kaggle","pretrained weights","purple"],
- ["kaggle","pipe","ONNX models · exemplars",""],["kaggle","arsip","3D motion (.glb)",""],["firebase","studio","hosting · auth · live sensor DB",""],
+ ["kaggle","pipe","ONNX models · exemplars",""],["kaggle","arsip","3D motion (.glb)",""],["firebase","studio","auth · live sensor DB",""],
  ["pipe","browsers","runs on-device",""],["learners","kelas","camera / video (stays on device)",""],["kelas","learners","score 0–100 + joints to fix","gold"],
  ["suit","studio","quaternions · 26 kB/s",""],["team","plat","build · train · document","gold"],["team","suit","assemble · test with dancers","gold"],
  ["agencies","arsip","permissions · partnerships","purple"],["studio","research","future open inertial dataset","purple"],["arsip","public","open archive, credited","gold"],

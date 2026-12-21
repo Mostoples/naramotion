@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
-import { createClientActor } from './client-avatars.mjs?v=20261221-r';
-import { DANCES } from './dance-motion.mjs?v=20261221-r';
+import { createClientActor } from './client-avatars.mjs?v=20261222-b';
+import { DANCES } from './dance-motion.mjs?v=20261222-b';
 
-// Shared illustrative dancer geometry for the landing simulation and Studio.
+// Shared illustrative dancer geometry for the landing simulation and Dance Class.
 const TAU = Math.PI * 2;
 const Y = new THREE.Vector3(0, 1, 0);
 const midpoint = (a, b) => a.clone().lerp(b, 0.5);

@@ -1,5 +1,5 @@
 {
-  "revision": "20261222-a",
+  "revision": "20261222-b",
   "core": [
     "404.html",
     "arena.html",
@@ -50,7 +50,6 @@
     "assets/ml/rig/putra__Agem_Kanan.glb",
     "assets/ml/rig/putri__Agem_Kanan.glb",
     "assets/ml/sam3d_clips.json",
-    "assets/ml/studio_clips.json",
     "assets/music/naramotion-ambient.mp3",
     "assets/music/naramotion-signature.mp3",
     "assets/og/naramotion-og.jpg",
@@ -145,11 +144,7 @@
     "js/museum.js",
     "js/offline.js",
     "js/opening.js",
-    "js/studio-live.mjs",
-    "js/studio-view.mjs",
-    "js/vendor/flatbuffers.LICENSE.txt",
-    "js/vendor/solarxr-protocol.LICENSE.txt",
-    "js/vendor/solarxr-protocol.mjs",
+    "js/avatar-view.mjs",
     "js/vendor/three.LICENSE.txt",
     "js/vendor/three.module.min.js",
     "museum.html"

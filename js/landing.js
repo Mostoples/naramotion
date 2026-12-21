@@ -413,7 +413,7 @@
         <p class="reel-count">${i + 1} / ${list.length}</p>
         <h3>${esc(r.title)}</h3><p class="reel-region">${esc(r.region)}</p><p class="reel-note">${esc(r.note)}</p>
         <div class="reel-acts">
-          ${r.ds ? `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(r.ds)}" data-move="${esc(r.move)}">Practise this move</button>` : `<a class="btn btn-gold btn-sm" href="#studio">See it in the Studio</a>`}
+          ${r.ds ? `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(r.ds)}" data-move="${esc(r.move)}">Practise this move</button>` : `<a class="btn btn-gold btn-sm" href="#arsip">See it in the Archive</a>`}
           <button type="button" class="btn btn-line btn-sm" data-hist="${r.ds ? 'bali-dasar' : esc(r.id)}">History</button>
         </div>
       </div></article>`).join('');

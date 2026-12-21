@@ -30,7 +30,7 @@ const exhibits = [
     credit: '“Rumah Joglo Jawa” by mokhammadsoni',
     source: 'https://sketchfab.com/3d-models/rumah-joglo-jawa-285d403781454614b04e97b64454ff73', angle: [35, 24],
   }, {
-    id: 'trowulan', title: 'Trowulan gate', kind: 'Heritage architecture · Digital 3D model', file: 'assets/arena/trowulan.glb?v=20261221-r',
+    id: 'trowulan', title: 'Trowulan gate', kind: 'Heritage architecture · Digital 3D model', file: 'assets/arena/trowulan.glb?v=20261222-b',
     description: 'A digital interpretation of a Majapahit-style red-brick gateway in Trowulan, East Java.',
     context: 'Look closely at the layered brickwork and opening. The brick material colours have been adapted to show warm terracotta. The same model forms an outdoor performance backdrop in Dance Arena.',
     credit: '“Gerbang Trowulan Majapahit” by aan.javanese32',

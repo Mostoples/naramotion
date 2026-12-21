@@ -117,12 +117,11 @@
     { id: 'thighR', label: 'Right thigh', at: 'thighR', seg: ['hipR', 'kneeR'] },
     { id: 'shinR', label: 'Right shin', at: 'shinR', seg: ['kneeR', 'ankleR'] },
   ];
-  // Studio follows the ten body IMUs plus the headset reference.
-  // Abdomen is appended so archives with the original ten slots stay readable.
-  const STUDIO_NODES = NODES.map((node) => node.id === 'torso' ? { ...node, label: 'Chest', seg: ['spine', 'chest'] } : node);
-  STUDIO_NODES.push({ id: 'abdomen', label: 'Abdomen', at: 'spine', seg: ['pelvis', 'spine'] });
+  // Ten body IMUs; the chest node follows the upper spine and abdomen is a separate segment.
+  const TRACKING_NODES = NODES.map((node) => node.id === 'torso' ? { ...node, label: 'Chest', seg: ['spine', 'chest'] } : node);
+  TRACKING_NODES.push({ id: 'abdomen', label: 'Abdomen', at: 'spine', seg: ['pelvis', 'spine'] });
   const nodeById = Object.fromEntries(NODES.map((n) => [n.id, n]));
-  nodeById.abdomen = STUDIO_NODES[STUDIO_NODES.length - 1];
+  nodeById.abdomen = TRACKING_NODES[TRACKING_NODES.length - 1];
 
   function segDir(J, node) { return norm(sub(J[node.seg[1]], J[node.seg[0]])); }
 
@@ -177,7 +176,7 @@
 
   function sensors(src, t, nodeId) {
     const h = 0.01;
-    const node = STUDIO_NODES.find((n) => n.id === nodeId) || nodeById[nodeId];
+    const node = TRACKING_NODES.find((n) => n.id === nodeId) || nodeById[nodeId];
     const Jm = jointsAt(src, t - h), J0 = jointsAt(src, t), Jp = jointsAt(src, t + h);
     const pm = Jm[node.at], p0 = J0[node.at], pp = Jp[node.at];
     const accW = add(mul(add(sub(pp, mul(p0, 2)), pm), 1 / (h * h)), GRAV);
@@ -409,42 +408,6 @@
     return J;
   }
 
-  // Studio recordings store frame orientations (local Y is the measured
-  // segment axis). Reconstruct a body with fixed anatomical segment lengths.
-  // Historic v1 recordings did not contain an abdomen slot.
-  function poseFromStudioFrame(frame) {
-    if (!Array.isArray(frame)) return null;
-    const nodes = frame.length === STUDIO_NODES.length ? STUDIO_NODES : NODES;
-    if (frame.length !== nodes.length || frame.some((q) => !Array.isArray(q) || q.length !== 4 || !q.every(Number.isFinite) || Math.hypot(...q) < 0.01)) return null;
-    const quats = Object.fromEntries(nodes.map((node, i) => [node.id, frame[i].map((value) => value / Math.hypot(...frame[i]))]));
-    const dir = (id) => norm(rotq(quats[id] || quats.torso, [0, 1, 0]));
-    const side = norm(rotq(quats.torso, [1, 0, 0]));
-    const forward = norm(rotq(quats.torso, [0, 0, 1]));
-    const J = { pelvis: [0, 0, 0] };
-    J.spine = mul(dir('abdomen'), 0.18);
-    J.chest = add(J.spine, mul(dir('torso'), 0.18));
-    J.neck = add(J.chest, mul(dir('torso'), 0.15));
-    J.head = add(J.neck, mul(dir('head'), 0.13));
-    J.nose = add(J.head, mul(rotq(quats.head, [0, 0, 1]), 0.09));
-    for (const [suffix, sign] of [['L', 1], ['R', -1]]) {
-      const shoulder = 'shoulder' + suffix, elbow = 'elbow' + suffix, wrist = 'wrist' + suffix;
-      const hip = 'hip' + suffix, knee = 'knee' + suffix, ankle = 'ankle' + suffix;
-      J[shoulder] = add(add(J.neck, mul(dir('torso'), -0.06)), mul(side, sign * 0.185));
-      J[elbow] = add(J[shoulder], mul(dir('uArm' + suffix), SEG.upper));
-      J[wrist] = add(J[elbow], mul(dir('fArm' + suffix), SEG.fore));
-      J['hand' + suffix] = add(J[wrist], mul(dir('fArm' + suffix), SEG.hand));
-      J[hip] = mul(side, sign * 0.105);
-      J[knee] = add(J[hip], mul(dir('thigh' + suffix), SEG.thigh));
-      J[ankle] = add(J[knee], mul(dir('shin' + suffix), SEG.shin));
-      J['toe' + suffix] = add(add(J[ankle], mul(forward, 0.13)), [0, -0.025, 0]);
-      for (const [segment, a, b] of [['uArm', shoulder, elbow], ['fArm', elbow, wrist], ['thigh', hip, knee], ['shin', knee, ankle]]) {
-        J[segment + suffix] = mul(add(J[a], J[b]), 0.5);
-      }
-    }
-    const lift = 0.04 - Math.min(J.toeL[1], J.toeR[1], J.ankleL[1], J.ankleR[1]);
-    for (const key of Object.keys(J)) J[key][1] += lift;
-    return J;
-  }
   // clip: { hz, nodes: { kepala: [[w,x,y,z], …], … } } → fungsi t → J (berulang, interpolasi linear antar-frame)
   function clipSource(clip) {
     const names = Object.keys(clip.nodes), N = clip.nodes[names[0]].length;
@@ -475,5 +438,5 @@
     };
   }
 
-  root.NaraMotion = { DANCES, NODES, STUDIO_NODES, BONES, angles, skeleton, sensors, jointsAt, poseFromQuats, poseFromStudioFrame, clipSource, positionSource, segDir, frameOf, quatFromFrame, euler, angleBetween, Stage, nodeById };
+  root.NaraMotion = { DANCES, NODES, BONES, angles, skeleton, sensors, jointsAt, poseFromQuats, clipSource, positionSource, segDir, frameOf, quatFromFrame, euler, angleBetween, Stage, nodeById };
 })(window);

@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261221-r';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-r';
+import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261222-b';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261222-b';
 
 const V = (point) => new THREE.Vector3(...point);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -44,7 +44,7 @@ function trackingPose(joints) {
   return pose;
 }
 
-export async function createStudioView(canvas, { nodes, bones, cameraState, onSelectNode, classroom = false }) {
+export async function createAvatarView(canvas, { nodes, bones, cameraState, onSelectNode, classroom = false }) {
   const anatomy = await loadAnatomy();
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!context) throw new Error('WebGL 2 is unavailable');

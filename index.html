@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261222-a">
+<link rel="stylesheet" href="css/style.css?v=20261222-b">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -50,7 +50,7 @@
       <a href="#partners">Partners</a>
       <a href="#team">Team</a>
       <a href="arena.html">Arena</a>
-      <a href="#studio" class="nav-cta">Open Studio</a>
+      <a href="#kelas" class="nav-cta">Open Dance Class</a>
     </nav>
     <div class="top-actions">
       <span id="user-chip" class="user-chip" hidden></span>
@@ -64,7 +64,7 @@
         </div>
       </div>
       <a id="btn-login" class="btn btn-line btn-sm" href="#masuk">Sign in</a>
-      <a class="btn btn-gold btn-sm top-cta" href="#studio">Open Studio</a>
+      <a class="btn btn-gold btn-sm top-cta" href="#kelas">Open Dance Class</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
@@ -90,8 +90,8 @@
   </section>
   <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
   <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="auto" loop></audio>
-  <script src="js/audio.js?v=20261221-r"></script>
-  <script src="js/opening.js?v=20261221-r"></script>
+  <script src="js/audio.js?v=20261222-b"></script>
+  <script src="js/opening.js?v=20261222-b"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -102,7 +102,7 @@
         <p class="hero-sub">An AI-Driven 9-DoF MARG Motion Capture Platform for Nusantara Cultural Dance Digitization and Student Education</p>
         <p class="hero-lead">Captures a dancer's movement in 3D, keeps it as a digital archive, and teaches it back to students with joint-by-joint feedback.</p>
         <div class="hero-cta">
-          <a class="btn btn-gold" href="#studio">Open the Studio</a>
+          <a class="btn btn-gold" href="#kelas">Try the Dance Class</a>
           <a class="btn btn-line" href="#how">How it works</a>
         </div>
         <dl class="stats">
@@ -313,22 +313,16 @@
       </div>
       <div class="try-grid">
         <div class="rooms-4">
-          <a class="room frame room-technology" href="#studio">
-            <img class="room-icon" src="assets/3d/dancer.webp" alt="" width="120" height="120" loading="lazy">
-            <h3>Recording Studio</h3>
-            <p>Explore simulated motion or connect local SlimeVR trackers. Inspect orientation, available sensor channels and record sessions.</p>
-            <span class="room-go">Open Studio →</span>
-          </a>
           <a class="room frame room-learning" href="#kelas">
             <img class="room-icon" src="assets/3d/dial.webp" alt="" width="120" height="120" loading="lazy">
             <h3>Dance Class</h3>
-            <p>Dance in front of your camera. AI scores how close you are to the reference and gives tips per joint.</p>
+            <p>Dance in front of your camera. AI scores how close you are to the reference and gives tips per joint. The full experience with the sensor suit and VR runs in the NaraMotion app.</p>
             <span class="room-go">Open Class →</span>
           </a>
           <a class="room frame room-culture" href="#arsip">
             <img class="room-icon" src="assets/3d/lontar.webp" alt="" width="120" height="120" loading="lazy">
             <h3>Archive</h3>
-            <p>24 Balinese basic moves in 3D, down to the fingers, plus your saved sessions.</p>
+            <p>24 Balinese basic moves in 3D, down to the fingers, plus the field-tested dances.</p>
             <span class="room-go">Open Archive →</span>
           </a>
           <a class="room frame room-culture" href="arena.html">
@@ -523,7 +517,7 @@
     <div class="wrap">
       <p class="eyebrow">Status &amp; roadmap</p>
       <h2 class="h2">Where NaraMotion is going</h2>
-      <p class="roadmap-now"><span class="dot" aria-hidden="true"></span><span><b>Now:</b> prototype built on 12 Dec and field-tested with Ekosdance dancers on 16 Dec 2026. The GY-85 node design and improved tracking are the next hardware milestones. Studio supports simulation and a local connection to SlimeVR Server.</span></p>
+      <p class="roadmap-now"><span class="dot" aria-hidden="true"></span><span><b>Now:</b> prototype built on 12 Dec and field-tested with Ekosdance dancers on 16 Dec 2026. The GY-85 node design and improved tracking are the next hardware milestones. Live recording with the trackers runs in the dedicated NaraMotion app.</span></p>
       <ol class="steps roadmap">
         <li class="step is-now"><span class="step-no">2026</span><h3>Product development</h3><p>Build the device, test motion capture, record traditional dances with partners, first demo.</p></li>
         <li class="step"><span class="step-no">2027</span><h3>Optimise &amp; integrate</h3><p>Refine sensor nodes for faster and finer motions, including finger tracking. Retest with dancers, pilot a VR practice room and evaluate learning outcomes in schools and studios.</p></li>
@@ -565,10 +559,10 @@
     <div class="wrap cta-in frame">
       <img class="emblem" src="assets/3d/gunungan.webp" alt="" width="120" height="120" loading="lazy">
       <h2 class="h2">Start with a single move</h2>
-      <p>Explore the Studio with simulated signals or connect your local trackers. Sign in to sync simulated sessions, or export your live recordings from the local Archive.</p>
+      <p>Practise with the Dance Class in front of your camera, then browse the 3D archive. Motion recording with the sensor suit runs in the dedicated NaraMotion app.</p>
       <div class="hero-cta center">
-        <a class="btn btn-gold" href="#studio">Open the Studio</a>
-        <a class="btn btn-line" href="#kelas">Try the Dance Class</a>
+        <a class="btn btn-gold" href="#kelas">Try the Dance Class</a>
+        <a class="btn btn-line" href="#arsip">Browse the Archive</a>
       </div>
     </div>
   </section>
@@ -579,10 +573,9 @@
   <div class="wrap app-head">
     <div>
       <p class="eyebrow">NaraMotion workspace</p>
-      <h1 class="app-title" id="app-title">Recording Studio</h1>
+      <h1 class="app-title" id="app-title">Dance Class</h1>
     </div>
     <div class="tabs" id="app-tabs" role="tablist" aria-label="Workspace">
-      <a role="tab" href="#studio" data-tab="studio">Studio</a>
       <a role="tab" href="#kelas" data-tab="kelas">Class</a>
       <a role="tab" href="#arsip" data-tab="arsip">Archive</a>
     </div>
@@ -592,10 +585,10 @@
   <section id="view-auth" class="wrap view" hidden>
     <div class="auth-card frame">
       <img class="emblem" src="assets/3d/gunungan.webp" alt="" width="96" height="96">
-      <p class="auth-note" id="auth-note">Sign in to open the Studio, Class and Archive.</p>
+      <p class="auth-note" id="auth-note">Sign in to open the Class and Archive.</p>
       <div class="auth-demo">
         <button class="btn btn-gold" type="button" id="auth-demo">Try without signing in</button>
-        <p class="fine">Explore the workspace in demo mode. Recordings are kept in this browser.</p>
+        <p class="fine">Explore the workspace in demo mode without an account.</p>
         <div class="auth-or"><span>or sign in</span></div>
       </div>
       <div class="seg auth-switch" id="auth-switch" role="group" aria-label="Sign in or create an account">
@@ -624,128 +617,9 @@
     </div>
   </section>
 
-  <!-- STUDIO -->
-  <section id="view-studio" class="wrap view" aria-labelledby="app-title" hidden>
-    <div class="studio-source frame">
-      <div class="studio-source-main">
-        <div><h2 class="h3">Motion source</h2><p class="fine" id="studio-source-note">Illustrative 9-axis signals generated from dance motion.</p></div>
-        <div class="seg" id="studio-source" role="group" aria-label="Motion source">
-          <button type="button" data-source="simulation" aria-pressed="true">Simulation</button>
-          <button type="button" data-source="live" aria-pressed="false">Live trackers</button>
-        </div>
-      </div>
-      <div id="studio-live-control" class="studio-live-control" hidden>
-        <label class="field"><span>SlimeVR server WebSocket</span><input type="url" id="studio-live-url" value="ws://127.0.0.1:21110" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="studio-live-status"></label>
-        <button type="button" id="studio-connect" class="btn btn-gold btn-sm">Connect</button>
-        <p class="fine studio-live-status" id="studio-live-status" role="status">Start your local tracking server, assign tracker positions and calibrate your body in SlimeVR.</p>
-      </div>
-    </div>
-    <div class="toolbar frame">
-      <label class="field"><span>Dance</span>
-        <select id="studio-dance"></select>
-      </label>
-      <div class="field" id="studio-speed-field"><span>Speed</span>
-        <div class="seg" id="studio-speed" role="group" aria-label="Playback speed">
-          <button type="button" data-speed="0.5">0.5×</button>
-          <button type="button" data-speed="1" aria-pressed="true">1×</button>
-          <button type="button" data-speed="1.5">1.5×</button>
-        </div>
-      </div>
-      <div class="toolbar-actions">
-        <button type="button" class="btn btn-line btn-sm" id="studio-play">Pause</button>
-        <button type="button" class="btn btn-line btn-sm" id="studio-cam">Camera orbit: off</button>
-        <button type="button" class="btn btn-gold btn-sm" id="studio-rec"><span class="rec-dot"></span><span id="studio-rec-label">Record</span></button>
-      </div>
-      <p class="sim-badge" id="studio-badge">Simulation · 10 body nodes · 20 Hz</p>
-      <button type="button" class="btn btn-line btn-sm" id="studio-download" hidden>Download last recording</button>
-    </div>
-
-    <div class="studio-grid">
-      <div class="stage-card frame">
-        <div class="studio-viewbar">
-          <div>
-            <strong>Motion viewport</strong>
-            <span class="fine" id="studio-render-label">Joint preview · loading 3D</span>
-          </div>
-          <div class="seg" id="studio-render" role="group" aria-label="Motion visualization">
-            <button type="button" data-render="character" aria-pressed="false" disabled>Character</button>
-            <button type="button" data-render="skeleton" aria-pressed="false" disabled>Skeleton</button>
-            <button type="button" data-render="both" aria-pressed="true" disabled>Both</button>
-          </div>
-        </div>
-        <div class="studio-stage-main">
-          <canvas id="studio-model" class="stage" tabindex="0" aria-label="Interactive 3D motion view. Select a tracker or drag to orbit. Arrow keys rotate, plus and minus zoom, Home resets." hidden></canvas>
-          <canvas id="studio-canvas" class="stage" tabindex="0" aria-label="Motion skeleton. Drag or use the arrow keys to rotate, plus and minus zoom, Home resets."></canvas>
-          <div class="stage-hud">
-            <span id="studio-clock" class="mono">00:00.0</span>
-            <span id="studio-rec-info" class="mono rec-info" hidden>● REC 00:00</span>
-          </div>
-          <div class="stage-wait" id="studio-stage-wait" hidden>Waiting for live motion</div>
-        </div>
-        <div class="studio-stage-footer">
-          <span id="studio-stage-source">Illustrative motion</span>
-          <div class="studio-camera-controls" role="group" aria-label="Camera zoom and view">
-            <button type="button" id="studio-zoom-out" class="btn btn-line btn-sm" aria-label="Zoom out">−</button>
-            <output id="studio-zoom-level" aria-label="Zoom level">100%</output>
-            <button type="button" id="studio-zoom-in" class="btn btn-line btn-sm" aria-label="Zoom in">+</button>
-            <button type="button" id="studio-front" class="btn btn-line btn-sm">Reset view</button>
-          </div>
-        </div>
-        <div class="studio-stage-legend"><span><i></i>Body tracking point</span><span><i class="reference"></i>Headset reference</span><span>Drag to rotate · select a point to inspect</span></div>
-      </div>
-
-      <aside class="side">
-        <div class="panel frame">
-          <h2 class="panel-title">Body sensors <span id="studio-node-count" class="muted">10 simulated</span></h2>
-          <div id="node-list" class="node-list" role="group" aria-label="Choose a body sensor"></div>
-          <button type="button" id="studio-headset" class="node-btn node-headset" data-node="head" aria-pressed="false"><i></i>Head · VR reference</button>
-        </div>
-        <div class="panel frame">
-          <h2 class="panel-title">Orientation <span id="q-node" class="muted">Right forearm</span></h2>
-          <div class="quat mono">
-            <div><span>w</span><b id="q-w">1.000</b></div>
-            <div><span>x</span><b id="q-x">0.000</b></div>
-            <div><span>y</span><b id="q-y">0.000</b></div>
-            <div><span>z</span><b id="q-z">0.000</b></div>
-          </div>
-          <div class="euler mono">
-            <div><span>Roll</span><b id="e-r">0°</b></div>
-            <div><span>Pitch</span><b id="e-p">0°</b></div>
-            <div><span>Yaw</span><b id="e-y">0°</b></div>
-          </div>
-          <p class="fine" id="studio-orientation-note">Simulated segment orientation · unit quaternion (w, x, y, z).</p>
-          <div class="studio-angle"><div><span id="studio-angle-label">Elbow flexion</span><small>Derived from the displayed pose</small></div><b id="studio-angle-value" class="mono">—</b></div>
-        </div>
-        <div class="panel frame" id="studio-motif-panel">
-          <h2 class="panel-title">Movement motifs <span class="muted">illustration</span></h2>
-          <ul id="motif-list" class="motif-list"></ul>
-          <p class="fine">Illustrative motif sequence. For AI move recognition, open Dance Class · AI Camera.</p>
-        </div>
-      </aside>
-      <div class="studio-channels">
-        <div class="studio-scope-heading">
-      <h2 class="h3">Sensor channels</h2><p class="fine" id="studio-channel-note">GY-85 design · 3 × acceleration + 3 × angular velocity + 3 × magnetic field. Simulated values below.</p>
-    </div>
-    <div class="scopes">
-      <figure class="scope frame">
-        <figcaption><b id="studio-acc-label">Accelerometer</b> <span class="muted">m/s²</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-acc"></span></figcaption>
-        <canvas id="scope-acc" aria-label="Acceleration graph"></canvas><p class="fine scope-state" id="scope-acc-state">Simulated · x, y, z</p>
-      </figure>
-      <figure class="scope frame">
-        <figcaption><b>Gyroscope</b> <span class="muted">°/s</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-gyr"></span></figcaption>
-        <canvas id="scope-gyr" aria-label="Angular velocity graph"></canvas><p class="fine scope-state" id="scope-gyr-state">Simulated · x, y, z</p>
-      </figure>
-      <figure class="scope frame">
-        <figcaption><b>Magnetometer</b> <span class="muted">µT</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-mag"></span></figcaption>
-        <canvas id="scope-mag" aria-label="Magnetic field graph"></canvas><p class="fine scope-state" id="scope-mag-state">Simulated · x, y, z</p>
-      </figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- KELAS -->
   <section id="view-kelas" class="wrap view" hidden>
+    <p class="fine class-app-note">Browser version, with your camera or a simulated student. The full experience with the sensor suit and VR runs in the NaraMotion app.</p>
     <div class="toolbar frame" id="kelas-toolbar">
       <label class="field"><span>Dance</span>
         <select id="kelas-dance"></select>
@@ -907,39 +781,9 @@
       </div>
       <p class="fine" id="anim-warn" hidden></p>
     </div>
-
-    <h2 class="h3">Recorded sessions</h2>
-    <div class="panel frame">
-      <div id="sessions-empty" class="empty">
-        <img class="emblem sm" src="assets/3d/lontar.webp" alt="" width="96" height="96" loading="lazy">
-        <p>No sessions yet. Open the <a href="#studio">Studio</a>, choose a dance, then press <b>Record</b>.</p>
-      </div>
-      <p class="fine" id="sync-status">Checking the Firebase connection…</p>
-      <div class="table-wrap">
-        <table class="sessions" id="sessions-table" hidden>
-          <thead><tr><th scope="col">Time</th><th scope="col">Dance</th><th scope="col">By</th><th scope="col">Duration</th><th scope="col">Frames</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
-          <tbody id="session-rows"></tbody>
-        </table>
-      </div>
-    </div>
-    <dialog class="replay-dialog frame" id="replay-dialog" aria-labelledby="replay-title">
-      <div class="replay-head"><div><h2 class="h3" id="replay-title">Studio Motion Replay</h2><p class="fine" id="replay-session"></p></div><button class="btn btn-line btn-sm" type="button" id="replay-close">Close</button></div>
-      <div class="replay-viewport">
-        <canvas id="replay-canvas" class="stage" tabindex="0" aria-label="Recorded movement skeleton. Drag or use arrow keys to rotate."></canvas>
-        <p id="replay-unavailable" class="stage-wait" hidden>Body pose unavailable for this frame</p>
-      </div>
-      <div class="replay-controls">
-        <button class="btn btn-gold btn-sm" type="button" id="replay-play">Play</button>
-        <label class="sr" for="replay-position">Recording position</label><input type="range" id="replay-position" min="0" max="0" step="0.01" value="0">
-        <span id="replay-time" class="mono">0.0 / 0.0 s</span>
-      </div>
-      <p class="fine" id="replay-frame-info"></p>
-      <p class="fine" id="replay-source"></p>
-    </dialog>
   </section>
 
   <nav class="bottom-nav" aria-label="Workspace (mobile)">
-    <a href="#studio" data-tab="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v6M12 13.5l-3.5 6M12 13.5l3.5 6M6 9.5l6 1.5 6-1.5"/></svg><span>Studio</span></a>
     <a href="#kelas" data-tab="kelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg><span>Class</span></a>
     <a href="#arsip" data-tab="arsip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10h14V9M10 13h4"/></svg><span>Archive</span></a>
   </nav>
@@ -957,14 +801,14 @@
       <li><a href="https://www.instagram.com/naramotion_id/" target="_blank" rel="noopener">Instagram @naramotion_id</a></li>
       <li><a href="arena.html">Dance Arena</a> · <a href="museum.html">Virtual Museum</a> · <a href="ekosistem.html">Ecosystem</a> · <a href="#credits">Credits</a></li>
     </ul>
-    <p class="fine">© 2026 Team NaraMotion · Studio offers simulated motion and local tracker input. The research section and credits identify each data source.</p>
+    <p class="fine">© 2026 Team NaraMotion · Motion recording runs in the dedicated NaraMotion app. The research section and credits identify each data source.</p>
   </div>
   <div class="wrap">
     <details class="credits" id="credits">
       <summary>Data sources &amp; credits</summary>
       <ul class="credits-list">
         <li><b>Balinese basic moves</b>: I N. R. Hendrawan et al., <i>Video Dataset of Woman / Male Basic Balinese Dance Movement for Action Recognition</i>, Mendeley Data (doi:10.17632/s2gv9d6gpb, 10.17632/tr9py7hzj4), CC BY 4.0. Used for the AI Camera model and Dance Class references.</li>
-        <li><b>AIST++</b>: R. Li et al., <i>AI Choreographer</i>, ICCV 2021; annotations CC BY 4.0 (Google), video from the AIST Dance Video Database. Used for mocap recordings in the Studio and the synthetic 10-node IMU test.</li>
+        <li><b>AIST++</b>: R. Li et al., <i>AI Choreographer</i>, ICCV 2021; annotations CC BY 4.0 (Google), video from the AIST Dance Video Database. Used for the synthetic 10-node IMU test.</li>
         <li><b>Turkish Folk Dance IMU Dataset</b>: berkaykarakis (Kaggle), CC BY 4.0. Used to test dance recognition from sensors.</li>
         <li><b>Javanese dance biomechanics</b>: M. Escobar Varela &amp; L. Hernández-Barraza, <i>Digital Dance Scholarship</i>, Digital Scholarship in the Humanities (2019), github.com/villaorlado/dance. Internal analysis of refined and bold styles.</li>
         <li><b>Lenggang Nyai dance</b>: <i>Cool Tour Dance</i>, Imagine Cup Indonesia 2013, github.com/nandafirdaus/cool-tour-dance. Internal research on Betawi movement.</li>
@@ -974,12 +818,11 @@
         <li><b>3D Arena</b>: “Gerbang Trowulan Majapahit” by aan.javanese32 (CC BY 4.0, Sketchfab); audience from Microsoft Rocketbox (MIT); sky and floor textures from Poly Haven (CC0).</li>
         <li><b>Gamelan music</b>: Wikimedia Commons recordings “Gamelan Djoged Tjedjing-Kereman” (1931, public domain), gender wayang by Prateek Pattanaik (CC BY-SA 4.0), “Gambyong Pareanom” by Bedor PN (CC BY 3.0), “Ketawang Sekar Teja” by Dandung Adityo Argo Prasetyo, Karawitan Marta Yogiswara (CC BY-SA 4.0).</li>
         <li><b>Dances from video</b>: “Beksan Menak Rengganis Widaninggar” (silihwigaarrr) and “Tari Piring Sendratasik UNP” (J-Two Media), YouTube videos under Creative Commons Attribution. Digitised with SAM 3D Body for the Arena.</li>
-        <li><b>Field dance avatars &amp; motion</b>: Nara Motion client costumes, MakeHuman / MPFB 2 body and rig (CC0 1.0). Motion excerpts use GVHMR video pose estimates from 00059.MTS (Pendet), 00070.MTS (Saman), and 00046.MTS (Piring), 16 Dec 2026. The short loops include light motion smoothing and blended transitions. Saman and Piring hand articulation is estimated from body pose. Studio IMU signals are simulated.</li>
+        <li><b>Field dance avatars &amp; motion</b>: Nara Motion client costumes, MakeHuman / MPFB 2 body and rig (CC0 1.0). Motion excerpts use GVHMR video pose estimates from 00059.MTS (Pendet), 00070.MTS (Saman), and 00046.MTS (Piring), 16 Dec 2026. The short loops include light motion smoothing and blended transitions. Saman and Piring hand articulation is estimated from body pose. IMU signals shown on this website are simulated.</li>
         <li><b>Illustrative fallback</b>: poses and costumes informed by <a href="https://repositori.kemendikdasmen.go.id/10552/1/Pengetahuan%20Tari%201.pdf#page=55">Pendet teaching material</a>, <a href="https://ich.unesco.org/doc/src/17330-EN.pdf#page=50">UNESCO’s description of Saman</a> and <a href="https://pkplk.kemendikdasmen.go.id/bukudigital/upload/modules/pdf/Buku_2021_11_TR_GR_Belajar-tari-nusantara.pdf#page=262">Tari Piring teaching material</a>.</li>
         <li><b>Partner logos</b>: official artwork from <a href="https://brida.surakarta.go.id/">BRIDA</a>, <a href="https://dinaspendidikan.surakarta.go.id/web/">Dinas Pendidikan</a>, <a href="https://spmb.isi-ska.ac.id/">ISI Surakarta</a> and <a href="https://sman1-slo.sch.id/">SMA Negeri 1 Surakarta</a>. The Solo Technopark logo is documented in the <a href="https://pustaka.sttw.ac.id/assets/repository/pkl/laporan_full-221126.pdf#page=12">STT Warga Surakarta repository</a>. The Ekosdance and SMA ABBS logos come from existing project materials.</li>
         <li><b>GY-85 design</b>: <a href="https://www.sainsmart.com/products/gy-85-accelerometer-gyroscope-2-5mm-pin-itg3205-adxl345-hmc5883l-chip">GY-85 module specification</a> (ADXL345, ITG3205 and magnetometer). 100 Hz is the team’s design target.</li>
         <li><b>Field test</b>: NaraMotion–Ekosdance, 16 Dec 2026; technical report dated 18 Dec 2026, using GVHMR pose estimates and the MPU-6500 configuration.</li>
-        <li><b>Live tracking</b>: <a href="https://github.com/SlimeVR/SolarXR-Protocol">SolarXR-Protocol</a> (MIT/Apache-2.0) and SlimeVR Server v21.1.0. Raw channels depend on the tracker and firmware.</li>
         <li><b>Libraries</b>: MediaPipe Pose (Google, Apache 2.0), ONNX Runtime Web (Microsoft, MIT), RTMW/rtmlib (OpenMMLab, Apache 2.0), three.js (MIT), model-viewer (Google, Apache 2.0).</li>
       </ul>
     </details>
@@ -990,17 +833,17 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/offline.js?v=20261221-r"></script>
+<script src="js/offline.js?v=20261222-b"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261221-r"></script>
-<script src="js/camera.js?v=20261221-r"></script>
-<script src="js/app.js?v=20261221-r"></script>
+<script src="js/motion.js?v=20261222-b"></script>
+<script src="js/camera.js?v=20261222-b"></script>
+<script src="js/app.js?v=20261222-b"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261222-a"></script>
-<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-r'; initDeviceBreakdown();</script>
-<script type="module" src="js/hero-motion.js?v=20261221-r"></script>
+<script src="js/landing.js?v=20261222-b"></script>
+<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261222-b'; initDeviceBreakdown();</script>
+<script type="module" src="js/hero-motion.js?v=20261222-b"></script>
 </body>
 </html>

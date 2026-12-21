@@ -8,7 +8,7 @@ Platform motion capture dan pelatihan berbasis AI untuk tari tradisional Indones
 ## Isi repositori
 | Folder | Isi |
 |---|---|
-| `index.html`, `css/`, `js/`, `assets/` | Web statis (Studio, Kelas Tari, Arsip) di Firebase Hosting |
+| `index.html`, `css/`, `js/`, `assets/` | Web statis (Kelas Tari, Arsip) di Firebase Hosting |
 | `arena.html`, `museum.html`, `ekosistem.html`, `404.html` | Arena Tari 3D dan VR, museum virtual, rich picture ekosistem, halaman tidak ditemukan |
 | `print/` | Poster dan brosur (HTML, PDF); tidak ikut di-deploy |
 | `ml/kaggle/` | Kernel Kaggle: ekstraksi pose RTMW, pelatihan TCN, IMU sintetis AIST++, IMU Turki, SAM 3D Body, Motion2MixamoRig |
@@ -28,19 +28,12 @@ Ruang kerja bisa dicoba tanpa akun lewat tombol **Try without signing in**; sesi
 
 ## Mode presentasi offline
 
-Buka bagian **Try it**, pilih **Save for offline** saat masih terhubung ke internet, lalu tunggu hingga muncul **Saved for offline**. Paket sekitar 280–310 MB mencakup halaman, video produk bersubtitle Inggris, aset 3D, dan model AI. Setelah tersimpan, gunakan alamat web dan profil peramban yang sama. Login, sinkronisasi Firebase, dan sumber eksternal tetap membutuhkan internet. Rekaman offline tersimpan lokal dan bisa diunduh dari Archive.
+Buka bagian **Try it**, pilih **Save for offline** saat masih terhubung ke internet, lalu tunggu hingga muncul **Saved for offline**. Paket sekitar 280–310 MB mencakup halaman, video produk bersubtitle Inggris, aset 3D, dan model AI. Setelah tersimpan, gunakan alamat web dan profil peramban yang sama. Login, sinkronisasi Firebase, dan sumber eksternal tetap membutuhkan internet.
 
 Saat menyiapkan rilis baru, perbarui daftar aset publik di `offline-assets.json` dan samakan revisinya dengan `REVISION` di `sw.js`. Peramban akan menawarkan **Update offline copy**; salinan sebelumnya tersedia hingga pengunduhan baru berhasil. Aset yang dikecualikan dari Firebase Hosting harus tetap dikecualikan dari daftar publik.
 
-## Studio: input tracker langsung (lokal)
-1. Jalankan SlimeVR Server dari paket Nara Motion. Nyalakan tracker, hubungkan ke hotspot yang benar, tetapkan posisi masing-masing node, lalu kalibrasi dari aplikasi operator.
-2. Buka `http://127.0.0.1:8765/#studio` dan pilih **Live trackers**.
-3. Gunakan `ws://127.0.0.1:21110` (SolarXR). Proxy paket Nara Motion juga dapat digunakan bila berjalan di port 8080: `ws://127.0.0.1:8080/ws`. Tekan **Connect**.
-4. Periksa jumlah node online, orientasi dan kanal yang diterima. Headset menjadi titik referensi terpisah. Tekan **Record**, **Stop**, kemudian **Download last recording** atau buka Archive.
-
-Studio memakai data feed dari SolarXR-Protocol (commit `00c38a6dc28070b30850a89c26b17928e56245d4`) dan bone pose dari SlimeVR. Data akselerometer, giroskop dan magnetometer ditampilkan jika benar-benar tersedia. Pada SlimeVR v21.1.0, kanal akselerasi linear dan vektor magnetik mungkin tersedia; giroskop mentah bergantung pada dukungan server/firmware. Nilainya tidak disintesis dalam mode live. Rekaman live disimpan lokal dan dapat diekspor sebagai JSON. Rekaman simulasi yang sudah ada tetap dapat dibuka dan diekspor.
-
-Pada Archive, tombol **Replay** memutar frame rekaman. Sesi simulasi v1/v2 direkonstruksi dari quaternion segmen dengan panjang anggota tubuh tetap. Sesi live baru menyimpan pose yang diterima jika tersedia. Rekaman tanpa pose tetap menampilkan waktu dan kanal orientasi yang tersedia.
+## Studio dan rekaman sesi
+Fitur Studio (perekaman, input tracker SlimeVR) dan daftar rekaman sesi di Archive sudah dihapus dari website. Perekaman gerak dengan tracker ada di repo aplikasi NaraMotion terpisah (`titanraditya/Naramotion`, halaman `/rekam`, `/debug` dan `/operator`). Tautan lama `#studio` dialihkan ke Kelas Tari.
 
 ## Arena VR dan museum virtual
 
@@ -60,7 +53,7 @@ Rancangan perangkat menggunakan sepuluh node GY-85 9-axis dengan ESP32-C3 dan he
 ## Materi visual presentasi
 
 - Avatar Pendet, Saman dan Piring menggunakan kostum dan rig MakeHuman/MPFB 2 dari `naramotion-client` (CC0 1.0). Cuplikan gerak berasal dari rekaman pose video GVHMR uji lapangan 16 Desember 2026 (`00059.MTS`, `00070.MTS`, `00046.MTS`) dengan pemulusan ringan dan transisi loop. Avatar dimuat per pilihan tari, memakai model ringan pada ponsel atau perangkat dengan memori terbatas. Pendet menggunakan data jari dari rekaman. Artikulasi tangan Saman dan Piring diestimasi dari pose tubuh karena data detail jari tidak tersedia. Impor ulang aset melalui `python tools/import_client_avatars.py <folder-client>`. Pose ilustratif tersedia sebagai cadangan.
-- Studio dan Dance Class menampilkan avatar serta kerangka berdasarkan pose yang dipilih. Nilai sensor dan skor pada mode Simulation merupakan nilai simulasi. Titik headset merupakan referensi kepala terpisah.
+- Dance Class menampilkan avatar serta kerangka berdasarkan pose yang dipilih. Nilai sensor dan skor pada mode Simulation merupakan nilai simulasi. Titik headset merupakan referensi kepala terpisah.
 - Video produk mentor dengan subtitle Inggris `naramotion-video-produk-subtitle-en.mp4` (2:48) diputar langsung di website. Salinan web 1080p, poster, dan cuplikan bab VR, pembelajaran, museum, serta Piring berada di `assets/product-demo/` dan termasuk paket offline.
 - Grafik dan nilai penelitian mengikuti materi Result and Discussion revisi IMU dan gambar dari laporan teknis 18 Desember 2026. Diagram digital, rekaman eksperimen, dan render mentor diberi keterangan sumber masing-masing.
 - Audio orisinal `assets/music/naramotion-signature.mp3` (7,6 detik) dan `naramotion-ambient.mp3` (48 detik, berulang) disintesis dengan sumber komposisi `tools/naramotion_sound.py`. Musik latar dimulai bersama opening dengan volume rendah, lalu meningkat setelah opening. Kontrol Sound di navbar mengatur mute dan volume. Browser yang memblokir autoplay memulai audio setelah klik, sentuhan, atau penekanan tombol pertama.
@@ -75,7 +68,6 @@ firebase deploy --only hosting --project naramotion
 ## Data & lisensi pihak ketiga
 - Video Dataset of Woman/Male Basic Balinese Dance Movement — Hendrawan dkk., Mendeley Data, CC BY 4.0
 - AIST++ (anotasi CC BY 4.0) · Turkish Folk Dance IMU Dataset (CC BY 4.0)
-- SolarXR-Protocol (MIT/Apache-2.0) dan FlatBuffers 22.10.26; lisensi di `js/vendor/`.
 - SAM 3D Body (Meta, SAM License) · Motion2MixamoRig (Apache 2.0) dengan SMPL-X & MANO (lisensi riset non-komersial; file model **tidak** disertakan) · karakter Y Bot (Adobe Mixamo)
 - Data Javanese VICON dan Lenggang Nyai tanpa lisensi terbuka: hanya analisis internal, tidak didistribusikan.
 

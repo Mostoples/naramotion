@@ -54,8 +54,8 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- unduh modul lokal sejak awal (paralel), bukan menunggu rantai import -->
 <link rel="modulepreload" href="./js/vendor/three.module.min.js">
-<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-r">
-<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-r">
+<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261222-b">
+<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261222-b">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
@@ -108,7 +108,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
-import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-r';
+import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261222-b';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -155,7 +155,7 @@ const ARENAS = [
   { id: 'borobudur', name: 'Borobudur Stupas', file: 'assets/arena/borobudur.glb', size: 11, spot: 'front', gap: 3.2, cam: [2.6, 1.6, 7], sun: [16, 100], turbidity: 8, exposure: 0.75, floor: 'cobblestone_floor_01', tile: 2.5,
     desc: 'The terrace of latticed stupas at Borobudur Temple, Magelang, in the morning sun.',
     credit: '“Borobudur temple” by giga', url: 'https://sketchfab.com/3d-models/borobudur-temple-84525b2dc4094057ab33e026eb961371' },
-  { id: 'trowulan', name: 'Trowulan Gate', file: 'assets/arena/trowulan.glb?v=20261221-r', size: 24, spot: 'front', gap: 5, cam: [2.8, 1.7, 8], sun: [45, 45], turbidity: 3, exposure: 0.78, fill: 7, ground: 0x7a5a44, floor: 'brick_floor_02', tile: 2.2,
+  { id: 'trowulan', name: 'Trowulan Gate', file: 'assets/arena/trowulan.glb?v=20261222-b', size: 24, spot: 'front', gap: 5, cam: [2.8, 1.7, 8], sun: [45, 45], turbidity: 3, exposure: 0.78, fill: 7, ground: 0x7a5a44, floor: 'brick_floor_02', tile: 2.2,
     desc: 'A Majapahit-style red-brick gate in Trowulan, East Java.',
     credit: '“Gerbang Trowulan Majapahit” by aan.javanese32', url: 'https://sketchfab.com/3d-models/gerbang-trowulan-majapahit-kotaraja-gates-98393d8a51d84c0f912f2b2e99a32aed' },
 ];
