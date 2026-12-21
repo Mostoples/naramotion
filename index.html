@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221-q">
+<link rel="stylesheet" href="css/style.css?v=20261221-r">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -90,8 +90,8 @@
   </section>
   <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
   <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="auto" loop></audio>
-  <script src="js/audio.js?v=20261221-q"></script>
-  <script src="js/opening.js?v=20261221-q"></script>
+  <script src="js/audio.js?v=20261221-r"></script>
+  <script src="js/opening.js?v=20261221-r"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -420,7 +420,7 @@
         </div>
       </section>
       <article class="research-gallery frame" id="research-gallery" aria-labelledby="research-gallery-title">
-        <div class="research-head"><div><h3 class="h3" id="research-gallery-title">Research figures</h3><p class="fine">Original graphs from the team's technical report · 18 December 2026</p></div><a class="btn btn-line btn-sm" id="research-figure-link" href="assets/research/direction-error.png" target="_blank" rel="noopener">Open original ↗</a></div>
+        <div class="research-head"><div><h3 class="h3" id="research-gallery-title">Research figures</h3><p class="fine">English-label figures from the team's technical report · 18 December 2026</p></div><a class="btn btn-line btn-sm" id="research-figure-link" href="assets/research/direction-error.png" target="_blank" rel="noopener">Open original ↗</a></div>
         <div class="research-gallery-grid">
           <div class="research-figure-tabs" role="group" aria-label="Choose a research figure">
             <button type="button" data-research-figure="0" aria-pressed="true"><b>Fig. 7 · Directional error</b><span>Calibration and DTW</span></button>
@@ -428,7 +428,7 @@
             <button type="button" data-research-figure="2" aria-pressed="false"><b>Fig. 8 · Timing alignment</b><span>Local shifts after DTW</span></button>
             <button type="button" data-research-figure="3" aria-pressed="false"><b>Fig. 9 · Heading drift</b><span>Relative IMU yaw over time</span></button>
           </div>
-          <figure class="research-original"><img id="research-figure-img" src="assets/research/direction-error.png" alt="Median 3D directional error before calibration, after calibration and after DTW"><figcaption id="research-figure-caption">Median 3D directional error for the assessed arm segments. Original figure labels are in Indonesian.</figcaption></figure>
+          <figure class="research-original"><a id="research-figure-en-link" href="assets/research/direction-error-en.png" target="_blank" rel="noopener" aria-label="Enlarge the English research figure"><img id="research-figure-img" src="assets/research/direction-error-en.png" alt="Median 3D directional error before calibration, after calibration and after DTW"></a><figcaption id="research-figure-caption">Median 3D directional error for the assessed arm segments. Labels translated into English; plotted measurements preserved.</figcaption></figure>
         </div>
       </article>
       <div class="results-4">
@@ -660,14 +660,22 @@
           </div>
         </div>
         <div class="studio-stage-main">
-          <canvas id="studio-model" class="stage" tabindex="0" aria-label="Interactive 3D motion view. Select a tracker or drag to orbit. Arrow keys rotate, Home resets." hidden></canvas>
-          <canvas id="studio-canvas" class="stage" tabindex="0" aria-label="Motion skeleton. Drag or use the arrow keys to rotate. Home resets the view."></canvas>
+          <canvas id="studio-model" class="stage" tabindex="0" aria-label="Interactive 3D motion view. Select a tracker or drag to orbit. Arrow keys rotate, plus and minus zoom, Home resets." hidden></canvas>
+          <canvas id="studio-canvas" class="stage" tabindex="0" aria-label="Motion skeleton. Drag or use the arrow keys to rotate, plus and minus zoom, Home resets."></canvas>
           <div class="stage-hud">
             <span id="studio-clock" class="mono">00:00.0</span>
             <span id="studio-rec-info" class="mono rec-info" hidden>● REC 00:00</span>
           </div>
           <div class="stage-wait" id="studio-stage-wait" hidden>Waiting for live motion</div>
-          <div class="studio-stage-footer"><span id="studio-stage-source">Illustrative motion</span><button type="button" id="studio-front" class="btn btn-line btn-sm">Reset view</button></div>
+        </div>
+        <div class="studio-stage-footer">
+          <span id="studio-stage-source">Illustrative motion</span>
+          <div class="studio-camera-controls" role="group" aria-label="Camera zoom and view">
+            <button type="button" id="studio-zoom-out" class="btn btn-line btn-sm" aria-label="Zoom out">−</button>
+            <output id="studio-zoom-level" aria-label="Zoom level">100%</output>
+            <button type="button" id="studio-zoom-in" class="btn btn-line btn-sm" aria-label="Zoom in">+</button>
+            <button type="button" id="studio-front" class="btn btn-line btn-sm">Reset view</button>
+          </div>
         </div>
         <div class="studio-stage-legend"><span><i></i>Body tracking point</span><span><i class="reference"></i>Headset reference</span><span>Drag to rotate · select a point to inspect</span></div>
       </div>
@@ -968,17 +976,17 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/offline.js?v=20261221-q"></script>
+<script src="js/offline.js?v=20261221-r"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261221-q"></script>
-<script src="js/camera.js?v=20261221-q"></script>
-<script src="js/app.js?v=20261221-q"></script>
+<script src="js/motion.js?v=20261221-r"></script>
+<script src="js/camera.js?v=20261221-r"></script>
+<script src="js/app.js?v=20261221-r"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261221-q"></script>
-<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-q'; initDeviceBreakdown();</script>
-<script type="module" src="js/hero-motion.js?v=20261221-q"></script>
+<script src="js/landing.js?v=20261221-r"></script>
+<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-r'; initDeviceBreakdown();</script>
+<script type="module" src="js/hero-motion.js?v=20261221-r"></script>
 </body>
 </html>

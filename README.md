@@ -53,7 +53,7 @@ Dance Arena menampilkan **Enter VR** jika browser dan headset mendukung sesi Web
 Virtual Cultural Museum (`museum.html`) berisi lima model 3D interaktif (Semar, gamelan, Borobudur, joglo, gerbang Trowulan) dan ilustrasi motif kawung. Model dilengkapi atribusi CC BY 4.0 serta tautan referensi budaya. Halaman dan semua aset pameran termasuk dalam paket offline.
 
 ## Data penelitian
-Grafik di `assets/research/` berasal dari laporan IMU vs Video tanggal 18 Desember 2026. Bukti video lokal adalah cuplikan 12 detik dari tiga rekaman asli di folder Uji Coba EkosDance tanggal 16 Desember (`00059.MTS` Pendet, `00070.MTS` Saman, `00046.MTS` Piring). Cuplikan ada di `assets/research/local-footage/`; materi dokumentasi ini disiapkan untuk demo lokal dan publikasi mengikuti izin tim Ekosdance.
+Grafik di `assets/research/` berasal dari laporan IMU vs Video tanggal 18 Desember 2026. Versi `-en.png` menerjemahkan label grafik tanpa mengubah data yang diplot. Grafik asli tetap dapat dibuka dari halaman Research. Bukti video lokal adalah cuplikan 12 detik dari tiga rekaman asli di folder Uji Coba EkosDance tanggal 16 Desember (`00059.MTS` Pendet, `00070.MTS` Saman, `00046.MTS` Piring). Cuplikan ada di `assets/research/local-footage/`; materi dokumentasi ini disiapkan untuk demo lokal dan publikasi mengikuti izin tim Ekosdance.
 
 Rancangan perangkat menggunakan sepuluh node GY-85 9-axis dengan ESP32-C3 dan headset VR, target 100 Hz. Data uji lapangan menggunakan konfigurasi ESP + MPU-6500 sebelumnya (6-axis, 22.1–22.3 Hz). Angka pengujian dan spesifikasi GY-85 ditampilkan sesuai konfigurasi masing-masing.
 

@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261221-q';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-q';
+import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261221-r';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-r';
 
 const V = (point) => new THREE.Vector3(...point);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -135,7 +135,7 @@ export async function createStudioView(canvas, { nodes, bones, cameraState, onSe
   });
   for (const type of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(type, () => { pointer = null; });
   canvas.addEventListener('keydown', (event) => {
-    if (event.key === 'Home') { cameraState.yaw = 0; cameraState.pitch = 0.16; }
+    if (event.key === 'Home') { cameraState.yaw = 0; cameraState.pitch = classroom ? 0.16 : 0.22; }
     else if (event.key === 'ArrowLeft') cameraState.yaw -= 0.18;
     else if (event.key === 'ArrowRight') cameraState.yaw += 0.18;
     else if (event.key === 'ArrowUp') cameraState.pitch = Math.min(0.65, cameraState.pitch + 0.08);
@@ -161,7 +161,8 @@ export async function createStudioView(canvas, { nodes, bones, cameraState, onSe
       const span = config?.viewHeight || 1.93;
       const angle = THREE.MathUtils.clamp(cameraState.pitch, 0.02, 0.65);
       const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const distance = Math.max(span / (2 * tan), 1.72 / (2 * tan * camera.aspect)) * 1.12;
+      const framing = !classroom && config ? 1.02 : 1.12;
+      const distance = Math.max(span / (2 * tan), 1.72 / (2 * tan * camera.aspect)) * framing / (cameraState.zoom || 1);
       camera.position.set(Math.sin(cameraState.yaw) * distance * Math.cos(angle),
         center + Math.sin(angle) * distance, Math.cos(cameraState.yaw) * distance * Math.cos(angle));
       camera.lookAt(0, center, 0);

@@ -21,7 +21,7 @@
     .map(([name, value]) => [name, value.toArray()]));
   let fieldDances;
   function loadFieldDances() {
-    fieldDances ||= import('./dance-motion.mjs?v=20261221-q').then(({ DANCES, dancerPose, studentDancePose, loadClientAvatar, hasClientMotion }) => {
+    fieldDances ||= import('./dance-motion.mjs?v=20261221-r').then(({ DANCES, dancerPose, studentDancePose, loadClientAvatar, hasClientMotion }) => {
       return Object.entries(DANCES).map(([id, dance]) => {
         const key = 'sim-' + id, motifs = FIELD_MOTIFS[id];
         let pending;
@@ -407,6 +407,7 @@
   // ---------- Studio ----------
   const Studio = (() => {
     const stage = new M.Stage($('#studio-canvas'), { palette: PAL, yaw: 0.5, autoRotate: 0 });
+    stage.zoom = 1;
     const sel = $('#studio-dance'), sourceButtons = $$('#studio-source button');
     const playBtn = $('#studio-play'), camBtn = $('#studio-cam'), connectBtn = $('#studio-connect');
     const recBtn = $('#studio-rec'), recLabel = $('#studio-rec-label'), recInfo = $('#studio-rec-info');
@@ -453,7 +454,7 @@
     function loadAvatar() {
       if (avatar || avatarLoading) return;
       avatarLoading = true;
-      import('./studio-view.mjs?v=20261221-q').then(({ createStudioView }) =>
+      import('./studio-view.mjs?v=20261221-r').then(({ createStudioView }) =>
         createStudioView(modelCanvas, { nodes: studioNodes, bones: M.BONES, cameraState: stage, onSelectNode: selectNode })
       ).then((instance) => {
         avatar = instance;
@@ -557,10 +558,27 @@
       stage.autoRotate = stage.autoRotate ? 0 : 0.12;
       camBtn.textContent = 'Camera orbit: ' + (stage.autoRotate ? 'on' : 'off');
     });
-    $('#studio-front').addEventListener('click', () => {
+    function setZoom(value) {
+      stage.zoom = Math.min(1.75, Math.max(0.75, value));
+      $('#studio-zoom-level').textContent = `${Math.round(stage.zoom * 100)}%`;
+      $('#studio-zoom-out').disabled = stage.zoom <= 0.75;
+      $('#studio-zoom-in').disabled = stage.zoom >= 1.75;
+    }
+    $('#studio-zoom-out').addEventListener('click', () => setZoom(stage.zoom - 0.25));
+    $('#studio-zoom-in').addEventListener('click', () => setZoom(stage.zoom + 0.25));
+    function resetCamera() {
       stage.yaw = 0; stage.pitch = 0.22; stage.autoRotate = 0;
       camBtn.textContent = 'Camera orbit: off';
-    });
+      setZoom(1);
+    }
+    $('#studio-front').addEventListener('click', resetCamera);
+    [modelCanvas, jointCanvas].forEach((canvas) => canvas.addEventListener('keydown', (event) => {
+      if (event.key === 'Home') resetCamera();
+      else if (event.key === '+' || event.key === '=') setZoom(stage.zoom + 0.25);
+      else if (event.key === '-') setZoom(stage.zoom - 0.25);
+      else return;
+      event.preventDefault();
+    }));
 
     function liveFresh(now = performance.now()) {
       return st.liveState === 'open' && now - st.lastPacket < 2000;
@@ -902,7 +920,7 @@
       }
       if (classLoading) return;
       classLoading = true;
-      import('./studio-view.mjs?v=20261221-q').then(({ createStudioView }) => Promise.all([
+      import('./studio-view.mjs?v=20261221-r').then(({ createStudioView }) => Promise.all([
         createStudioView(referenceCanvas, { nodes: [], bones: M.BONES, cameraState: ref, classroom: true }),
         createStudioView(studentCanvas, { nodes: M.NODES, bones: M.BONES, cameraState: stu, classroom: true }),
       ])).then((views) => {

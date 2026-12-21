@@ -24,8 +24,16 @@ html,body{height:100%;margin:0;background:var(--ink);color:var(--cream);font:15p
 button.pill{cursor:pointer;min-height:38px}
 .panel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;backdrop-filter:blur(8px);max-height:46svh;overflow:auto}
 .panel[hidden]{display:none}
+.arena-primary,.advanced-content{display:grid;gap:10px}
+#arena-select-mobile{display:none}
+.arena-advanced{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.arena-advanced summary{font:500 13px IBM Plex Mono,monospace;color:var(--gold-b);cursor:pointer;padding:8px 0;min-height:36px}
+.arena-advanced[open] .advanced-content{padding-top:8px}
+.primary-actions .btn{flex:1;white-space:nowrap}
 @media(max-width:540px){.brand{font-size:14px;gap:6px}.brand img{width:28px}.top-actions{gap:6px}.pill{padding:8px;font-size:11px}}
+@media(max-width:899px){.panel{padding:10px;gap:8px;max-height:47svh}.arena-primary,.advanced-content{gap:8px}.arena-primary{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.arena-primary>div{min-width:0}#arenas{display:none}#arena-select-mobile{display:block;min-width:0}.arena-primary .primary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:1/-1}.primary-actions .btn{padding:7px 8px;min-height:40px;font-size:12px}.arena-advanced summary{min-height:44px;padding-block:12px}.arena-vr{display:flex;align-items:center;gap:8px;grid-column:1/-1}.arena-vr .btn{min-height:40px;flex:1}}
 @media (min-width:900px){.panel{left:16px;right:auto;top:76px;bottom:16px;width:330px;max-height:none;align-content:start}}
+@media(max-width:899px){.arena-primary select{font-size:13px;padding:8px 6px}}
 .lbl{font:500 11px IBM Plex Mono,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 14px Spectral,serif;color:var(--cream);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;min-height:38px}
@@ -46,8 +54,8 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- unduh modul lokal sejak awal (paralel), bukan menunggu rantai import -->
 <link rel="modulepreload" href="./js/vendor/three.module.min.js">
-<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-q">
-<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-q">
+<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-r">
+<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-r">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
@@ -57,29 +65,33 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 </div>
 <div id="load" role="status">Preparing the arena…</div>
 <aside class="panel" id="arena-panel" aria-label="Arena controls">
-  <div><p class="lbl">Arena</p><div class="chips" id="arenas"></div></div>
-  <div><p class="lbl">Dance</p><select id="move" aria-label="Choose a dance"></select></div>
-  <div><p class="lbl">Costume</p><div class="chips" id="chars"></div></div>
-  <div><p class="lbl">Look</p><div class="chips" id="looks"></div></div>
-  <div><p class="lbl">Graphics</p><div class="chips" id="quality"><button type="button" class="chip" data-q="low" aria-pressed="false">Smooth</button><button type="button" class="chip" data-q="high" aria-pressed="false">Detailed</button></div>
-    <p class="info" id="qinfo"></p></div>
-  <div class="row">
-    <button type="button" class="btn" id="play">Pause</button>
-    <button type="button" class="btn line" id="orbit" aria-pressed="true">Camera orbiting</button>
-    <button type="button" class="btn line" id="speed">Speed 1×</button>
-    <button type="button" class="btn line" id="reset-camera">Reset view</button>
+  <div class="arena-primary">
+    <div><p class="lbl">Dance</p><select id="move" aria-label="Choose a dance"></select></div>
+    <div><p class="lbl">Arena</p><div class="chips" id="arenas"></div><select id="arena-select-mobile" aria-label="Choose an arena"></select></div>
+    <div class="row primary-actions">
+      <button type="button" class="btn" id="play">Pause</button>
+      <button type="button" class="btn line" id="speed">Speed 1×</button>
+      <button type="button" class="btn line" id="mplay">Play music</button>
+      <button type="button" class="btn line" id="reset-camera">Reset view</button>
+    </div>
+    <div class="arena-vr"><button type="button" class="btn line" id="vr-enter" aria-describedby="vr-status" disabled>Enter VR</button></div>
   </div>
-  <div>
-    <button type="button" class="btn line" id="vr-enter" disabled>Enter VR</button>
-    <p class="info" id="vr-status" role="status">Checking headset support…</p>
-  </div>
-  <p class="info" id="desc"></p>
-  <div><p class="lbl">Gamelan music</p><div class="chips" id="music"></div>
-    <div class="row" style="margin-top:6px"><button type="button" class="btn" id="mplay">Play music</button><label class="info"><input type="checkbox" id="crowd"> Audience</label></div></div>
-  <p class="credit" id="credit"></p>
-  <p class="credit" id="mcredit"></p>
-  <p class="credit" id="ccredit"></p>
-  <p class="credit">Audience: avatars from <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a> (<a href="assets/arena/penonton/LICENSE.txt" target="_blank" rel="noopener">MIT</a>). Sky &amp; floor textures: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0).</p>
+  <details class="arena-advanced" id="arena-advanced">
+    <summary>More controls</summary>
+    <div class="advanced-content">
+      <div><p class="lbl">Costume</p><div class="chips" id="chars"></div></div>
+      <div><p class="lbl">Look</p><div class="chips" id="looks"></div></div>
+      <div><p class="lbl">Graphics</p><div class="chips" id="quality"><button type="button" class="chip" data-q="low" aria-pressed="false">Smooth</button><button type="button" class="chip" data-q="high" aria-pressed="false">Detailed</button></div><p class="info" id="qinfo"></p></div>
+      <div class="row"><button type="button" class="btn line" id="orbit" aria-pressed="true">Camera orbiting</button><label class="info"><input type="checkbox" id="crowd"> Audience</label></div>
+      <div><p class="lbl">Gamelan music</p><div class="chips" id="music"></div></div>
+      <p class="info" id="vr-status" role="status">Checking headset support…</p>
+      <p class="info" id="desc"></p>
+      <p class="credit" id="credit"></p>
+      <p class="credit" id="mcredit"></p>
+      <p class="credit" id="ccredit"></p>
+      <p class="credit">Audience: avatars from <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a> (<a href="assets/arena/penonton/LICENSE.txt" target="_blank" rel="noopener">MIT</a>). Sky &amp; floor textures: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0).</p>
+    </div>
+  </details>
   <audio id="audio" loop preload="none"></audio>
 </aside>
 <script type="module">
@@ -96,11 +108,17 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
-import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-q';
+import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-r';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
+const advancedControls = $('#arena-advanced');
+advancedControls.open = innerWidth >= 900;
+function panelTargetY() {
+  const panel = $('#arena-panel');
+  return innerWidth < 900 && !panel.hidden ? Math.max(0.15, 1 - panel.clientHeight / innerHeight * 1.8) : 1;
+}
 
 // ---------- kualitas grafis: Smooth (low spec) / Detailed ----------
 // Pilihan: ?q=low|high, lalu pilihan tersimpan, lalu deteksi otomatis (memori, inti CPU, ponsel, GPU lemah/software).
@@ -137,7 +155,7 @@ const ARENAS = [
   { id: 'borobudur', name: 'Borobudur Stupas', file: 'assets/arena/borobudur.glb', size: 11, spot: 'front', gap: 3.2, cam: [2.6, 1.6, 7], sun: [16, 100], turbidity: 8, exposure: 0.75, floor: 'cobblestone_floor_01', tile: 2.5,
     desc: 'The terrace of latticed stupas at Borobudur Temple, Magelang, in the morning sun.',
     credit: '“Borobudur temple” by giga', url: 'https://sketchfab.com/3d-models/borobudur-temple-84525b2dc4094057ab33e026eb961371' },
-  { id: 'trowulan', name: 'Trowulan Gate', file: 'assets/arena/trowulan.glb', size: 24, spot: 'front', gap: 5, cam: [2.8, 1.7, 8], sun: [38, 25], turbidity: 3, exposure: 0.6, ground: 0x7a5a44, floor: 'brick_floor_02', tile: 2.2,
+  { id: 'trowulan', name: 'Trowulan Gate', file: 'assets/arena/trowulan.glb?v=20261221-r', size: 24, spot: 'front', gap: 5, cam: [2.8, 1.7, 8], sun: [45, 45], turbidity: 3, exposure: 0.78, fill: 7, ground: 0x7a5a44, floor: 'brick_floor_02', tile: 2.2,
     desc: 'A Majapahit-style red-brick gate in Trowulan, East Java.',
     credit: '“Gerbang Trowulan Majapahit” by aan.javanese32', url: 'https://sketchfab.com/3d-models/gerbang-trowulan-majapahit-kotaraja-gates-98393d8a51d84c0f912f2b2e99a32aed' },
 ];
@@ -313,14 +331,14 @@ async function showArena(a) { a_cur = a;
   if (dancer) dancer.position.copy(dancerSpot);
   placeCrowd();
   // di ponsel panel menutupi separuh bawah layar: bidik lebih rendah agar penari tampil di separuh atas
-  controls.target.copy(dancerSpot).add(new THREE.Vector3(0, innerWidth < 900 ? 0.15 : 1.0, 0));
+  controls.target.copy(dancerSpot).add(new THREE.Vector3(0, panelTargetY(), 0));
   camera.position.copy(clearCamera(a));
   controls.update(); controls.saveState();
   fill.position.copy(camera.position).add(new THREE.Vector3(0, 2.2, 0)); fill.target.position.copy(dancerSpot).add(new THREE.Vector3(0, 1, 0)); fill.intensity = a.fill ?? 6;
   sun.shadow.camera.updateProjectionMatrix();
   $('#desc').textContent = a.desc;
   const cr = [a.credit && `Arena: <a href="${a.url}" target="_blank" rel="noopener">${a.credit}</a>`, ...(a.props || []).map((p) => `Props: <a href="${PROPS[p].url}" target="_blank" rel="noopener">${PROPS[p].credit}</a>`)].filter(Boolean);
-  $('#credit').innerHTML = cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab).' : '';
+  $('#credit').innerHTML = cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab).' + (a.id === 'trowulan' ? ' Brick material colours adapted.' : '') : '';
   $('#load').hidden = true; warmUp();
   addProps(a);
 }
@@ -544,13 +562,23 @@ $('#mplay').addEventListener('click', () => {
 $('#crowd').addEventListener('change', (e) => { crowdOn = e.target.checked; crowd.visible = crowdOn; if (crowdOn) buildCrowd(); });
 
 // ---------- UI ----------
-const arenaBox = $('#arenas'), lookBox = $('#looks'), sel = $('#move');
+const arenaBox = $('#arenas'), arenaSelect = $('#arena-select-mobile'), lookBox = $('#looks'), sel = $('#move');
 let arena0 = ARENAS.find((a) => a.id === params.get('arena')) || ARENAS[0];
 arenaBox.innerHTML = ARENAS.map((a) => `<button type="button" class="chip" data-arena="${a.id}" aria-pressed="${a === arena0}">${a.name}</button>`).join('');
+arenaSelect.innerHTML = ARENAS.map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
+arenaSelect.value = arena0.id;
 $('#chars').innerHTML = CHARS.map((c) => `<button type="button" class="chip" data-char="${c.id}" aria-pressed="${c.id === charId}">${c.name}</button>`).join('');
 $('#chars').addEventListener('click', (e) => { const b = e.target.closest('[data-char]'); if (!b) return; $('#chars').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); charId = b.dataset.char; if (curMove) showMove(curMove).catch(fail); });
 lookBox.innerHTML = LOOKS.map((l, i) => `<button type="button" class="chip" data-look="${l.id}" aria-pressed="${i === 0}">${l.name}</button>`).join('');
-arenaBox.addEventListener('click', (e) => { const b = e.target.closest('[data-arena]'); if (!b) return; arenaBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); showArena(ARENAS.find((a) => a.id === b.dataset.arena)).catch(fail); });
+function selectArena(id) {
+  const arena = ARENAS.find((a) => a.id === id);
+  if (!arena) return;
+  arenaSelect.value = id;
+  arenaBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.arena === id)));
+  showArena(arena).catch(fail);
+}
+arenaBox.addEventListener('click', (e) => { const b = e.target.closest('[data-arena]'); if (b) selectArena(b.dataset.arena); });
+arenaSelect.addEventListener('change', () => selectArena(arenaSelect.value));
 lookBox.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (!b) return; lookBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); look = b.dataset.look; applyLook(); });
 // ganti kualitas: simpan pilihan lalu muat ulang dengan arena, tari dan kostum yang sama (tekstur & langit ditentukan saat memuat)
 $('#quality').addEventListener('click', (e) => {
@@ -566,6 +594,7 @@ $('#play').addEventListener('click', (e) => { playing = !playing; e.currentTarge
 $('#orbit').addEventListener('click', (e) => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); e.currentTarget.textContent = controls.autoRotate ? 'Camera orbiting' : 'Camera still'; });
 function resetCamera() {
   controls.reset();
+  if (innerWidth < 900 && a_cur) { controls.target.copy(dancerSpot).add(new THREE.Vector3(0, panelTargetY(), 0)); controls.update(); }
   controls.autoRotate = false;
   $('#orbit').setAttribute('aria-pressed', 'false'); $('#orbit').textContent = 'Camera still';
 }
@@ -641,10 +670,20 @@ $('#toggle-panel').addEventListener('click', (event) => {
   const panel = $('#arena-panel'); panel.hidden = !panel.hidden;
   event.currentTarget.textContent = panel.hidden ? 'Show controls' : 'Hide controls';
   event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
-  if (innerWidth < 900 && a_cur) {
-    controls.target.copy(dancerSpot).add(new THREE.Vector3(0, panel.hidden ? 1.0 : 0.15, 0)); controls.update();
-  }
+  updatePanelTarget();
 });
+function updatePanelTarget() {
+  if (innerWidth < 900 && a_cur && !renderer.xr.isPresenting) {
+    controls.target.copy(dancerSpot).add(new THREE.Vector3(0, panelTargetY(), 0)); controls.update();
+  }
+}
+advancedControls.addEventListener('toggle', updatePanelTarget);
+const narrowPanel = matchMedia('(max-width: 899px)');
+narrowPanel.addEventListener('change', () => {
+  advancedControls.open = !narrowPanel.matches;
+  if (a_cur && !renderer.xr.isPresenting) { controls.target.copy(dancerSpot).add(new THREE.Vector3(0, panelTargetY(), 0)); controls.update(); }
+});
+if ('ResizeObserver' in window) new ResizeObserver(updatePanelTarget).observe($('#arena-panel'));
 canvas.addEventListener('keydown', (event) => {
   if (event.key === 'Home') resetCamera();
   else if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {

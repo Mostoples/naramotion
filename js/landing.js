@@ -83,7 +83,8 @@
     const act = d.act ? (d.act.dance ? `<button type="button" class="btn btn-gold btn-sm" data-sim-practice="${esc(d.act.dance)}">${esc(d.act.label)}</button>`
       : `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(d.act.ds)}" data-move="${esc(d.act.move)}">${esc(d.act.label)}</button>`) : '';
     const clip = fieldClips[id];
-    const chart = 'assets/research/' + id + '-comparison.png';
+    const originalChart = 'assets/research/' + id + '-comparison.png';
+    const chart = originalChart.replace('.png', '-en.png');
     const footage = clip ? `<figure class="dp-video">
       <video controls playsinline preload="none" poster="assets/research/local-footage/${id}.jpg" src="assets/research/local-footage/${id}.mp4" aria-label="${d.name} field test video"></video>
       <figcaption>Ekosdance field recording · 12 s excerpt from the original test (16 Dec 2026)</figcaption>
@@ -107,7 +108,7 @@
         ${footage}
         <figure class="dp-graph">
           <a href="${chart}" target="_blank" rel="noopener"><img width="${d.chart.width}" height="${d.chart.height}" loading="lazy" src="${chart}" alt="${esc(d.chart.caption)}"></a>
-          <figcaption>Fig. ${d.chart.figure} · ${esc(d.chart.caption)} <a href="${chart}" target="_blank" rel="noopener">Enlarge ↗</a></figcaption>
+          <figcaption>Fig. ${d.chart.figure} · ${esc(d.chart.caption)} <a href="${chart}" target="_blank" rel="noopener">Enlarge ↗</a> · <a href="${originalChart}" target="_blank" rel="noopener">Original ↗</a></figcaption>
         </figure>
       </div>`;
   }
@@ -191,8 +192,10 @@
   $('#research-gallery').addEventListener('click', (event) => {
     const button = event.target.closest('[data-research-figure]'); if (!button) return;
     const [name, caption] = figures[Number(button.dataset.researchFigure)], file = 'assets/research/' + name;
-    $('#research-figure-img').src = file; $('#research-figure-img').alt = caption;
-    $('#research-figure-caption').textContent = caption + '. Original figure labels are in Indonesian.';
+    const translated = file.replace('.png', '-en.png');
+    $('#research-figure-img').src = translated; $('#research-figure-img').alt = caption;
+    $('#research-figure-en-link').href = translated;
+    $('#research-figure-caption').textContent = caption + '. Labels translated into English; plotted measurements preserved.';
     $('#research-figure-link').href = file;
     $$('#research-gallery [data-research-figure]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
   });

@@ -244,7 +244,7 @@
   Stage.prototype.project = function (p) {
     let v = rotY(sub(p, [0, this.opt.centerY ?? 0.85, 0]), this.yaw);
     v = rotX(v, this.pitch);
-    const s0 = Math.min(this.h * 0.8 / (this.opt.viewHeight || 1.85), this.w * 0.9 / 1.7);
+    const s0 = Math.min(this.h * 0.8 / (this.opt.viewHeight || 1.85), this.w * 0.9 / 1.7) * (this.zoom || 1);
     const D = 3.4, s = s0 * D / (D - v[2]);
     return [this.w / 2 + v[0] * s, this.h * 0.5 - v[1] * s, s];
   };
