@@ -120,7 +120,7 @@ p { max-width: 66ch; }
   background: var(--ink);
   box-shadow: 0 6px 14px -8px var(--lo);
 }
-.topbar-in { display: flex; align-items: center; gap: 12px; min-height: 62px; }
+.topbar-in { display: flex; align-items: center; gap: 12px; min-height: 70px; padding-inline: clamp(20px, 3.6vw, 56px); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold); min-width: 0; }
 .brand-mark { width: 40px; height: 39px; flex: none; object-fit: contain; }
 .brand-name { font: 700 1.12rem/1 var(--f-display); letter-spacing: .08em; color: var(--gold-bright); margin: 0; }
@@ -166,7 +166,7 @@ p { max-width: 66ch; }
 .top-cta { display: none; }
 @media (max-width: 400px) { .user-chip .nm { display: none; } }
 @media (max-width: 460px) {
-  .topbar-in { gap: 8px; }
+  .topbar-in { gap: 8px; min-height: 66px; padding-inline: 20px; }
   .top-actions { gap: 6px; }
   .brand { gap: 6px; }
   .brand-mark { width: 34px; height: 34px; }
@@ -176,7 +176,7 @@ p { max-width: 66ch; }
   .top-actions .btn { padding-inline: 10px; }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1360px) {
   .topbar-in { width: min(1512px, 100%); }
   .menu-btn, .nav .nav-cta { display: none; }
   .top-cta { display: inline-flex; }

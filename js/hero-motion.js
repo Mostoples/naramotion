@@ -1,11 +1,10 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, dancerPose } from './dance-motion.mjs?v=20261221-g';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-g';
+import { DANCES, dancerPose, loadClientAvatars, hasClientMotion } from './dance-motion.mjs?v=20261221-j';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-j';
 
-// Illustrative motion studies for the three dances tested by NaraMotion.
-// Positions, costumes and props are designed examples, without recorded sensor data.
+// Video-derived dance references, with the illustrative joint preview as fallback.
 const TAU = Math.PI * 2;
-const SAMAN_SPACING = 0.71;
+const SAMAN_SPACING = 0.77;
 const $ = (selector) => document.querySelector(selector);
 
 function create3D(canvas, anatomy) {
@@ -40,8 +39,9 @@ function create3D(canvas, anatomy) {
     canvas,
     draw(id, time, yaw, elevation, showMarkers) {
       const config = DANCES[id], pose = dancerPose(id, time);
+      canvas.dataset.avatarSource = pose.clientFrame ? 'client' : 'illustrative';
       getCharacters(id);
-      const platformSize = id === 'saman' ? 1.03 : 0.72;
+      const platformSize = id === 'saman' ? 1.15 : id === 'piring' ? 0.88 : 0.76;
       platform.scale.set(platformSize, 1, platformSize);
       for (const [key, dancers] of Object.entries(characters)) {
         dancers.forEach((dancer, index) => {
@@ -54,10 +54,12 @@ function create3D(canvas, anatomy) {
         });
       }
       const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const distance = Math.max(config.viewHeight / (2 * tan), config.viewWidth / (2 * tan * camera.aspect)) * 1.06;
+      const compact = canvas.clientWidth <= 480;
+      const center = config.targetY + (compact ? 0.10 : 0);
+      const distance = Math.max(config.viewHeight * (compact ? 1.12 : 1) / (2 * tan), config.viewWidth / (2 * tan * camera.aspect)) * 1.06;
       const horizontal = distance * Math.cos(elevation);
-      camera.position.set(Math.sin(yaw) * horizontal, config.targetY + distance * Math.sin(elevation), Math.cos(yaw) * horizontal);
-      camera.lookAt(0, config.targetY, 0); renderer.render(scene, camera);
+      camera.position.set(Math.sin(yaw) * horizontal, center + distance * Math.sin(elevation), Math.cos(yaw) * horizontal);
+      camera.lookAt(0, center, 0); renderer.render(scene, camera);
     },
   };
 }
@@ -110,6 +112,7 @@ function selectDance(id, manual = false) {
   name.textContent = dance.name; region.textContent = dance.region; description.textContent = dance.description;
   danceButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.heroDance === id)));
   results.textContent = `View ${dance.name} test →`;
+  $('#hero-motion-source').textContent = hasClientMotion(id) ? 'Video-derived motion · field footage' : 'Illustrative choreography';
   updateProgress(); draw();
 }
 
@@ -176,7 +179,7 @@ function setupCanvas(canvas) {
 async function initialise() {
   if (view || initialising) return;
   initialising = true;
-  const anatomy = await loadAnatomy();
+  const [anatomy] = await Promise.all([loadAnatomy(), loadClientAvatars()]);
   try { view = create3D($('#hero-canvas'), anatomy); }
   catch (error) {
     console.warn('NaraMotion hero: using the simplified joint preview.', error);
@@ -184,6 +187,7 @@ async function initialise() {
     $('#hero-render-mode').textContent = 'Joint view';
   }
   initialising = false;
+  $('#hero-motion-source').textContent = hasClientMotion(selected) ? 'Video-derived motion · field footage' : 'Illustrative choreography';
   setupCanvas(view.canvas); draw();
   panel.dataset.ready = 'true';
 }

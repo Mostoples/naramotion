@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES } from './dance-motion.mjs?v=20261221-g';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-g';
+import { DANCES, loadClientAvatars } from './dance-motion.mjs?v=20261221-j';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261221-j';
 
 const V = (point) => new THREE.Vector3(...point);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -45,7 +45,7 @@ function trackingPose(joints) {
 }
 
 export async function createStudioView(canvas, { nodes, bones, cameraState, onSelectNode, classroom = false }) {
-  const anatomy = await loadAnatomy();
+  const [anatomy] = await Promise.all([loadAnatomy(), loadClientAvatars()]);
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!context) throw new Error('WebGL 2 is unavailable');
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
@@ -180,6 +180,7 @@ export async function createStudioView(canvas, { nodes, bones, cameraState, onSe
       if (mode !== 'skeleton') {
         const actor = getActor(config ? id : 'tracking');
         actor.group.visible = true;
+        canvas.dataset.avatarSource = pose?.clientFrame ? 'client' : 'illustrative';
         actor.update(pose || trackingPose(joints), false);
       }
       if (skeleton.visible) {

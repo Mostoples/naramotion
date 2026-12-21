@@ -21,22 +21,24 @@
     .map(([name, value]) => [name, value.toArray()]));
   let fieldDances;
   function loadFieldDances() {
-    fieldDances ||= import('./dance-motion.mjs?v=20261221-g').then(({ DANCES, dancerPose, studentDancePose }) =>
-      Object.entries(DANCES).map(([id, dance]) => {
+    fieldDances ||= import('./dance-motion.mjs?v=20261221-j').then(async ({ DANCES, dancerPose, studentDancePose, loadClientAvatars, hasClientMotion }) => {
+      await loadClientAvatars();
+      return Object.entries(DANCES).map(([id, dance]) => {
         const key = 'sim-' + id, motifs = FIELD_MOTIFS[id];
         return danceById[key] = {
           id: key, name: dance.name, region: dance.region, about: dance.description, motifs,
-          motionModel: true, motionId: id, pose: (t) => dancerPose(id, t),
+          motionModel: true, motionId: id, motionSource: hasClientMotion(id) ? 'video' : 'illustrative', pose: (t) => dancerPose(id, t),
           studentPose: (t, skill) => studentDancePose(id, t, skill),
           p: { tempo: motifs.length / dance.duration },
           clip: (t) => poseJoints(dancerPose(id, t)),
         };
-      }));
+      });
+    });
     return fieldDances;
   }
   function addFieldChoices(select, dances) {
     const group = document.createElement('optgroup');
-    group.label = 'Field-tested dances · illustrative motion';
+    group.label = 'Field-tested dances · motion references';
     dances.forEach((dance) => group.append(new Option(dance.name + ' · ' + dance.region, dance.id)));
     select.prepend(group);
   }
@@ -438,7 +440,7 @@
     function loadAvatar() {
       if (avatar || avatarLoading) return;
       avatarLoading = true;
-      import('./studio-view.mjs?v=20261221-g').then(({ createStudioView }) =>
+      import('./studio-view.mjs?v=20261221-j').then(({ createStudioView }) =>
         createStudioView(modelCanvas, { nodes: studioNodes, bones: M.BONES, cameraState: stage, onSelectNode: selectNode })
       ).then((instance) => {
         avatar = instance;
@@ -555,6 +557,7 @@
       const source = live ? 'SlimeVR · server-solved body pose'
         : st.dance.startsWith('aist-') ? 'AIST++ mocap · synthetic IMU channels'
         : st.dance.startsWith('sam3d-') ? 'SAM 3D Body pose · synthetic IMU channels'
+        : danceById[st.dance]?.motionSource === 'video' ? 'Field video pose · simulated IMU channels'
         : 'Illustrative dance · simulated IMU channels';
       $('#studio-stage-source').textContent = source;
     }
@@ -882,7 +885,7 @@
       }
       if (classLoading) return;
       classLoading = true;
-      import('./studio-view.mjs?v=20261221-g').then(({ createStudioView }) => Promise.all([
+      import('./studio-view.mjs?v=20261221-j').then(({ createStudioView }) => Promise.all([
         createStudioView(referenceCanvas, { nodes: [], bones: M.BONES, cameraState: ref, classroom: true }),
         createStudioView(studentCanvas, { nodes: M.NODES, bones: M.BONES, cameraState: stu, classroom: true }),
       ])).then((views) => {
@@ -904,6 +907,7 @@
       st.hist = []; st.refBuf = []; st.stuBuf = []; st.err = {};
       st.score = null; st.lag = 0; st.dtw = 0; st.acc = 0; st.sampT = 0; st.fbT = 0;
       ref.trails = {}; stu.trails = {};
+      $('#kelas-reference-source').textContent = danceById[st.dance]?.motionSource === 'video' ? 'video-derived reference' : 'simulated motion';
     }
 
     // Mode Kamera AI (js/camera.js): pengenal gerak dasar tari Bali + skor terhadap gerak acuan
@@ -1124,11 +1128,11 @@
       loadFieldDances().then((dances) => {
         featured.innerHTML = dances.map((dance) => `
           <article class="archive-dance frame">
-            <img src="assets/3d/${esc(dance.motionId)}-preview.webp" alt="Illustrative 3D pose of ${esc(dance.name)}" width="720" height="440" loading="lazy">
+            <img src="assets/3d/${esc(dance.motionId)}-preview.webp" alt="3D pose of ${esc(dance.name)}" width="720" height="440" loading="lazy">
             <div class="archive-dance-body">
               <div><h3>${esc(dance.name)}</h3><span class="region">${esc(dance.region)}</span></div>
               <p>${esc(dance.about)}</p>
-              <p class="fine">Illustrative 3D reference · dance tested 16 Dec 2026</p>
+              <p class="fine">${dance.motionSource === 'video' ? 'Video-derived 3D reference' : 'Illustrative 3D reference'} · dance tested 16 Dec 2026</p>
               <div class="acts"><button type="button" class="btn btn-line btn-sm" data-go="studio" data-d="${esc(dance.id)}">Open Studio</button>
               <button type="button" class="btn btn-gold btn-sm" data-go="kelas" data-d="${esc(dance.id)}">Practise</button></div>
             </div>

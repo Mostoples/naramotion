@@ -1,4 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
+import { loadClientAvatars, hasClientMotion, sampleClientPose, swingClientArm } from './client-avatars.mjs?v=20261221-j';
+export { loadClientAvatars, hasClientMotion };
 
 // Illustrative choreography, informed by the three local dance references.
 const TAU = Math.PI * 2;
@@ -10,8 +12,8 @@ const rotation = (pitch, yaw, roll) => new THREE.Quaternion().setFromEuler(new T
 export const DANCES = {
   pendet: {
     name: 'Pendet', region: 'Bali', duration: 8,
-    description: 'Balinese welcoming gestures, a lowered stance, expressive wrist turns and a bokor of flowers.',
-    targetY: 0.85, viewHeight: 1.84, viewWidth: 1.84,
+    description: 'Balinese welcoming gestures, a lowered stance, expressive wrist turns and head movement.',
+    targetY: 0.88, viewHeight: 1.97, viewWidth: 1.95,
     palette: { cloth: 0x8d252e, secondary: 0x3f6042, trim: 0xcda653 },
     // Wrist positions in torso space, followed by wrist pitch and palm turn.
     // The right hand carries the bokor while the left traces a flowing phrase.
@@ -41,7 +43,7 @@ export const DANCES = {
   saman: {
     name: 'Saman', region: 'Gayo Lues, Aceh', duration: 5.4,
     description: 'Three dancers kneeling in formation, alternating thigh taps, chest strikes, claps and sways.',
-    targetY: 0.50, viewHeight: 1.24, viewWidth: 2.48,
+    targetY: 0.53, viewHeight: 1.34, viewWidth: 2.65,
     palette: { cloth: 0x212120, secondary: 0xa4352c, trim: 0xd3ad56 },
     // Alternate thigh taps, chest strikes and claps. Wrist flexion, turn and
     // roll are timed alongside the position, from preparation to contact.
@@ -73,7 +75,7 @@ export const DANCES = {
   piring: {
     name: 'Piring', region: 'Minangkabau, West Sumatra', duration: 8,
     description: 'Minangkabau plate dance with high and low sweeps, palm rotation, quick steps and body turns.',
-    targetY: 0.86, viewHeight: 1.90, viewWidth: 2.05,
+    targetY: 0.90, viewHeight: 2.05, viewWidth: 2.35,
     palette: { cloth: 0x242322, secondary: 0xa55b30, trim: 0xe0b261 },
     // Opposing high and low arcs, with tilting and rotating plate-bearing wrists.
     gestures: [
@@ -160,6 +162,8 @@ function bendChain(start, goal, upper, lower, pole) {
 }
 
 export function dancerPose(id, time) {
+  const reference = sampleClientPose(id, time);
+  if (reference) return reference;
   const dance = DANCES[id];
   const phase = ((time / dance.duration) % 1 + 1) % 1;
   const wave = phase * TAU;
@@ -266,6 +270,7 @@ export function studentDancePose(id, time, skill) {
       pose[part + suffix].sub(pivot).applyQuaternion(swing).add(pivot);
     }
     pose['palm' + suffix].applyQuaternion(swing);
+    swingClientArm(id, pose, suffix, swing);
   }
   return pose;
 }

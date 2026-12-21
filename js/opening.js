@@ -102,6 +102,7 @@
       window.removeEventListener('hashchange', finish);
       window.removeEventListener('pagehide', finish);
       if (event?.type === 'pagehide') revealNavigation();
+      if (event?.isTrusted && ['click', 'keydown', 'cancel'].includes(event.type)) window.NaraAudio?.site();
       if (opening.open) opening.close();
     }
     function onMotionPreference(event) {
@@ -112,12 +113,12 @@
     opening.addEventListener('keydown', (event) => {
       if (event.target === opening && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
-        finish();
+        finish(event);
       }
     });
     opening.addEventListener('cancel', (event) => {
       event.preventDefault();
-      finish();
+      finish(event);
     });
     opening.addEventListener('animationend', (event) => {
       if (event.target === opening && event.animationName === 'cinematic-exit') finish();

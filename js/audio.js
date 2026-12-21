@@ -52,29 +52,34 @@
     }, 30);
     timers.set(track, timer);
   }
-  function targetVolume() {
+  function targetVolume(track) {
+    if (track === signature) return volume;
     const product = document.getElementById('product-video');
     const speaking = product && !product.paused && !product.muted && product.volume > 0;
-    return phase === 'opening' ? volume : volume * (speaking ? 0.10 : 0.62);
+    return volume * (phase === 'opening' ? 0.18 : speaking ? 0.10 : 0.62);
+  }
+  function playTrack(track) {
+    if (track === signature && track.ended) return;
+    if (!track.paused) {
+      if (track === ambient) blocked = false;
+      fade(track, targetVolume(track), 300); updateControls(); return;
+    }
+    track.volume = targetVolume(track) * 0.05;
+    track.play().then(() => {
+      if (!enabled || document.hidden || (track === signature && phase !== 'opening')) { track.pause(); return; }
+      if (track === ambient) blocked = false;
+      fade(track, targetVolume(track), 650); updateControls();
+    }).catch(() => {
+      if (track === ambient && enabled && !document.hidden) { blocked = true; updateControls(); }
+    });
   }
   function refresh() {
-    const current = phase === 'opening' ? signature : ambient;
-    const other = current === signature ? ambient : signature;
-    fade(other, 0, 450, true);
-    if (!enabled || document.hidden) { fade(current, 0, 250, true); updateControls(); return; }
-    if (current.paused) {
-      current.volume = 0;
-      current.play().then(() => {
-        if (!enabled || document.hidden || current !== (phase === 'opening' ? signature : ambient)) {
-          current.pause(); return;
-        }
-        blocked = false; fade(current, targetVolume(), 650); updateControls();
-      }).catch(() => {
-        if (current === (phase === 'opening' ? signature : ambient)) { blocked = true; updateControls(); }
-      });
-    } else {
-      blocked = false; fade(current, targetVolume(), 300); updateControls();
+    if (!enabled || document.hidden) {
+      fade(ambient, 0, 250, true); fade(signature, 0, 250, true); updateControls(); return;
     }
+    playTrack(ambient);
+    if (phase === 'opening') playTrack(signature);
+    else fade(signature, 0, 450, true);
   }
   function closePanel() { panel.hidden = true; settings.setAttribute('aria-expanded', 'false'); }
   settings.addEventListener('click', () => {
@@ -99,9 +104,10 @@
   // Browsers may require a gesture before audible playback. Continue on the
   // first ordinary interaction when the visitor has kept sound enabled.
   function tryAfterGesture(event) {
-    if (phase === 'site' && blocked && enabled && !control.contains(event.target)) refresh();
+    if (event.isTrusted && enabled && (blocked || ambient.paused || (phase === 'opening' && signature.paused && !signature.ended))) refresh();
   }
   document.addEventListener('pointerdown', tryAfterGesture, { passive: true });
+  document.addEventListener('click', tryAfterGesture);
   document.addEventListener('keydown', tryAfterGesture);
   for (const eventName of ['play', 'pause', 'ended', 'volumechange']) {
     document.addEventListener(eventName, (event) => {

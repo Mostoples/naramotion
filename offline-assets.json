@@ -1,9 +1,13 @@
 {
-  "revision": "20261221-g",
+  "revision": "20261221-j",
   "core": [
     "404.html",
     "arena.html",
     "assets/3d/accel.webp",
+    "assets/3d/client/motion.json",
+    "assets/3d/client/pendet.glb",
+    "assets/3d/client/piring.glb",
+    "assets/3d/client/saman.glb",
     "assets/3d/dancer-anatomy.json",
     "assets/3d/dancer.webp",
     "assets/3d/dial.webp",
@@ -111,6 +115,7 @@
     "js/app.js",
     "js/audio.js",
     "js/camera.js",
+    "js/client-avatars.mjs",
     "js/dance-motion.mjs",
     "js/dancer-model.mjs",
     "js/firebase-config.js",

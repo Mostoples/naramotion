@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES } from './dance-motion.mjs?v=20261221-g';
+import { createClientActor } from './client-avatars.mjs?v=20261221-j';
+import { DANCES } from './dance-motion.mjs?v=20261221-j';
 
 // Shared illustrative dancer geometry for the landing simulation and Studio.
 const TAU = Math.PI * 2;
@@ -335,6 +336,8 @@ function setHand(hand, wrist, tip, normal, curl, spread) {
 }
 
 export function buildDancer(id, anatomy = null) {
+  const clientActor = createClientActor(id);
+  if (clientActor) return clientActor;
   const tracking = id === 'tracking';
   const colors = tracking ? { cloth: 0x383e40, secondary: 0x22292a, trim: 0x777d7c } : DANCES[id].palette;
   const group = new THREE.Group();

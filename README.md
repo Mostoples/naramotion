@@ -55,11 +55,11 @@ Rancangan perangkat menggunakan sepuluh node GY-85 9-axis dengan ESP32-C3 dan he
 
 ## Materi visual presentasi
 
-- Simulasi Pendet, Saman dan Piring adalah koreografi ilustratif yang mengikuti referensi visual tari. Anatomi wajah dan tangan diambil dari mesh penari NaraMotion yang sudah digunakan di Arena, dengan kostum yang diadaptasi dari referensi budaya dan demonstrasi mentor. Asset dapat dibangun ulang dengan `tools/extract_dancer_anatomy.mjs` dan decoder Meshopt yang digunakan Arena.
+- Avatar Pendet, Saman dan Piring menggunakan kostum dan rig MakeHuman/MPFB 2 dari `naramotion-client` (CC0 1.0). Cuplikan gerak berasal dari rekaman pose video GVHMR uji lapangan 16 Desember 2026 (`00059.MTS`, `00070.MTS`, `00046.MTS`) dengan pemulusan ringan dan transisi loop. Impor ulang aset melalui `python tools/import_client_avatars.py <folder-client>`. Pose ilustratif tersedia sebagai cadangan.
 - Studio dan Dance Class menampilkan avatar serta kerangka berdasarkan pose yang dipilih. Nilai sensor dan skor pada mode Simulation merupakan nilai simulasi. Titik headset merupakan referensi kepala terpisah.
 - Video produk mentor `naramotion-video-produk.mp4` (20 Desember 2026, 2:48) berasal dari [Google Drive](https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view). Salinan 1080p dengan bab VR, pembelajaran, museum, dan Piring berada di `assets/research/local-footage/` untuk peninjauan lokal.
 - Grafik dan nilai penelitian mengikuti materi Result and Discussion revisi IMU dan gambar dari laporan teknis 18 Desember 2026. Diagram digital, rekaman eksperimen, dan render mentor diberi keterangan sumber masing-masing.
-- Audio orisinal `assets/music/naramotion-signature.mp3` (7,6 detik) dan `naramotion-ambient.mp3` (48 detik, berulang) disintesis dengan sumber komposisi `tools/naramotion_sound.py`. Kontrol Sound di navbar mengatur mute dan volume. Browser yang memblokir autoplay memulai audio setelah interaksi pengguna.
+- Audio orisinal `assets/music/naramotion-signature.mp3` (7,6 detik) dan `naramotion-ambient.mp3` (48 detik, berulang) disintesis dengan sumber komposisi `tools/naramotion_sound.py`. Musik latar dimulai bersama opening dengan volume rendah, lalu meningkat setelah opening. Kontrol Sound di navbar mengatur mute dan volume. Browser yang memblokir autoplay memulai audio setelah klik, sentuhan, atau penekanan tombol pertama.
 
 ## Deploy
 Perlu akun yang punya akses ke project Firebase `naramotion`:
