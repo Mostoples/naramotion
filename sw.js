@@ -1,4 +1,4 @@
-const REVISION = '20261221-r';
+const REVISION = '20261222-a';
 const PREFIX = 'naramotion-offline-';
 const CACHE = PREFIX + REVISION;
 const COMPLETE = new URL('__offline_ready__', self.registration.scope).href;

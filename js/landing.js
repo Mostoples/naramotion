@@ -21,6 +21,9 @@
   }
   window.NaraOpenHistory = openHistory;
 
+  const partnerContact = $('#partner-contact-dialog');
+  $('#partner-contact')?.addEventListener('click', () => partnerContact.showModal());
+
   // ---------- Figur penari (dipakai di panel tiga tari) ----------
   // Koordinat titik sensor pada viewBox 200 x 420 (sisi kiri layar = sisi kanan penari).
   const PTS = {

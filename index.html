@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221-r">
+<link rel="stylesheet" href="css/style.css?v=20261222-a">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -499,9 +499,23 @@
         <li class="pcard frame"><span class="plogo" data-logo="abbs">ABBS</span><span class="partner-name">SMA Al-Abidin Bilingual Boarding School Surakarta</span><p class="prole">Team school</p><p class="pgive">Home school of three team members.</p></li>
       </ul>
       <div class="pcta">
-        <a class="btn btn-gold" href="mailto:naramotionn@gmail.com?subject=Partnership%20with%20NaraMotion">Partner with us</a>
+        <button type="button" class="btn btn-gold" id="partner-contact" aria-haspopup="dialog" aria-controls="partner-contact-dialog">Partner with us</button>
         <p>Schools, dance studios, museums and sponsors: <a href="mailto:naramotionn@gmail.com">naramotionn@gmail.com</a></p>
       </div>
+      <dialog class="partner-dialog frame" id="partner-contact-dialog" aria-labelledby="partner-contact-title">
+        <div class="partner-dialog-heading">
+          <h3 id="partner-contact-title">Partner with us</h3>
+          <form method="dialog"><button type="submit" class="btn btn-sm">Close</button></form>
+        </div>
+        <div class="partner-contact-options">
+          <a class="partner-contact-option" href="https://wa.me/628974182211?text=Hello%20NaraMotion%2C%20I%20would%20like%20to%20discuss%20a%20partnership." target="_blank" rel="noopener noreferrer">
+            <strong>WhatsApp</strong><span>+62 897-4182-211</span>
+          </a>
+          <a class="partner-contact-option" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=naramotionn%40gmail.com&amp;su=Partnership%20with%20NaraMotion" target="_blank" rel="noopener noreferrer">
+            <strong>Gmail</strong><span>naramotionn@gmail.com</span>
+          </a>
+        </div>
+      </dialog>
     </div>
   </section>
 
@@ -985,7 +999,7 @@
 <script src="js/camera.js?v=20261221-r"></script>
 <script src="js/app.js?v=20261221-r"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261221-r"></script>
+<script src="js/landing.js?v=20261222-a"></script>
 <script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-r'; initDeviceBreakdown();</script>
 <script type="module" src="js/hero-motion.js?v=20261221-r"></script>
 </body>
