@@ -303,7 +303,7 @@
     const revealTargets = $$(
       '.hero-copy, .hero-simulation, .section > .wrap > .eyebrow, .section > .wrap:not(.cta-in) > .h2, ' +
       '.section > .wrap > .lead, .dances-note, #dance-tabs, #dance-panel, .how-grid > *, ' +
-      '.mini-steps > li, .vs > div, #product-demo, .offline-preparation, .rooms-4 > .room, ' +
+      '.device-breakdown, .mini-steps > li, .vs > div, #product-demo, .offline-preparation, .rooms-4 > .room, ' +
       '.research-summary, .research-gallery, .results-4 > .result, .partner-grid > .pcard, ' +
       '.pcta, .roadmap-now, .roadmap > .step, .schools > .school, .cta-in', landing);
     const observer = new IntersectionObserver((entries) => {

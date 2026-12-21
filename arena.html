@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0704">
 <title>Dance Arena · NaraMotion</title>
-<meta name="description" content="NaraMotion Dance Arena: choose a stage (Javanese pendapa, Borobudur, the Trowulan gate or a golden stage) and watch digitised 3D dance moves.">
+<meta name="description" content="NaraMotion Dance Arena: choose a stage (Javanese pendapa, Borobudur, the Trowulan gate or a golden stage) and watch the Pendet dancer perform Pendet, Piring and Saman recorded with NaraMotion.">
 <link rel="icon" href="assets/logo/favicon-64.png" type="image/png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Spectral:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- font tidak menahan render (penting di koneksi/perangkat lambat) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Spectral:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <style>
 /* layar penuh WebGL, panel kendali melayang (bawah di ponsel, kiri di desktop) */
 :root{--ink:#120b07;--surface:rgba(22,13,8,.82);--line:rgba(212,163,96,.22);--gold:#c08a4c;--gold-b:#dcaa66;--pale:#f0d3a2;--cream:#f1e4c8;--muted:#b3a184}
@@ -40,7 +42,12 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:500 13px IBM Plex Mono,monospace;color:var(--pale);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:10px 16px}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<!-- three lokal (r170, sama dengan halaman utama) agar js/client-avatars.mjs memakai instans three yang sama -->
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<!-- unduh modul lokal sejak awal (paralel), bukan menunggu rantai import -->
+<link rel="modulepreload" href="./js/vendor/three.module.min.js">
+<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261221-o">
+<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261221-o">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
@@ -51,9 +58,11 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <div id="load" role="status">Preparing the arena…</div>
 <aside class="panel" id="arena-panel" aria-label="Arena controls">
   <div><p class="lbl">Arena</p><div class="chips" id="arenas"></div></div>
-  <div><p class="lbl">Dance move</p><select id="move" aria-label="Choose a dance move"></select></div>
-  <div><p class="lbl">Character</p><div class="chips" id="chars"></div></div>
+  <div><p class="lbl">Dance</p><select id="move" aria-label="Choose a dance"></select></div>
+  <div><p class="lbl">Costume</p><div class="chips" id="chars"></div></div>
   <div><p class="lbl">Look</p><div class="chips" id="looks"></div></div>
+  <div><p class="lbl">Graphics</p><div class="chips" id="quality"><button type="button" class="chip" data-q="low" aria-pressed="false">Smooth</button><button type="button" class="chip" data-q="high" aria-pressed="false">Detailed</button></div>
+    <p class="info" id="qinfo"></p></div>
   <div class="row">
     <button type="button" class="btn" id="play">Pause</button>
     <button type="button" class="btn line" id="orbit" aria-pressed="true">Camera orbiting</button>
@@ -66,7 +75,7 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
   </div>
   <p class="info" id="desc"></p>
   <div><p class="lbl">Gamelan music</p><div class="chips" id="music"></div>
-    <div class="row" style="margin-top:6px"><button type="button" class="btn" id="mplay">Play music</button><label class="info"><input type="checkbox" id="crowd" checked> Audience</label></div></div>
+    <div class="row" style="margin-top:6px"><button type="button" class="btn" id="mplay">Play music</button><label class="info"><input type="checkbox" id="crowd"> Audience</label></div></div>
   <p class="credit" id="credit"></p>
   <p class="credit" id="mcredit"></p>
   <p class="credit" id="ccredit"></p>
@@ -87,9 +96,37 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261221-o';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+
+// ---------- kualitas grafis: Smooth (low spec) / Detailed ----------
+// Pilihan: ?q=low|high, lalu pilihan tersimpan, lalu deteksi otomatis (memori, inti CPU, ponsel, GPU lemah/software).
+// Smooth: tanpa bloom/pascaproses, tanpa bayangan, tanpa MSAA, resolusi ≤1×, langit JPEG (tanpa HDR 1,4 MB),
+// lantai hanya tekstur warna, penonton mati (bisa dinyalakan). Keduanya memakai resolusi dinamis, dan Detailed
+// turun otomatis ke Smooth bila frame rate tetap rendah.
+const Q_KEY = 'naramotion-arena-quality';
+const qForced = params.get('q') || (() => { try { return localStorage.getItem(Q_KEY); } catch { return null; } })();
+function detectLow() {
+  const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  let gpu = '';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl'), ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    gl && gl.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { /* tanpa info GPU */ }
+  const weakGpu = /swiftshader|llvmpipe|software|microsoft basic|intel\(r\) (hd|uhd)|intel (hd|uhd)|mali-[4t]|mali-g[57]\d\b|adreno \(tm\) [3-5]\d\d|powervr/i.test(gpu);
+  return mem <= 4 || cores <= 4 || phone || weakGpu;
+}
+let low = qForced === 'low' ? true : qForced === 'high' ? false : detectLow();
+const LOW0 = low;
+const qInfo = (t) => { $('#qinfo').textContent = t; };
+document.querySelectorAll('#quality .chip').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.q === 'low') === low)));
+qInfo(low ? (qForced ? 'Smooth graphics for lower-spec devices.' : 'Smooth graphics chosen automatically for this device.') : 'Detailed graphics: shadows, bloom and HDR sky.');
+
 // Arena: model Sketchfab (CC BY 4.0) + suasana cahaya. size = ukuran horizontal terbesar (m), spot = posisi penari relatif kotak model.
 const ARENAS = [
   { id: 'panggung', name: 'Golden Stage', file: null, props: ['gamelan'], cam: [1.45, 1.75, 4.6], exposure: 0.82, fill: 4, crowdR: 1.42, crowdY: -0.4,
@@ -104,21 +141,34 @@ const ARENAS = [
     desc: 'A Majapahit-style red-brick gate in Trowulan, East Java.',
     credit: '“Gerbang Trowulan Majapahit” by aan.javanese32', url: 'https://sketchfab.com/3d-models/gerbang-trowulan-majapahit-kotaraja-gates-98393d8a51d84c0f912f2b2e99a32aed' },
 ];
+// Smooth memakai gamelan-lite.glb (tools/build_gamelan_lite.mjs): 1 draw call & ±24 rb segitiga (154 KB), bukan 81 draw call & ±200 rb (2,9 MB)
 const PROPS = { gamelan: { file: 'assets/arena/gamelan.glb', size: 3.2, credit: '“GAMELAN JAWA” by eventdesignws', url: 'https://sketchfab.com/eventdesignws' } };
 const LOOKS = [{ id: 'asli', name: 'Original' }, { id: 'emas', name: 'Gold statue' }, { id: 'tanah', name: 'Terracotta' }];
-// karakter rig: Y Bot (satu .glb per gerak) atau karakter + animasi terpisah (rig Mixamo yang sama, hasil blender/sam3d_retarget.py)
+// kostum penari dari klien Nara Motion (MakeHuman/MPFB 2, CC0); Pendet = bawaan
+const COSTUME = 'costume and rig from the NaraMotion client (MakeHuman/MPFB 2, CC0 1.0)';
 const CHARS = [
-  { id: 'penari', name: 'Javanese dancer', base: 'assets/ml/rig_penari/base.glb', dir: 'assets/ml/rig_penari/', credit: 'NaraMotion Javanese dancer character (kemben, batik jarik, sampur, sanggul & cunduk)' },
+  { id: 'pendet', name: 'Pendet', file: 'assets/3d/client/pendet.glb', credit: `Pendet dancer: ${COSTUME}` },
+  { id: 'piring', name: 'Piring', file: 'assets/3d/client/piring.glb', credit: `Piring dancer: ${COSTUME}` },
+  { id: 'saman', name: 'Saman', file: 'assets/3d/client/saman.glb', credit: `Saman dancer: ${COSTUME}` },
 ];
-let charId = 'penari';
+let charId = CHARS.some((c) => c.id === params.get('char')) ? params.get('char') : null;   // null = ikut tari
+// kostum menyesuaikan tari: Piring → kostum Piring, Saman → kostum Saman, selain itu Pendet
+const costumeFor = (m) => (CHARS.some((c) => c.id === m.dance) ? m.dance : 'pendet');
+function matchCostume(m) {
+  charId = costumeFor(m);
+  document.querySelectorAll('#chars .chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.char === charId)));
+}
 
-// ---------- renderer & pascaproses (tone mapping ACES, bayangan lembut, bloom halus) ----------
+// ---------- renderer & pascaproses (tone mapping ACES, bayangan lembut, bloom halus hanya di Detailed) ----------
 const canvas = $('#c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW0, powerPreference: 'high-performance' });
+const basePR = () => Math.min(devicePixelRatio, low ? 1 : 2);
+let dyn = 1;   // skala resolusi dinamis
+renderer.setPixelRatio(basePR());
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !low; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.setFramebufferScaleFactor(low ? 0.8 : 1);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 2000);
 const controls = new OrbitControls(camera, canvas);
@@ -126,10 +176,14 @@ renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 1.6; controls.maxDistance = 30;
 controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.25, 0.6, 0.92); composer.addPass(bloom);
-composer.addPass(new OutputPass());
+let composer = null, bloom = null;
+function makeComposer() {
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.25, 0.6, 0.92); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+if (!low) makeComposer();
 const pmrem = new THREE.PMREMGenerator(renderer);
 
 const sun = new THREE.DirectionalLight(0xfff1dc, 3.2); sun.castShadow = true;
@@ -140,24 +194,30 @@ const hemi = new THREE.HemisphereLight(0xffe7c4, 0x2a1a0e, 0.35); scene.add(hemi
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
-const load = (url) => cache.get(url) || (cache.set(url, loader.loadAsync(url)), cache.get(url));
+const load = (url) => {
+  if (!cache.has(url)) cache.set(url, loader.loadAsync(url).catch((e) => { cache.delete(url); throw e; }));
+  return cache.get(url);
+};
 
 // ---------- langit (luar ruang) & panggung (malam) ----------
 const sky = new Sky(); sky.scale.setScalar(1500);
 const skyScene = new THREE.Scene(); skyScene.add(sky);
-// langit foto HDRI (Poly Haven, CC0): latar 4K + cahaya lingkungan dari HDR; langit sintetis hanya cadangan
+// langit foto (Poly Haven, CC0): Detailed = latar JPEG + cahaya dari HDR; Smooth = JPEG untuk keduanya.
+// Dimuat hanya saat arena luar ruang pertama kali dipilih (panggung malam tidak butuh langit).
 const SKYF = 'assets/arena/sky/kloofendal_48d_partly_cloudy_puresky';
-let skyHDR = null;
-const skyReady = Promise.all([new RGBELoader().loadAsync(SKYF + '.hdr'), new THREE.TextureLoader().loadAsync(SKYF + '.jpg')]).then(([h, j]) => {
-  h.mapping = THREE.EquirectangularReflectionMapping; j.mapping = THREE.EquirectangularReflectionMapping; j.colorSpace = THREE.SRGBColorSpace;
-  skyHDR = { env: pmrem.fromEquirectangular(h).texture, bg: j }; h.dispose();
-}).catch((e) => console.warn('HDRI gagal, pakai langit sintetis', e));
-// tekstur lantai PBR (Poly Haven, CC0): warna, normal, kekasaran; ulang per ukuran ubin (m)
+let skyHDR = null, skyReady = null;
+const loadSky = () => skyReady ||= Promise.all([low ? null : new RGBELoader().loadAsync(SKYF + '.hdr'), new THREE.TextureLoader().loadAsync(SKYF + '.jpg')]).then(([h, j]) => {
+  j.mapping = THREE.EquirectangularReflectionMapping; j.colorSpace = THREE.SRGBColorSpace;
+  if (h) h.mapping = THREE.EquirectangularReflectionMapping;
+  skyHDR = { env: pmrem.fromEquirectangular(h || j).texture, bg: j }; h && h.dispose();
+}).catch((e) => console.warn('Langit foto gagal, pakai langit sintetis', e));
+// tekstur lantai PBR (Poly Haven, CC0): warna, normal, kekasaran (Smooth: warna saja); ulang per ukuran ubin (m)
 const texL = new THREE.TextureLoader(), floorMats = {};
 function floorMat(name, tile, extra = {}) {
   const k = name + tile; if (floorMats[k]) return floorMats[k];
-  const t = (suf, srgb) => { const x = texL.load(`assets/arena/tex/${name}_${suf}.jpg`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.repeat.setScalar(tile); return x; };
-  return (floorMats[k] = new THREE.MeshStandardMaterial({ map: t('diff', true), normalMap: t('nor'), roughnessMap: t('rough'), roughness: 1, ...extra }));
+  const t = (suf, srgb) => { const x = texL.load(`assets/arena/tex/${name}_${suf}.jpg`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = low ? 2 : 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.repeat.setScalar(tile); return x; };
+  const maps = low ? { map: t('diff', true), roughness: 0.85 } : { map: t('diff', true), normalMap: t('nor'), roughnessMap: t('rough'), roughness: 1 };
+  return (floorMats[k] = new THREE.MeshStandardMaterial({ ...maps, ...extra }));
 }
 function setSky(elev, azim, turbidity) {
   if (skyHDR) {
@@ -169,29 +229,31 @@ function setSky(elev, azim, turbidity) {
   const u = sky.material.uniforms; u.turbidity.value = turbidity; u.rayleigh.value = 1.6; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.82;
   const sp = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim));
   u.sunPosition.value.copy(sp);
-  if (scene.environment) scene.environment.dispose();
+  if (scene.environment && scene.environment !== roomEnv) scene.environment.dispose();
   scene.environment = pmrem.fromScene(skyScene, 0.02).texture;
   scene.background = null; scene.add(sky);
   return sp;
 }
 const stage = new THREE.Group();
 (function buildStage() {
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.3, 0.4, 96), [new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.6 }), floorMat('brown_planks_09', 3, { color: 0x9a7a5a, roughness: 0.55 }), new THREE.MeshStandardMaterial({ color: 0x2a1a0e })]);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.3, 0.4, low ? 48 : 96), [new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.6 }), floorMat('brown_planks_09', 3, { color: 0x9a7a5a, roughness: 0.55 }), new THREE.MeshStandardMaterial({ color: 0x2a1a0e })]);
   floor.position.y = -0.2; floor.receiveShadow = true; stage.add(floor);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.04, 8, 160), new THREE.MeshStandardMaterial({ color: 0xdcaa66, metalness: 1, roughness: 0.25, emissive: 0x6a4413, emissiveIntensity: 0.4 }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.04, 8, low ? 96 : 160), new THREE.MeshStandardMaterial({ color: 0xdcaa66, metalness: 1, roughness: 0.25, emissive: 0x6a4413, emissiveIntensity: 0.4 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.01; stage.add(ring);
   const motif = texL.load('assets/batik/kawung.svg');
   motif.colorSpace = THREE.SRGBColorSpace;
   motif.wrapS = motif.wrapT = THREE.RepeatWrapping;
   motif.repeat.set(18, 1.6);
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 8, 96, 1, true), new THREE.MeshBasicMaterial({ map: motif, color: 0x49392c, side: THREE.BackSide }));
+  const back = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 8, low ? 48 : 96, 1, true), new THREE.MeshBasicMaterial({ map: motif, color: 0x49392c, side: THREE.BackSide }));
   back.position.y = 3.6; stage.add(back);
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(13.95, 0.035, 8, 160), new THREE.MeshBasicMaterial({ color: 0x8a6235 }));
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(13.95, 0.035, 8, low ? 96 : 160), new THREE.MeshBasicMaterial({ color: 0x8a6235 }));
   trim.rotation.x = Math.PI / 2; trim.position.y = 3.25; stage.add(trim);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0x0c0704, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.4; ground.receiveShadow = true; stage.add(ground);
-  for (const [x, z, c] of [[4, 5, 0xffd9a0], [-4, 5, 0xffd9a0], [0, -6, 0xff9a6a]]) {
-    const s = new THREE.SpotLight(c, 130, 30, 0.32, 0.6, 1.6); s.position.set(x, 9, z); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0005;
+  // Smooth: satu lampu sorot depan yang lebih terang, bukan tiga (tiap lampu menambah biaya di setiap piksel)
+  for (const [i, [x, z, c]] of [[4, 5, 0xffd9a0], [-4, 5, 0xffd9a0], [0, -6, 0xff9a6a]].entries()) {
+    if (low && i > 0) continue;
+    const s = new THREE.SpotLight(c, low ? 210 : 130, 30, low ? 0.36 : 0.32, 0.6, 1.6); s.position.set(x, 9, z); s.castShadow = !low || i === 0; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0005;
     s.target.position.set(0, 1, 0); stage.add(s, s.target);
   }
 })();
@@ -212,16 +274,18 @@ function floorAt(root, x, z, fromY) {
 let a_cur = null;
 async function showArena(a) { a_cur = a;
   $('#load').hidden = false; $('#load').textContent = `Loading ${a.name}…`;
+  const [model] = await Promise.all([a.file ? load(a.file) : null, a.file ? loadSky() : null]);
+  if (a_cur !== a) return;   // arena lain sudah dipilih selama memuat
   if (arenaObj) scene.remove(arenaObj); scene.remove(stage, sky, plaza); propObjs.forEach((p) => scene.remove(p)); propObjs = [];
   renderer.toneMappingExposure = a.exposure;
   if (a.file) {
-    const g = (await load(a.file)).scene.clone(true);
+    const g = model.scene.clone(true);
     const box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
     const s = a.size / Math.max(sz.x, sz.z); g.scale.setScalar(s);
     box.setFromObject(g); const c = box.getCenter(new THREE.Vector3());
     g.position.x -= c.x; g.position.z -= c.z; g.position.y -= box.min.y; g.updateMatrixWorld(true);
     box.setFromObject(g);
-    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = a.env ?? 1; if (a.env != null && o.material.roughness != null) o.material.roughness = Math.max(o.material.roughness, 0.6); } } });
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = !low; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = a.env ?? 1; if (a.env != null && o.material.roughness != null) o.material.roughness = Math.max(o.material.roughness, 0.6); } } });
     // lantai beton model (tekstur 32×4 px hampir putih → kesan berkabut) diganti tekstur foto
     if (a.swap) g.traverse((o) => {
       if (!o.isMesh || !a.swap[0].test(o.name + ' ' + (o.material && o.material.name))) return;
@@ -246,13 +310,6 @@ async function showArena(a) { a_cur = a;
     scene.environment = roomEnv; scene.environmentIntensity = 0.65; scene.background = new THREE.Color(0x100906); scene.fog = null;
     sun.intensity = 0.32; sun.position.set(3, 10, 6); sun.target.position.set(0, 0, 0); hemi.intensity = 0.24;
   }
-  for (const pid of a.props || []) {
-    const P = PROPS[pid], g = (await load(P.file)).scene.clone(true);
-    const box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3()); g.scale.setScalar(P.size / Math.max(sz.x, sz.z));
-    box.setFromObject(g); g.position.set(dancerSpot.x - 2.6 - box.getCenter(new THREE.Vector3()).x, dancerSpot.y - box.min.y, dancerSpot.z - 3.2 - box.getCenter(new THREE.Vector3()).z);
-    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    scene.add(g); propObjs.push(g);
-  }
   if (dancer) dancer.position.copy(dancerSpot);
   placeCrowd();
   // di ponsel panel menutupi separuh bawah layar: bidik lebih rendah agar penari tampil di separuh atas
@@ -263,8 +320,25 @@ async function showArena(a) { a_cur = a;
   sun.shadow.camera.updateProjectionMatrix();
   $('#desc').textContent = a.desc;
   const cr = [a.credit && `Arena: <a href="${a.url}" target="_blank" rel="noopener">${a.credit}</a>`, ...(a.props || []).map((p) => `Props: <a href="${PROPS[p].url}" target="_blank" rel="noopener">${PROPS[p].credit}</a>`)].filter(Boolean);
-  $('#credit').innerHTML = (cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab). ' : '') + 'Moves: SAM 3D Body from videos by Hendrawan et al. (CC BY 4.0), Y Bot rig (Adobe Mixamo).';
-  $('#load').hidden = true;
+  $('#credit').innerHTML = cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab).' : '';
+  $('#load').hidden = true; warmUp();
+  addProps(a);
+}
+// properti (gamelan) dimuat setelah panggung tampil, tidak menahan penari
+const GAMELAN_LITE = 'assets/arena/gamelan-lite.glb';
+function addProps(a) {
+  propObjs.forEach((p) => scene.remove(p)); propObjs = [];
+  for (const pid of a.props || []) {
+    const P = PROPS[pid], fileFor = () => (low && pid === 'gamelan' ? GAMELAN_LITE : P.file), file = fileFor();
+    load(file).then((gl) => {
+      if (a_cur !== a || file !== fileFor() || propObjs.some((p) => p.userData.pid === pid)) return;
+      const g = gl.scene.clone(true); g.userData.pid = pid;
+      const box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3()); g.scale.setScalar(P.size / Math.max(sz.x, sz.z));
+      box.setFromObject(g); g.position.set(dancerSpot.x - 2.6 - box.getCenter(new THREE.Vector3()).x, dancerSpot.y - box.min.y, dancerSpot.z - 3.2 - box.getCenter(new THREE.Vector3()).z);
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = !low; o.receiveShadow = true; } });
+      scene.add(g); propObjs.push(g);
+    }).catch((e) => console.warn('Properti gagal dimuat', pid, e));
+  }
 }
 
 // kamera: coba 16 arah di sekitar penari, pilih yang pandangannya ke penari tidak terhalang dinding/tiang (utamakan arah yang diusulkan arena)
@@ -284,47 +358,63 @@ function clearCamera(a) {
   }
   return best.pos;
 }
-window.__arena = { THREE, camera, controls, scene, bloom, renderer, get dancer() { return dancer; }, dancerSpot };
 
-// ---------- penari (rig Y Bot + animasi hasil digitalisasi) ----------
-let dancer = null, mixer = null, action = null, look = 'asli', speed = 1, playing = true, curMove = null;
+// ---------- penari: kostum klien Nara Motion + tari rekaman / gerak lama yang di-retarget ----------
+let dancer = null, dancerRig = null, curClip = null, curMove = null, danceTime = 0, look = 'asli', speed = 1, playing = true;
+const frame = createFrame();
+const dancers = new Map(), clips = new Map();
 const MATS = {
   emas: new THREE.MeshPhysicalMaterial({ color: 0xd9a54f, metalness: 1, roughness: 0.28, clearcoat: 0.4, clearcoatRoughness: 0.2 }),
   tanah: new THREE.MeshStandardMaterial({ color: 0xa4553a, roughness: 0.78, metalness: 0 }),
   asli: null,
 };
-// tampilan "Asli" Penari Jawa: kulit sawo matang & rambut hitam (bukan logam), kain tidak memantul, cunduk tetap emas
-const SKIN = { Penari: { color: 0x9a6442, metalness: 0, roughness: 0.8, map: null }, Rambut: { color: 0x15100c, metalness: 0, roughness: 0.42, map: null },
-  Cunduk: { metalness: 1, roughness: 0.3 }, Kemben: { metalness: 0, roughness: 0.6 }, Jarik: { metalness: 0, roughness: 0.75 }, Sampur: { color: 0x9c2424, metalness: 0, roughness: 0.6, map: null }, Stagen: { metalness: 0, roughness: 0.7 } };
-function naturalMat(o) {
-  const f = SKIN[o.name]; if (!f) return o.material;
-  const m = o.material.clone(); for (const [k, v] of Object.entries(f)) { if (k === 'color') m.color.set(v); else m[k] = v; }
-  if ('clearcoat' in m) m.clearcoat = 0; m.needsUpdate = true; return m;
-}
+window.__arena = { THREE, camera, controls, scene, get bloom() { return bloom; }, renderer, get dancer() { return dancer; }, dancerSpot, get low() { return low; }, get dyn() { return dyn; }, get danceTime() { return danceTime; }, get rig() { return dancerRig; }, get clip() { return curClip; } };
 function applyLook() {
   if (!dancer) return;
-  dancer.traverse((o) => { if (o.isSkinnedMesh && !o.userData.orig) o.userData.orig = naturalMat(o); });
-  dancer.traverse((o) => { if (o.isSkinnedMesh) { o.userData.orig ??= o.material; o.material = MATS[look] || o.userData.orig; o.castShadow = true; o.receiveShadow = true; } });
+  dancer.traverse((o) => { if (o.isSkinnedMesh) { o.userData.orig ??= o.material; o.material = MATS[look] || o.userData.orig; o.castShadow = true; o.receiveShadow = !low; } });
 }
+function getDancer(id) {
+  if (!dancers.has(id)) {
+    const ch = CHARS.find((c) => c.id === id);
+    // Smooth: kostum ringan (tekstur WebP 1024 px + geometri meshopt, ±0,5 MB, bukan ±2,5 MB PNG 2048 px)
+    dancers.set(id, load(low ? `assets/3d/client/lite/${id}.glb` : ch.file).then(createDancer).catch((e) => { dancers.delete(id); throw e; }));
+  }
+  return dancers.get(id);
+}
+function getClip(m) {
+  if (!clips.has(m.key)) {
+    const p = m.ds === 'rec' ? loadRecordedClip(m.meta, `assets/arena/tari/${m.dance}.bin`)
+      : load(`assets/ml/rig_penari/${m.key}.glb`).then((g) => clipFromMixamo(g));
+    clips.set(m.key, p.catch((e) => { clips.delete(m.key); throw e; }));
+  }
+  return clips.get(m.key);
+}
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 async function showMove(m) {
   curMove = m; $('#load').hidden = false; $('#load').textContent = `Loading ${m.gerak}…`;
-  const ch0 = CHARS.find((c) => c.id === charId), ch = !ch0.base && !m.rig ? CHARS[0] : ch0;   // gerak dari video hanya tersedia untuk Penari
-  let gl, clip;
-  if (ch.base) { const [b, an] = await Promise.all([load(ch.base), load(ch.dir + m.key + '.glb')]); gl = b; clip = an.animations[0]; }
-  else { gl = await load(m.rig); clip = gl.animations[0]; }
-  if (dancer) scene.remove(dancer);
-  dancer = gl.scene; dancer.position.copy(dancerSpot);
-  dancer.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh) o.visible = false; });   // sembunyikan objek bantu non-karakter
-  scene.add(dancer); applyLook();
-  mixer = new THREE.AnimationMixer(dancer); action = mixer.clipAction(clip); action.play(); mixer.timeScale = playing ? speed : 0;
-  $('#ccredit').innerHTML = escH(ch.credit) + '.' + (m.url ? ` Movement digitised (SAM 3D Body) from <a href="${escH(m.url)}" target="_blank" rel="noopener">${escH(m.title || m.url)}</a>${m.channel ? ' · ' + escH(m.channel) : ''} · ${escH(m.license)}.` : '');
+  const [d, clip] = await Promise.all([getDancer(charId), getClip(m)]);
+  if (curMove !== m) return;   // pilihan lain sudah dibuat selama memuat
+  if (dancer !== d.group) {
+    if (dancer) scene.remove(dancer);
+    dancer = d.group; dancerRig = d.rig; dancer.position.copy(dancerSpot); scene.add(dancer); applyLook();
+  }
+  const fresh = curClip !== clip; curClip = clip; if (fresh) danceTime = 0;
+  const ch = CHARS.find((c) => c.id === charId);
+  const moveCredit = m.ds === 'rec'
+    ? `Movement: the full ${escH(m.meta.title)} (${mmss(m.meta.duration)}), recorded with NaraMotion from field-test footage (${escH(m.meta.source)}, 16 December 2026) using video pose estimation.`
+    : m.url ? `Movement digitised (SAM 3D Body) from <a href="${escH(m.url)}" target="_blank" rel="noopener">${escH(m.title || m.url)}</a>${m.channel ? ' · ' + escH(m.channel) : ''} · ${escH(m.license)}, retargeted to this costume.`
+      : 'Movement: SAM 3D Body from videos by Hendrawan et al. (CC BY 4.0), retargeted from a Mixamo rig to this costume.';
+  $('#ccredit').innerHTML = `${escH(ch.credit)}. ${moveCredit}`;
   if (MUSIC && !userPickedMusic) setMusic(musicFor(m), false);
-  if (crowdMix.length) applause();
-  $('#load').hidden = true;
+  else if (fresh) syncAudioToDance();
+  if (crowdMix.length && crowd.visible) applause();
+  $('#load').hidden = true; warmUp();
 }
 
 // ---------- penonton: manusia Microsoft Rocketbox (MIT) — baris depan duduk di kursi kayu, baris belakang berdiri ----------
-const crowd = new THREE.Group(); let crowdOn = true, crowdMix = [];
+// Dimuat hanya bila diaktifkan (bawaan aktif di Detailed). Smooth: lebih sedikit orang & animasi 30 Hz.
+const crowd = new THREE.Group(); let crowdOn = !low, crowdMix = [], crowdBuilding = null, crowdTick = 0;
+$('#crowd').checked = crowdOn;
 const PEN = 'assets/arena/penonton/';
 const ADULTS = ['Female_Adult_06', 'Male_Adult_15', 'Female_Adult_05', 'Male_Adult_08', 'Female_Adult_09', 'Male_Adult_02', 'Female_Adult_14', 'Male_Adult_20',
   'Female_Adult_02', 'Male_Adult_09', 'Female_Adult_15', 'Male_Adult_06', 'Male_Adult_14'];
@@ -336,23 +426,25 @@ const chairGeo = (() => {   // kursi kayu sederhana: dudukan 0,45 m, sandaran, e
   return BufferGeometryUtils.mergeGeometries(geos);
 })();
 const chairMat = new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.6 });
-const chairs = new THREE.InstancedMesh(chairGeo, chairMat, 16); chairs.castShadow = chairs.receiveShadow = true; chairs.count = 0;
-const N_SIT = 14, N_STAND = 17;
-async function buildCrowd() {
-  // ponsel: lebih sedikit karakter unik (±5 MB, bukan ±11 MB); jumlah orang tetap
-  const AD = innerWidth < 900 ? ADULTS.slice(0, 6) : ADULTS, KD = innerWidth < 900 ? KIDS.slice(0, 1) : KIDS;
-  const names = [...AD, ...KD], src = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await load(PEN + n + '.glb')])));
-  const add = (n, clipName) => {
-    const g = src[n], c = SkeletonUtils.clone(g.scene);
-    c.traverse((o) => { if (o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-    const mx = new THREE.AnimationMixer(c), clip = (k) => g.animations.find((a) => a.name === k);
-    const base = mx.clipAction(clip(clipName)); base.play(); mx.setTime(Math.random() * 10); mx.timeScale = 0.85 + Math.random() * 0.3;
-    c.userData = { mx, base, clap: clip('clap') && mx.clipAction(clip('clap')), sit: clipName === 'sit' };
-    crowdMix.push(c.userData); crowd.add(c);
-  };
-  for (let i = 0; i < N_SIT; i++) add(AD[i % AD.length], 'sit');
-  for (let i = 0; i < N_STAND; i++) add(i % 6 === 2 ? KD[(i / 6 | 0) % KD.length] : AD[(i + 5) % AD.length], 'idle');
-  crowd.add(chairs); placeCrowd(); scene.add(crowd);
+const chairs = new THREE.InstancedMesh(chairGeo, chairMat, 16); chairs.castShadow = chairs.receiveShadow = !low; chairs.count = 0;
+const N_SIT = low ? 8 : 14, N_STAND = low ? 9 : 17;
+function buildCrowd() {
+  return crowdBuilding ||= (async () => {
+    // ponsel/Smooth: lebih sedikit karakter unik (±5 MB, bukan ±11 MB)
+    const few = low || innerWidth < 900, AD = few ? ADULTS.slice(0, 6) : ADULTS, KD = few ? KIDS.slice(0, 1) : KIDS;
+    const names = [...AD, ...KD], src = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await load(PEN + n + '.glb')])));
+    const add = (n, clipName) => {
+      const g = src[n], c = SkeletonUtils.clone(g.scene);
+      c.traverse((o) => { if (o.isSkinnedMesh) { o.castShadow = !low; o.receiveShadow = !low; o.frustumCulled = false; } });
+      const mx = new THREE.AnimationMixer(c), clip = (k) => g.animations.find((a) => a.name === k);
+      const base = mx.clipAction(clip(clipName)); base.play(); mx.setTime(Math.random() * 10); mx.timeScale = 0.85 + Math.random() * 0.3;
+      c.userData = { mx, base, clap: clip('clap') && mx.clipAction(clip('clap')), sit: clipName === 'sit' };
+      crowdMix.push(c.userData); crowd.add(c);
+    };
+    for (let i = 0; i < N_SIT; i++) add(AD[i % AD.length], 'sit');
+    for (let i = 0; i < N_STAND; i++) add(i % 6 === 2 ? KD[(i / 6 | 0) % KD.length] : AD[(i + 5) % AD.length], 'idle');
+    crowd.add(chairs); placeCrowd(); scene.add(crowd);
+  })().catch((e) => { crowdBuilding = null; console.warn('Penonton gagal dimuat', e); });
 }
 function placeCrowd() {
   if (!crowd.children.length) return;
@@ -378,37 +470,63 @@ function applause() {   // sebagian penonton bertepuk tangan saat gerak baru dim
   }
 }
 
-// ---------- iringan gamelan (rekaman Wikimedia Commons berlisensi terbuka) ----------
+// ---------- iringan: rekaman asli untuk tari rekaman (sinkron dengan gerak), gamelan Wikimedia Commons untuk gerak lain ----------
 const escH = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// iringan menurut asal tari: Bali → joged/gender, Jawa → gambyong, daerah lain → ketawang (iringan netral)
-const musicFor = (m) => m.ds === 'putra' ? 'bali_gender' : m.ds !== 'yt' ? 'bali_joged' : m.region === 'Bali' ? 'bali_joged' : m.region === 'Jawa' ? 'jawa_gambyong' : 'jawa_ketawang';
+// iringan menurut asal tari: rekaman → iringan aslinya bila disertakan (bawaan tidak), lalu menurut daerah; Bali → joged/gender, Jawa → gambyong, daerah lain → ketawang
+const musicFor = (m) => m.ds === 'rec' ? (MUSIC['rec_' + m.dance] ? 'rec_' + m.dance : m.region === 'Bali' ? 'bali_joged' : 'jawa_ketawang') : m.ds === 'putra' ? 'bali_gender' : m.ds !== 'yt' ? 'bali_joged' : m.region === 'Bali' ? 'bali_joged' : m.region === 'Jawa' ? 'jawa_gambyong' : 'jawa_ketawang';
 let MUSIC = null, userPickedMusic = false; const audio = $('#audio');
-async function initMusic() {
+const MUSIC_NAMES = { bali_joged: 'Bali · Joged', bali_gender: 'Bali · Gender Wayang', jawa_gambyong: 'Java · Gambyong', jawa_ketawang: 'Java · Ketawang' };
+// trek iringan yang sinkron dengan tari yang sedang diputar (null bila iringan lain)
+const syncedTrack = () => curMove && curMove.ds === 'rec' && MUSIC && MUSIC['rec_' + curMove.dance] && audio.src.endsWith(MUSIC['rec_' + curMove.dance].file) ? curMove.meta.audio : null;
+function syncAudioToDance() {
+  const tr = syncedTrack(); audio.playbackRate = tr ? speed : 1;
+  if (tr && curClip && audio.readyState >= 1) audio.currentTime = (danceTime % curClip.duration) + (tr.offset || 0);
+}
+function playAudio() {
+  syncAudioToDance();
+  return audio.play().then(() => { $('#mplay').textContent = 'Pause music'; }).catch(() => {});
+}
+async function initMusic(recs) {
   MUSIC = await (await fetch('assets/music/music.json')).json();
-  const names = { bali_joged: 'Bali · Joged', bali_gender: 'Bali · Gender Wayang', jawa_gambyong: 'Java · Gambyong', jawa_ketawang: 'Java · Ketawang' };
-  $('#music').innerHTML = Object.keys(MUSIC).map((k) => `<button type="button" class="chip" data-music="${k}" aria-pressed="false">${names[k] || k}</button>`).join('');
+  for (const [dance, meta] of Object.entries(recs)) if (meta.audio) {
+    MUSIC['rec_' + dance] = { file: meta.audio.file, title: `Original accompaniment of the ${meta.title} recording`, author: 'NaraMotion field test', license: `source video ${meta.source}, 16 December 2026` };
+    MUSIC_NAMES['rec_' + dance] = `${meta.title.replace('Tari ', '')} · original`;
+  }
+  $('#music').innerHTML = Object.keys(MUSIC).map((k) => `<button type="button" class="chip" data-music="${k}" aria-pressed="false">${escH(MUSIC_NAMES[k] || k)}</button>`).join('');
   $('#music').addEventListener('click', (e) => { const b = e.target.closest('[data-music]'); if (b) { userPickedMusic = true; setMusic(b.dataset.music, true); } });
-  const m = moves[+sel.value]; setMusic(m ? musicFor(m) : 'bali_joged', false);
+  setMusic(curMove ? musicFor(curMove) : 'bali_joged', false);
 }
 function setMusic(k, play) {
   const M = MUSIC[k]; if (!M) return;
   $('#music').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.music === k)));
   const was = !audio.paused; if (!audio.src.endsWith(M.file)) { audio.src = M.file; }
-  $('#mcredit').innerHTML = `Music: <a href="${M.url}" target="_blank" rel="noopener">${M.title}</a> · ${M.author || 'Wikimedia Commons'} · ${M.license}.`;
-  if (play || was) audio.play().then(() => { $('#mplay').textContent = 'Pause music'; }).catch(() => {});
+  $('#mcredit').innerHTML = `Music: ${M.url ? `<a href="${M.url}" target="_blank" rel="noopener">${escH(M.title)}</a>` : escH(M.title)} · ${escH(M.author || 'Wikimedia Commons')} · ${escH(M.license)}.`;
+  if (play || was) playAudio();
+  else syncAudioToDance();
 }
-$('#mplay').addEventListener('click', () => { if (audio.paused) audio.play().then(() => { $('#mplay').textContent = 'Pause music'; }).catch(() => {}); else { audio.pause(); $('#mplay').textContent = 'Play music'; } });
-$('#crowd').addEventListener('change', (e) => { crowdOn = e.target.checked; crowd.visible = crowdOn; });
+audio.addEventListener('loadedmetadata', () => { if (syncedTrack()) syncAudioToDance(); });
+$('#mplay').addEventListener('click', () => { if (audio.paused) playAudio(); else { audio.pause(); $('#mplay').textContent = 'Play music'; } });
+$('#crowd').addEventListener('change', (e) => { crowdOn = e.target.checked; crowd.visible = crowdOn; if (crowdOn) buildCrowd(); });
 
 // ---------- UI ----------
 const arenaBox = $('#arenas'), lookBox = $('#looks'), sel = $('#move');
-arenaBox.innerHTML = ARENAS.map((a, i) => `<button type="button" class="chip" data-arena="${a.id}" aria-pressed="${i === 0}">${a.name}</button>`).join('');
-$('#chars').innerHTML = CHARS.map((c, i) => `<button type="button" class="chip" data-char="${c.id}" aria-pressed="${i === 0}">${c.name}</button>`).join('');
+let arena0 = ARENAS.find((a) => a.id === params.get('arena')) || ARENAS[0];
+arenaBox.innerHTML = ARENAS.map((a) => `<button type="button" class="chip" data-arena="${a.id}" aria-pressed="${a === arena0}">${a.name}</button>`).join('');
+$('#chars').innerHTML = CHARS.map((c) => `<button type="button" class="chip" data-char="${c.id}" aria-pressed="${c.id === charId}">${c.name}</button>`).join('');
 $('#chars').addEventListener('click', (e) => { const b = e.target.closest('[data-char]'); if (!b) return; $('#chars').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); charId = b.dataset.char; if (curMove) showMove(curMove).catch(fail); });
 lookBox.innerHTML = LOOKS.map((l, i) => `<button type="button" class="chip" data-look="${l.id}" aria-pressed="${i === 0}">${l.name}</button>`).join('');
 arenaBox.addEventListener('click', (e) => { const b = e.target.closest('[data-arena]'); if (!b) return; arenaBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); showArena(ARENAS.find((a) => a.id === b.dataset.arena)).catch(fail); });
 lookBox.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (!b) return; lookBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); look = b.dataset.look; applyLook(); });
-$('#play').addEventListener('click', (e) => { playing = !playing; if (mixer) mixer.timeScale = playing ? speed : 0; e.currentTarget.textContent = playing ? 'Pause' : 'Play';
+// ganti kualitas: simpan pilihan lalu muat ulang dengan arena, tari dan kostum yang sama (tekstur & langit ditentukan saat memuat)
+$('#quality').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  try { localStorage.setItem(Q_KEY, b.dataset.q); } catch { /* mode privat */ }
+  if ((b.dataset.q === 'low') === low) return;   // sudah aktif: cukup simpan pilihan
+  const u = new URL(location.href); u.searchParams.delete('q');
+  if (a_cur) u.searchParams.set('arena', a_cur.id); if (curMove) u.searchParams.set('gerak', curMove.key); u.searchParams.set('char', charId);
+  location.replace(u);
+});
+$('#play').addEventListener('click', (e) => { playing = !playing; e.currentTarget.textContent = playing ? 'Pause' : 'Play';
   if (!playing) { audio.pause(); $('#mplay').textContent = 'Play music'; } });
 $('#orbit').addEventListener('click', (e) => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); e.currentTarget.textContent = controls.autoRotate ? 'Camera orbiting' : 'Camera still'; });
 function resetCamera() {
@@ -441,7 +559,7 @@ function restoreDesktopView() {
     controls.enabled = desktopView.controlsEnabled;
     controls.autoRotate = desktopView.autoRotate;
     desktopView = null;
-    resize();
+    requestResize();
     controls.update();
   }
   xrSession = null;
@@ -504,46 +622,114 @@ canvas.addEventListener('keydown', (event) => {
   } else return;
   event.preventDefault();
 });
-$('#speed').addEventListener('click', (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; if (mixer && playing) mixer.timeScale = speed; e.currentTarget.textContent = `Speed ${speed}×`; });
+$('#speed').addEventListener('click', (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; if (syncedTrack()) audio.playbackRate = speed; e.currentTarget.textContent = `Speed ${speed}×`; });
 let moves = [];
-window.__showKey = (k) => { const i = moves.findIndex((m) => m.key === k); if (i < 0) throw new Error('gerak tidak ada: ' + k); sel.value = String(i); return showMove(moves[i]); };   // perekam video
-sel.addEventListener('change', () => showMove(moves[+sel.value]).catch(fail));
+window.__showKey = (k) => { const i = moves.findIndex((m) => m.key === k); if (i < 0) throw new Error('gerak tidak ada: ' + k); sel.value = String(i); matchCostume(moves[i]); return showMove(moves[i]); };   // perekam video
+sel.addEventListener('change', () => { const m = moves[+sel.value]; matchCostume(m); showMove(m).catch(fail); });
 function fail(e) { $('#load').hidden = false; $('#load').textContent = 'Failed to load: ' + (e && e.message || e) + '. Reload the page.'; console.error(e); }
 
 function resize() {
   if (renderer.xr.isPresenting) return;
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
-  camera.aspect = w / h; camera.updateProjectionMatrix(); bloom.resolution.set(w, h);
+  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(basePR() * dyn); renderer.setSize(w, h, false);
+  if (composer) { composer.setPixelRatio(basePR() * dyn); composer.setSize(w, h); bloom.resolution.set(w, h); }
+  camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+// Mengubah ukuran kanvas mengosongkannya (hitam). Karena itu perubahan ukuran ditunda ke awal frame berikutnya
+// dan langsung digambar di frame yang sama, sehingga tidak ada frame hitam yang tampil.
+let needResize = false;
+const requestResize = () => { needResize = true; };
+addEventListener('resize', requestResize); resize();
+
+// ---------- pemantau frame rate: resolusi dinamis, lalu turun otomatis ke Smooth ----------
+// Bila Smooth di resolusi terendah tetap < ±40 fps, kunci 30 fps: gerak lebih rata & perangkat tidak terlalu panas.
+let ema = 16, acc = 0, good = 0, bad = 0, slow = 0, cap30 = params.get('fps') === '30', capAcc = 0;
+const minDyn = () => (low ? 0.5 : 0.6);
+function goLow() {   // tanpa muat ulang: matikan bloom, bayangan & MSAA (bagian termahal), turunkan resolusi
+  low = true; dyn = 1; renderer.shadowMap.enabled = false;
+  scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+  if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer = null; bloom = null; }
+  if (crowdOn) { crowdOn = false; crowd.visible = false; $('#crowd').checked = false; }   // 31 karakter beranimasi: beban CPU terbesar
+  if (a_cur && (a_cur.props || []).includes('gamelan')) addProps(a_cur);   // tukar ke gamelan ringan
+  document.querySelectorAll('#quality .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.q === 'low')));
+  qInfo('Switched to smooth graphics because this device was running slowly.');
+  requestResize();
+}
+// Masa tenang 4 detik setelah arena/tari/kostum dimuat: frame pertama lambat karena shader & tekstur baru
+// disiapkan GPU, bukan karena perangkatnya lemah. Tanpa ini resolusi turun beruntun di awal (layar berkedip).
+let warmUntil = 0;
+function warmUp() { warmUntil = performance.now() + 4000; acc = 0; good = 0; bad = 0; slow = 0; }
+function monitor(ms) {
+  if (performance.now() < warmUntil) { ema = cap30 ? 1000 / 30 : 1000 / 60; return; }
+  ema += (ms - ema) * 0.05; acc += ms;
+  if (acc < 1000) return; acc = 0;
+  const target = cap30 ? 1000 / 30 : 1000 / 60;   // ms per frame yang dikejar
+  // jarang & bertahap agar resolusi tidak naik-turun terus: turun setelah 2 detik lambat, naik setelah 10 detik lancar
+  if (ema > target * 1.4 && dyn > minDyn()) { good = 0; if (++bad >= 2) { bad = 0; dyn = Math.max(minDyn(), dyn - 0.1); requestResize(); } }
+  else if (ema < target * 1.08 && dyn < 1) { bad = 0; if (++good >= 10) { good = 0; dyn = Math.min(1, dyn + 0.1); requestResize(); } }
+  else { good = 0; bad = 0; }
+  if (dyn <= minDyn() + 0.001 && ema > 28 && !cap30) {
+    if (++slow >= 3) { slow = 0; if (!low && !qForced) goLow(); else if (low) { cap30 = true; ema = target * 2; } }
+  } else slow = 0;
+}
+
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.1);
+  let raw = clock.getDelta();
   if (document.hidden && !renderer.xr.isPresenting) return;
-  if (mixer) mixer.update(dt);
-  if (crowd.visible) for (const u of crowdMix) u.mx.update(dt);
+  if (cap30 && !renderer.xr.isPresenting) { capAcc += raw; if (capAcc < 1 / 30 - 0.004) return; raw = capAcc; capAcc = 0; }
+  const dt = Math.min(raw, 0.1);
+  if (dancerRig && curClip) {
+    if (playing) danceTime += dt * speed;
+    // iringan asli sebagai jam acuan: koreksi bila selisih > 0,12 s (lintas ujung loop juga)
+    const tr = syncedTrack();
+    if (tr && playing && !audio.paused && audio.readyState >= 2) {
+      const D = curClip.duration, at = audio.currentTime - (tr.offset || 0);
+      let diff = (at - danceTime) % D; if (diff > D / 2) diff -= D; else if (diff < -D / 2) diff += D;
+      if (Math.abs(diff) > 0.12) danceTime += diff;
+    }
+    dancerRig.apply(sampleClip(curClip, danceTime, frame));
+  }
+  if (crowd.visible && crowdMix.length) {
+    crowdTick += dt;
+    if (!low || (crowdTick >= 1 / 30)) { for (const u of crowdMix) u.mx.update(crowdTick); crowdTick = 0; }
+  }
   if (renderer.xr.isPresenting) renderer.render(scene, camera);
-  else { controls.update(); composer.render(); }
+  else {
+    if (needResize) { needResize = false; resize(); }
+    controls.update();
+    if (composer) composer.render(); else renderer.render(scene, camera);
+    if (arenaReady && $('#load').hidden) monitor(raw * 1000);
+  }
 });
 
 (async () => {
   try {
-    const idx = await (await fetch('assets/ml/anim/m2mr/index.json')).json();
-    moves = idx.filter((r) => r.rig);
+    // tari rekaman NaraMotion (Pendet, Piring, Saman) + gerak dasar Bali & tari dari video (rig Mixamo, di-retarget)
+    const [recs, idx] = await Promise.all([
+      fetch('assets/arena/tari/index.json').then((r) => r.json()),
+      fetch('assets/ml/anim/m2mr/index.json').then((r) => r.json()).catch(() => []),
+    ]);
+    moves = Object.entries(recs).map(([dance, meta]) => ({ ds: 'rec', key: 'rec/' + dance, dance, meta, region: meta.region, gerak: `${meta.title} · ${meta.region} (${mmss(meta.duration)})` }));
+    moves.push(...idx.filter((r) => r.rig));
     // tari utuh dari video YouTube/Drive (SAM 3D Body). Lisensi YouTube standar hanya untuk internal → tampil bila ?internal=1
-    const q0 = new URLSearchParams(location.search), showInt = q0.get('internal') === '1';
-    for (const f of ['yt', ...(showInt ? ['yt_internal'] : [])]) {
+    for (const f of ['yt', ...(params.get('internal') === '1' ? ['yt_internal'] : [])]) {
       try { const yt = await (await fetch(`assets/ml/rig_penari/${f}/index.json`)).json(); moves.push(...yt.map((r) => ({ ...r, ds: 'yt' }))); } catch (e) { /* belum ada / tidak di-deploy */ }
     }
+    const opts = (ds, extra = () => true) => moves.map((m, i) => m.ds === ds && extra(m) ? `<option value="${i}">${escH(m.gerak)}</option>` : '').join('');
     const regions = [...new Set(moves.filter((m) => m.ds === 'yt').map((m) => m.region))];
-    sel.innerHTML = ['putri', 'putra'].map((ds) => `<optgroup label="Balinese basic moves, ${ds === 'putri' ? 'female' : 'male'}">${moves.map((m, i) => m.ds === ds ? `<option value="${i}">${m.gerak}</option>` : '').join('')}</optgroup>`).join('')
-      + regions.map((rg) => `<optgroup label="Dances from video · ${rg === 'Jawa' ? 'Java' : rg}">${moves.map((m, i) => m.ds === 'yt' && m.region === rg ? `<option value="${i}">${escH(m.gerak)}</option>` : '').join('')}</optgroup>`).join('');
-    const q = new URLSearchParams(location.search), start = Math.max(0, moves.findIndex((m) => m.key === q.get('gerak')));
+    sel.innerHTML = `<optgroup label="Recorded with NaraMotion (full dances)">${opts('rec')}</optgroup>`
+      + ['putri', 'putra'].map((ds) => `<optgroup label="Balinese basic moves, ${ds === 'putri' ? 'female' : 'male'}">${opts(ds)}</optgroup>`).join('')
+      + regions.map((rg) => `<optgroup label="Dances from video · ${rg === 'Jawa' ? 'Java' : rg}">${opts('yt', (m) => m.region === rg)}</optgroup>`).join('');
+    const start = Math.max(0, moves.findIndex((m) => m.key === params.get('gerak')));
     sel.value = String(start);
-    await skyReady; await showArena(ARENAS[0]); await showMove(moves[start]);
+    if (charId) document.querySelectorAll('#chars .chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.char === charId)));
+    else matchCostume(moves[start]);
+    getDancer(charId); getClip(moves[start]);   // mulai unduh penari & gerak bersamaan dengan arena
+    await showArena(arena0); await showMove(moves[start]);
     arenaReady = true;
     checkVRSupport();
-    await initMusic(); await buildCrowd();
+    await initMusic(recs);
+    if (crowdOn) buildCrowd();
   } catch (e) { fail(e); }
 })();
 </script>

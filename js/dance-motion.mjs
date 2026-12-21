@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { loadClientAvatars, hasClientMotion, sampleClientPose, swingClientArm } from './client-avatars.mjs?v=20261221-l';
+import { loadClientAvatars, hasClientMotion, sampleClientPose, swingClientArm } from './client-avatars.mjs?v=20261221-o';
 export { loadClientAvatars, hasClientMotion };
 
 // Illustrative choreography, informed by the three local dance references.

@@ -21,7 +21,7 @@
     .map(([name, value]) => [name, value.toArray()]));
   let fieldDances;
   function loadFieldDances() {
-    fieldDances ||= import('./dance-motion.mjs?v=20261221-l').then(async ({ DANCES, dancerPose, studentDancePose, loadClientAvatars, hasClientMotion }) => {
+    fieldDances ||= import('./dance-motion.mjs?v=20261221-o').then(async ({ DANCES, dancerPose, studentDancePose, loadClientAvatars, hasClientMotion }) => {
       await loadClientAvatars();
       return Object.entries(DANCES).map(([id, dance]) => {
         const key = 'sim-' + id, motifs = FIELD_MOTIFS[id];
@@ -440,7 +440,7 @@
     function loadAvatar() {
       if (avatar || avatarLoading) return;
       avatarLoading = true;
-      import('./studio-view.mjs?v=20261221-l').then(({ createStudioView }) =>
+      import('./studio-view.mjs?v=20261221-o').then(({ createStudioView }) =>
         createStudioView(modelCanvas, { nodes: studioNodes, bones: M.BONES, cameraState: stage, onSelectNode: selectNode })
       ).then((instance) => {
         avatar = instance;
@@ -885,7 +885,7 @@
       }
       if (classLoading) return;
       classLoading = true;
-      import('./studio-view.mjs?v=20261221-l').then(({ createStudioView }) => Promise.all([
+      import('./studio-view.mjs?v=20261221-o').then(({ createStudioView }) => Promise.all([
         createStudioView(referenceCanvas, { nodes: [], bones: M.BONES, cameraState: ref, classroom: true }),
         createStudioView(studentCanvas, { nodes: M.NODES, bones: M.BONES, cameraState: stu, classroom: true }),
       ])).then((views) => {

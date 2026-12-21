@@ -23,16 +23,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221-l">
+<link rel="stylesheet" href="css/style.css?v=20261221-o">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
 
-<dialog class="cinematic-opening" id="cinematic-opening" aria-label="NaraMotion opening animation" tabindex="-1">
-  <div class="cinematic-lockup" role="img" aria-label="NaraMotion">
-    <div class="cinematic-logo-part cinematic-emblem" aria-hidden="true"></div>
-    <div class="cinematic-logo-part cinematic-wordmark" aria-hidden="true"></div>
-  </div>
+<dialog class="cinematic-opening" id="cinematic-opening" aria-label="NaraMotion opening video" tabindex="-1">
+  <video class="cinematic-video" id="cinematic-video" poster="assets/opening/pembuka.jpg" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
   <button type="button" class="cinematic-skip">Click anywhere to skip</button>
 </dialog>
 
@@ -93,8 +90,8 @@
   </section>
   <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
   <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="auto" loop></audio>
-  <script src="js/audio.js?v=20261221-l"></script>
-  <script src="js/opening.js?v=20261221-l"></script>
+  <script src="js/audio.js?v=20261221-o"></script>
+  <script src="js/opening.js?v=20261221-o"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -236,6 +233,31 @@
           <p class="fine" id="hw-note"></p>
         </div>
       </div>
+
+      <article class="device-breakdown frame" id="device-breakdown" aria-labelledby="device-breakdown-title">
+        <div class="db-head">
+          <div><p class="eyebrow">Inside a sensor module</p>
+            <h3 class="h3" id="device-breakdown-title">Arm module and wrist module, taken apart</h3></div>
+          <div class="db-controls">
+            <button type="button" class="btn btn-line btn-sm" id="db-toggle" aria-pressed="false">Take apart</button>
+            <label class="db-slider"><span class="sr">Separation</span><input type="range" id="db-explode" min="0" max="100" value="0" aria-label="Separate the parts"></label>
+          </div>
+        </div>
+        <div class="db-grid">
+          <div class="db-stage" id="db-stage">
+            <canvas id="db-canvas" tabindex="0" aria-label="3D model of the sensor module. Drag to rotate. Select a part to read about it."></canvas>
+            <svg class="db-lines" id="db-lines" aria-hidden="true"></svg>
+            <div class="db-labels" id="db-labels" aria-hidden="true"></div>
+            <p class="db-status fine" id="db-status" role="status">Loading 3D model…</p>
+            <p class="db-hint fine">Drag to rotate · select a part</p>
+          </div>
+          <div class="db-side">
+            <ul class="db-parts" id="db-parts" aria-label="Module parts"></ul>
+            <div class="db-detail" id="db-detail" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="fine">Casing, lid, strap clamp, screws and wrist housing are the team's 3D-printed designs. The boards, battery and sensor are simplified stand-ins. The same view appears in the product video.</p>
+      </article>
 
       <ol class="mini-steps">
         <li><b>Wear</b>A VR headset for the head, ten sensors on the body, linked in pairs by short cables.</li>
@@ -947,16 +969,17 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/offline.js?v=20261221-l"></script>
+<script src="js/offline.js?v=20261221-o"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261221-l"></script>
-<script src="js/camera.js?v=20261221-l"></script>
-<script src="js/app.js?v=20261221-l"></script>
+<script src="js/motion.js?v=20261221-o"></script>
+<script src="js/camera.js?v=20261221-o"></script>
+<script src="js/app.js?v=20261221-o"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261221-l"></script>
-<script type="module" src="js/hero-motion.js?v=20261221-l"></script>
+<script src="js/landing.js?v=20261221-o"></script>
+<script type="module">import { initDeviceBreakdown } from './js/device-breakdown.mjs?v=20261221-o'; initDeviceBreakdown();</script>
+<script type="module" src="js/hero-motion.js?v=20261221-o"></script>
 </body>
 </html>
