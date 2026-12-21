@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { createClientActor } from './client-avatars.mjs?v=20261222-b';
-import { DANCES } from './dance-motion.mjs?v=20261222-b';
+import { createClientActor } from './client-avatars.mjs?v=20261222-c';
+import { DANCES } from './dance-motion.mjs?v=20261222-c';
 
 // Shared illustrative dancer geometry for the landing simulation and Dance Class.
 const TAU = Math.PI * 2;
@@ -335,8 +335,8 @@ function setHand(hand, wrist, tip, normal, curl, spread) {
   hand.thumb.rotation.x = curl * 0.55;
 }
 
-export function buildDancer(id, anatomy = null) {
-  const clientActor = createClientActor(id);
+export function buildDancer(id, anatomy = null, variation = 0) {
+  const clientActor = createClientActor(id, variation);
   if (clientActor) return clientActor;
   const tracking = id === 'tracking';
   const colors = tracking ? { cloth: 0x383e40, secondary: 0x22292a, trim: 0x777d7c } : DANCES[id].palette;
@@ -456,18 +456,18 @@ export function buildDancer(id, anatomy = null) {
 export function lightStage(scene, renderer, quality = 1024) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = quality > 0;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene.add(new THREE.HemisphereLight(0xfff3e6, 0x45382c, 1.85));
-  const key = new THREE.DirectionalLight(0xffecd5, 2.65);
+  scene.add(new THREE.HemisphereLight(0xfff7ee, 0x685344, 1.45));
+  const key = new THREE.DirectionalLight(0xfff0df, 2.45);
   key.position.set(3, 5, 3); key.castShadow = quality > 0;
   if (quality > 0) key.shadow.mapSize.set(quality, quality);
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12 });
-  key.shadow.normalBias = 0.025;
+  key.shadow.normalBias = 0.012;
   key.target.position.set(0, 0.65, 0); scene.add(key, key.target);
-  const fill = new THREE.DirectionalLight(0xcbd7eb, 1.0); fill.position.set(-3, 2, 3); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xf2c18a, 1.65); rim.position.set(0, 3, -4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xe6edfa, 1.25); fill.position.set(-3, 2, 3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xf2cda4, 1.45); rim.position.set(0, 3, -4); scene.add(rim);
 }
 
 let stageTexture;

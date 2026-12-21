@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { makeRig } from './client-avatars.mjs?v=20261222-b';
+import { makeRig } from './client-avatars.mjs?v=20261222-c';
+import { prepareAvatar } from './avatar-details.mjs?v=20261222-c';
 
 // Penari Dance Arena: kostum klien Nara Motion (Pendet, Piring, Saman; rig MPFB) yang digerakkan
 // oleh (a) tari rekaman lengkap dari assets/arena/tari/*.bin (tools/build_arena_dances.py) atau
@@ -17,9 +18,10 @@ const NB = BONES.length;
 const PENDET_FINGERS = [-30, -12, 3, -3, -12, 1, 35, -10, 2, 20, -5, -2];
 
 // ---------- kostum ----------
-export function createDancer(gltf) {
+export function createDancer(gltf, id) {
+  prepareAvatar(gltf.scene);
   const model = SkeletonUtils.clone(gltf.scene);
-  const rig = makeRig(model, { bones: BONES });
+  const rig = makeRig(model, { bones: BONES, id });
   return { group: rig.group, rig };
 }
 
@@ -130,6 +132,7 @@ export function sampleClip(clip, t, frame) {
   }
   const blinkPosition = (local + 0.9) % 3.6;
   frame.blink = Math.max(0, 1 - Math.abs(blinkPosition - 0.11) / 0.11);
+  frame.time = t;
   frame.handStyle = clip.handStyle || null;
   return frame;
 }

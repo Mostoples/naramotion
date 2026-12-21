@@ -1,5 +1,5 @@
 {
-  "revision": "20261222-b",
+  "revision": "20261222-c",
   "core": [
     "404.html",
     "arena.html",
@@ -132,6 +132,7 @@
     "js/audio.js",
     "js/camera.js",
     "js/arena-dancer.mjs",
+    "js/avatar-details.mjs",
     "js/client-avatars.mjs",
     "js/dance-motion.mjs",
     "js/dancer-model.mjs",
@@ -150,6 +151,8 @@
     "museum.html"
   ],
   "extra": [
+    "assets/arena/aula.glb",
+    "assets/arena/aula-lightmap.webp",
     "assets/arena/borobudur.glb",
     "assets/arena/gamelan.glb",
     "assets/arena/joglo.glb",

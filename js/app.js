@@ -21,7 +21,7 @@
     .map(([name, value]) => [name, value.toArray()]));
   let fieldDances;
   function loadFieldDances() {
-    fieldDances ||= import('./dance-motion.mjs?v=20261222-b').then(({ DANCES, dancerPose, studentDancePose, loadClientAvatar, hasClientMotion }) => {
+    fieldDances ||= import('./dance-motion.mjs?v=20261222-c').then(({ DANCES, dancerPose, studentDancePose, loadClientAvatar, hasClientMotion }) => {
       return Object.entries(DANCES).map(([id, dance]) => {
         const key = 'sim-' + id, motifs = FIELD_MOTIFS[id];
         let pending;
@@ -276,7 +276,7 @@
       }
       if (classLoading) return;
       classLoading = true;
-      import('./avatar-view.mjs?v=20261222-b').then(({ createAvatarView }) => Promise.all([
+      import('./avatar-view.mjs?v=20261222-c').then(({ createAvatarView }) => Promise.all([
         createAvatarView(referenceCanvas, { nodes: [], bones: M.BONES, cameraState: ref, classroom: true }),
         createAvatarView(studentCanvas, { nodes: M.NODES, bones: M.BONES, cameraState: stu, classroom: true }),
       ])).then((views) => {
@@ -526,7 +526,7 @@
       loadFieldDances().then((dances) => {
         featured.innerHTML = dances.map((dance) => `
           <article class="archive-dance frame">
-            <img src="assets/3d/${esc(dance.motionId)}-preview.webp" alt="3D pose of ${esc(dance.name)}" width="720" height="440" loading="lazy">
+            <img src="assets/3d/${esc(dance.motionId)}-preview.webp?v=20261222-c" alt="3D pose of ${esc(dance.name)}" width="720" height="440" loading="lazy">
             <div class="archive-dance-body">
               <div><h3>${esc(dance.name)}</h3><span class="region">${esc(dance.region)}</span></div>
               <p>${esc(dance.about)}</p>

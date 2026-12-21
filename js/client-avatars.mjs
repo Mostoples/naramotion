@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
+import { prepareAvatar, avatarAppearance, floorContacts, findFloor, contactShadows } from './avatar-details.mjs?v=20261222-c';
 
 // Costumes and video-derived reference motion from naramotion-client. The
 // source rig uses world-space rotation deltas, a neutral downward limb axis,
@@ -94,7 +95,7 @@ function estimatedHands(style, bones) {
   });
 }
 
-export function makeRig(model, clip) {
+export function makeRig(model, clip, { variation = 0, visual = true } = {}) {
   const group = new THREE.Group();
   const basis = new THREE.Group(), root = new THREE.Group(), orientation = new THREE.Group();
   group.add(basis); basis.add(root); root.add(orientation);
@@ -105,6 +106,9 @@ export function makeRig(model, clip) {
     if (object.isBone) bones.set(object.name, object);
     if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; object.frustumCulled = false; }
   });
+  const contacts = floorContacts(model, bones);
+  const updateAppearance = visual ? avatarAppearance(model, variation) : null;
+  const updateShadows = visual ? contactShadows(group, contacts) : null;
   const driven = mappings.map(([part, name, child, direction]) => {
     const bone = bones.get(name), source = clip.bones.indexOf(part);
     if (!bone || source < 0) throw new Error(`Missing client rig bone ${name}`);
@@ -125,11 +129,6 @@ export function makeRig(model, clip) {
     return { bone, local: bone.worldToLocal(point.add(V(0, -0.06 * length, -0.05 * length))) };
   });
   const fingers = ['l', 'r'].map((suffix) => fingerHinges(model, suffix));
-  const eyelids = [];
-  model.traverse((object) => {
-    const index = object.morphTargetDictionary?.kedip;
-    if (index !== undefined) eyelids.push({ object, index });
-  });
   basis.rotation.y = Math.PI;
   group.updateMatrixWorld(true);
   const rig = {
@@ -155,13 +154,16 @@ export function makeRig(model, clip) {
           hinge.bone.quaternion.copy(hinge.rest).premultiply(Q().setFromAxisAngle(hinge.axis, THREE.MathUtils.degToRad(angle)));
         });
       }
-      // relatif terhadap tinggi grup, agar penari juga menapak bila diletakkan di lantai yang lebih tinggi (arena)
+      // Ground the posed soles/knees against the actual stage height, including
+      // when the actor has been moved into a different arena or into a group.
+      group.updateMatrixWorld(true);
       const base = group.matrixWorld.elements[13];
-      const floor = Math.min(...feet.map((bone) => position(bone).y - base - ground),
+      const floor = contacts.length ? findFloor(contacts, base) : Math.min(...feet.map((bone) => position(bone).y - base - ground),
         ...knees.map(({ bone, local }) => bone.localToWorld(local.clone()).y - base));
       root.position.y -= floor;
-      for (const { object, index } of eyelids) object.morphTargetInfluences[index] = frame.blink;
       group.updateMatrixWorld(true);
+      updateAppearance?.(frame, clip.id);
+      updateShadows?.(floor, base);
     },
   };
   return rig;
@@ -199,7 +201,7 @@ function sampleFrame(clip, time) {
   }
   const blinkPosition = (local + 0.9) % 3.6;
   const blink = Math.max(0, 1 - Math.abs(blinkPosition - 0.11) / 0.11);
-  return { deltas, position: translation.map((value, i) => value - clip.center[i]), fingers, blink, handStyle: clip.handStyle };
+  return { deltas, position: translation.map((value, i) => value - clip.center[i]), fingers, blink, time, handStyle: clip.handStyle };
 }
 
 export function loadClientAvatar(id) {
@@ -226,7 +228,8 @@ export function loadClientAvatar(id) {
     const gltf = lite ? await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js')
       .then(({ MeshoptDecoder }) => { loader.setMeshoptDecoder(MeshoptDecoder); return load(true); })
       .catch(() => load(false)) : await load(false);
-    const sampler = makeRig(cloneSkeleton(gltf.scene), clip);
+    prepareAvatar(gltf.scene);
+    const sampler = makeRig(cloneSkeleton(gltf.scene), clip, { visual: false });
     library.set(id, { clip, template: gltf.scene, sampler });
     return true;
   }).catch((error) => { console.warn(`Client dancer ${id} unavailable`, error.message); return false; })
@@ -275,10 +278,10 @@ export function swingClientArm(id, pose, suffix, swing) {
   for (const part of ['UPPER_ARM', 'LOWER_ARM', 'HAND']) pose.clientFrame.deltas[clip.bones.indexOf(`${side}_${part}`)].premultiply(correction);
 }
 
-export function createClientActor(id) {
+export function createClientActor(id, variation = 0) {
   const entry = library.get(id);
   if (!entry) return null;
-  const rig = makeRig(cloneSkeleton(entry.template), entry.clip);
+  const rig = makeRig(cloneSkeleton(entry.template), entry.clip, { variation });
   const markers = new THREE.Group(); rig.group.add(markers);
   const names = ['chest', 'spine', 'uArmL', 'uArmR', 'fArmL', 'fArmR', 'thighL', 'thighR', 'shinL', 'shinR', 'head'];
   const geometry = new THREE.BoxGeometry(0.042, 0.03, 0.026);

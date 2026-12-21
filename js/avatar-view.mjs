@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261222-b';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261222-b';
+import { DANCES, hasClientMotion } from './dance-motion.mjs?v=20261222-c';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261222-c';
 
 const V = (point) => new THREE.Vector3(...point);
 const UP = new THREE.Vector3(0, 1, 0);

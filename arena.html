@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0704">
 <title>Dance Arena · NaraMotion</title>
-<meta name="description" content="NaraMotion Dance Arena: choose a stage (Javanese pendapa, Borobudur, the Trowulan gate or a golden stage) and watch the Pendet dancer perform Pendet, Piring and Saman recorded with NaraMotion.">
+<meta name="description" content="NaraMotion Dance Arena: choose the NaraMotion VR hall, Javanese pendapa, Borobudur, Trowulan gate or Golden Stage and watch Pendet, Piring and Saman recorded with NaraMotion.">
 <link rel="icon" href="assets/logo/favicon-64.png" type="image/png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- font tidak menahan render (penting di koneksi/perangkat lambat) -->
@@ -54,8 +54,8 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- unduh modul lokal sejak awal (paralel), bukan menunggu rantai import -->
 <link rel="modulepreload" href="./js/vendor/three.module.min.js">
-<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261222-b">
-<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261222-b">
+<link rel="modulepreload" href="./js/arena-dancer.mjs?v=20261222-c">
+<link rel="modulepreload" href="./js/client-avatars.mjs?v=20261222-c">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
@@ -108,7 +108,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
-import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261222-b';
+import { createDancer, loadRecordedClip, clipFromMixamo, createFrame, sampleClip } from './js/arena-dancer.mjs?v=20261222-c';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -149,6 +149,8 @@ qInfo(low ? (qForced ? 'Smooth graphics for lower-spec devices.' : 'Smooth graph
 const ARENAS = [
   { id: 'panggung', name: 'Golden Stage', file: null, props: ['gamelan'], cam: [1.45, 1.75, 4.6], exposure: 0.82, fill: 4, crowdR: 1.42, crowdY: -0.4,
     desc: 'A night stage with spotlights and gamelan music.' },
+  { id: 'aula', name: 'NaraMotion VR Hall', file: 'assets/arena/aula.glb', indoor: true, size: 17, cam: [0.6, 1.5, 5.2], exposure: 0.88, fill: 6, crowdR: 0.74,
+    desc: 'The original Balai Tari from the NaraMotion VR client, with cultural exhibits, carved wood and batik textiles.' },
   { id: 'joglo', name: 'Joglo Pendapa', file: 'assets/arena/joglo.glb', size: 48, spot: { xf: 0.49, zf: 0.67 }, cam: [3.2, 1.7, 4.2], sun: [42, 150], turbidity: 5, exposure: 0.6, fill: 12, env: 0.4, props: ['gamelan'], swap: [/Concrete/, 'brick_floor_02', 2.2],
     desc: 'The open hall of a Javanese joglo house, where palace and studio dances are performed. Late-afternoon light from the side.',
     credit: '“Rumah Joglo Jawa” by mokhammadsoni', url: 'https://sketchfab.com/3d-models/rumah-joglo-jawa-285d403781454614b04e97b64454ff73' },
@@ -231,6 +233,14 @@ const loadSky = () => skyReady ||= Promise.all([low ? null : new RGBELoader().lo
 }).catch((e) => console.warn('Langit foto gagal, pakai langit sintetis', e));
 // tekstur lantai PBR (Poly Haven, CC0): warna, normal, kekasaran (Smooth: warna saja); ulang per ukuran ubin (m)
 const texL = new THREE.TextureLoader(), floorMats = {};
+let hallLightmap;
+function loadHallLightmap() {
+  return hallLightmap ||= texL.loadAsync('assets/arena/aula-lightmap.webp').then((texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace; texture.flipY = false; texture.channel = 1;
+    texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter;
+    return texture;
+  }).catch((error) => { hallLightmap = null; throw error; });
+}
 function floorMat(name, tile, extra = {}) {
   const k = name + tile; if (floorMats[k]) return floorMats[k];
   const t = (suf, srgb) => { const x = texL.load(`assets/arena/tex/${name}_${suf}.jpg`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = low ? 2 : 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.repeat.setScalar(tile); return x; };
@@ -292,7 +302,7 @@ function floorAt(root, x, z, fromY) {
 let a_cur = null;
 async function showArena(a) { a_cur = a;
   $('#load').hidden = false; $('#load').textContent = `Loading ${a.name}…`;
-  const [model] = await Promise.all([a.file ? load(a.file) : null, a.file ? loadSky() : null]);
+  const [model, lightmap] = await Promise.all([a.file ? load(a.file) : null, a.indoor ? loadHallLightmap() : a.file ? loadSky() : null]);
   if (a_cur !== a) return;   // arena lain sudah dipilih selama memuat
   if (arenaObj) scene.remove(arenaObj); scene.remove(stage, sky, plaza); propObjs.forEach((p) => scene.remove(p)); propObjs = [];
   renderer.toneMappingExposure = a.exposure;
@@ -303,7 +313,19 @@ async function showArena(a) { a_cur = a;
     box.setFromObject(g); const c = box.getCenter(new THREE.Vector3());
     g.position.x -= c.x; g.position.z -= c.z; g.position.y -= box.min.y; g.updateMatrixWorld(true);
     box.setFromObject(g);
-    g.traverse((o) => { if (o.isMesh) { o.castShadow = !low; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = a.env ?? 1; if (a.env != null && o.material.roughness != null) o.material.roughness = Math.max(o.material.roughness, 0.6); } } });
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = !low && !a.indoor; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = a.env ?? 1; if (a.env != null && o.material.roughness != null) o.material.roughness = Math.max(o.material.roughness, 0.6); } } });
+    if (a.indoor) {
+      let lightmapScale = 1;
+      g.traverse((o) => { if (typeof o.userData.lightmapScale === 'number') lightmapScale = o.userData.lightmapScale; });
+      g.traverse((o) => {
+        if (!o.isMesh) return;
+        const source = o.material;
+        // Match the client's baked hall lighting, separately from dancer lights.
+        const color = source.name === 'nyala' ? new THREE.Color(0xffe2b0) : source.name === 'teks' ? new THREE.Color(0xe8c95a) : source.color;
+        o.material = new THREE.MeshBasicMaterial({ name: source.name, map: source.map, color, side: source.side,
+          lightMap: o.geometry.hasAttribute('uv1') ? lightmap : null, lightMapIntensity: Math.PI * lightmapScale, toneMapped: false });
+      });
+    }
     // lantai beton model (tekstur 32×4 px hampir putih → kesan berkabut) diganti tekstur foto
     if (a.swap) g.traverse((o) => {
       if (!o.isMesh || !a.swap[0].test(o.name + ' ' + (o.material && o.material.name))) return;
@@ -316,13 +338,19 @@ async function showArena(a) { a_cur = a;
     let x = 0, z = 0; const bs = box.getSize(new THREE.Vector3());
     if (a.spot === 'front') z = box.max.z + (a.gap || 3);
     else if (a.spot && a.spot.xf != null) { x = box.min.x + a.spot.xf * bs.x; z = box.min.z + a.spot.zf * bs.z; }
-    const y = a.spot === 'front' ? 0 : floorAt(g, x, z, box.min.y + bs.y * 0.35);
+    const y = a.indoor || a.spot === 'front' ? 0 : floorAt(g, x, z, box.min.y + bs.y * 0.35);
     dancerSpot.set(x, y ?? 0, z);
     scene.add(g); arenaObj = g;
     if (a.spot === 'front') { plaza.material = a.floor ? floorMat(a.floor, 320 / (a.tile || 2.5)) : new THREE.MeshStandardMaterial({ color: a.ground || 0x857257, roughness: 0.95 }); scene.add(plaza); }   // pelataran di ketinggian dunia 0 (bukan anak model)
-    const sp = setSky(a.sun[0], a.sun[1], a.turbidity);
-    sun.position.copy(dancerSpot).addScaledVector(sp, 30); sun.target.position.copy(dancerSpot); sun.intensity = 3.2; hemi.intensity = 0.35;
-    scene.fog = skyHDR ? new THREE.Fog(0xc2c7cb, 45, 170) : new THREE.Fog(0xcfb79a, 90, 600);   // ujung pelataran melebur ke cakrawala foto
+    if (a.indoor) {
+      scene.environment = roomEnv; scene.environmentIntensity = 0.55; scene.background = new THREE.Color(0x18110c); scene.fog = null;
+      sun.position.copy(dancerSpot).add(new THREE.Vector3(3, 5, 4)); sun.target.position.copy(dancerSpot);
+      sun.intensity = 1.55; hemi.intensity = 0.75;
+    } else {
+      const sp = setSky(a.sun[0], a.sun[1], a.turbidity);
+      sun.position.copy(dancerSpot).addScaledVector(sp, 30); sun.target.position.copy(dancerSpot); sun.intensity = 3.2; hemi.intensity = 0.55;
+      scene.fog = skyHDR ? new THREE.Fog(0xc2c7cb, 45, 170) : new THREE.Fog(0xcfb79a, 90, 600);   // ujung pelataran melebur ke cakrawala foto
+    }
   } else {
     scene.add(stage); arenaObj = null; dancerSpot.set(0, 0, 0);
     scene.environment = roomEnv; scene.environmentIntensity = 0.65; scene.background = new THREE.Color(0x100906); scene.fog = null;
@@ -338,7 +366,7 @@ async function showArena(a) { a_cur = a;
   sun.shadow.camera.updateProjectionMatrix();
   $('#desc').textContent = a.desc;
   const cr = [a.credit && `Arena: <a href="${a.url}" target="_blank" rel="noopener">${a.credit}</a>`, ...(a.props || []).map((p) => `Props: <a href="${PROPS[p].url}" target="_blank" rel="noopener">${PROPS[p].credit}</a>`)].filter(Boolean);
-  $('#credit').innerHTML = cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab).' + (a.id === 'trowulan' ? ' Brick material colours adapted.' : '') : '';
+  $('#credit').innerHTML = a.indoor ? 'Balai Tari model and baked lighting: NaraMotion client. Inter: SIL OFL 1.1. Exhibit textures adapted from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Batik_Mega_Mendung.jpg" target="_blank" rel="noopener">Mega Mendung by Gunarta (CC BY-SA 4.0)</a> and <a href="https://commons.wikimedia.org/wiki/File:COLLECTIE_TROPENMUSEUM_Wajangfiguur_pauzeteken_TMnr_20026699.jpg" target="_blank" rel="noopener">Gunungan by Boy Lawson / Collectie Wereldmuseum (CC BY-SA 3.0)</a>.' : cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab).' + (a.id === 'trowulan' ? ' Brick material colours adapted.' : '') : '';
   $('#load').hidden = true; warmUp();
   addProps(a);
 }
@@ -395,7 +423,7 @@ function getDancer(id) {
   if (!dancers.has(id)) {
     const ch = CHARS.find((c) => c.id === id);
     // Smooth: kostum ringan (tekstur WebP 1024 px + geometri meshopt, ±0,5 MB, bukan ±2,5 MB PNG 2048 px)
-    dancers.set(id, load(low ? `assets/3d/client/lite/${id}.glb` : ch.file).then(createDancer).catch((e) => { dancers.delete(id); throw e; }));
+    dancers.set(id, load(low ? `assets/3d/client/lite/${id}.glb` : ch.file).then((gltf) => createDancer(gltf, id)).catch((e) => { dancers.delete(id); throw e; }));
   }
   return dancers.get(id);
 }
@@ -422,7 +450,7 @@ async function showMove(m) {
     ? `Movement: the full ${escH(m.meta.title)} (${mmss(m.meta.duration)}), recorded with NaraMotion from field-test footage (${escH(m.meta.source)}, 16 December 2026) using video pose estimation.`
     : m.url ? `Movement digitised (SAM 3D Body) from <a href="${escH(m.url)}" target="_blank" rel="noopener">${escH(m.title || m.url)}</a>${m.channel ? ' · ' + escH(m.channel) : ''} · ${escH(m.license)}, retargeted to this costume.`
       : 'Movement: SAM 3D Body from videos by Hendrawan et al. (CC BY 4.0), retargeted from a Mixamo rig to this costume.';
-  $('#ccredit').innerHTML = `${escH(ch.credit)}. ${moveCredit}${clip.handStyle ? ' Hand articulation estimated from body pose.' : ''}`;
+  $('#ccredit').innerHTML = `${escH(ch.credit)}. ${moveCredit}${clip.handStyle ? ' Hand articulation estimated from body pose.' : ''} Facial expressions and gaze are illustrative.`;
   if (MUSIC && !userPickedMusic) setMusic(musicFor(m), false);
   else if (fresh) syncAudioToDance();
   if (crowdMix.length && crowd.visible) applause();

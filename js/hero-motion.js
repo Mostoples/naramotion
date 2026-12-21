@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
-import { DANCES, dancerPose, loadClientAvatar, hasClientMotion } from './dance-motion.mjs?v=20261222-b';
-import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261222-b';
+import { DANCES, dancerPose, loadClientAvatar, hasClientMotion } from './dance-motion.mjs?v=20261222-c';
+import { buildDancer, loadAnatomy, lightStage, makePlatform } from './dancer-model.mjs?v=20261222-c';
 
 // Video-derived dance references, with the illustrative joint preview as fallback.
 const TAU = Math.PI * 2;
@@ -26,7 +26,7 @@ function create3D(canvas, anatomy) {
     characters[id]?.dancers.forEach((dancer) => scene.remove(dancer.group));
     const count = id === 'saman' ? 3 : 1;
     const dancers = Array.from({ length: count }, (_, i) => {
-      const dancer = buildDancer(id, anatomy);
+      const dancer = buildDancer(id, anatomy, count > 1 ? i - 1 : 0);
       if (count > 1) dancer.group.position.x = (i - 1) * SAMAN_SPACING;
       dancer.group.visible = false; scene.add(dancer.group); return dancer;
     });
