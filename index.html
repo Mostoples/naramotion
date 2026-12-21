@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221-j">
+<link rel="stylesheet" href="css/style.css?v=20261221-k">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -93,8 +93,8 @@
   </section>
   <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
   <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="auto" loop></audio>
-  <script src="js/audio.js?v=20261221-j"></script>
-  <script src="js/opening.js?v=20261221-j"></script>
+  <script src="js/audio.js?v=20261221-k"></script>
+  <script src="js/opening.js?v=20261221-k"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -259,35 +259,34 @@
       <div class="product-demo frame" id="product-demo">
         <figure class="product-film">
           <div class="product-screen">
-            <video id="product-video" controls playsinline preload="metadata" aria-label="Mentor-provided NaraMotion product demonstration" hidden></video>
-            <div id="product-unavailable" class="product-source-preview">
+            <video id="product-video" controls playsinline preload="metadata" src="assets/product-demo/naramotion-video-produk-subtitle-en.mp4" poster="assets/product-demo/poster.jpg" aria-label="NaraMotion product demonstration with English subtitles"></video>
+            <div id="product-unavailable" class="product-source-preview" hidden>
               <img src="assets/logo/naramotion-mark.webp" alt="" width="116" height="116">
-              <strong>NaraMotion product walkthrough</strong>
-              <a class="btn btn-gold" href="https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view" target="_blank" rel="noopener">Watch source video ↗</a>
+              <strong>The video could not be played here</strong>
+              <a class="btn btn-gold" href="assets/product-demo/naramotion-video-produk-subtitle-en.mp4" target="_blank" rel="noopener">Open video directly ↗</a>
             </div>
           </div>
           <figcaption class="product-film-caption">
-            <div><strong id="product-chapter-title">Full product walkthrough</strong><span id="product-chapter-caption">Mentor-provided render · 2 min 48 s · Indonesian</span></div>
-            <a href="https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view" target="_blank" rel="noopener">Original video ↗</a>
+            <div><strong id="product-chapter-title">Full product walkthrough</strong><span id="product-chapter-caption">Mentor-provided render · 2 min 48 s · English subtitles</span></div>
           </figcaption>
         </figure>
         <aside class="product-chapters" aria-label="Demonstration chapters">
           <h3 class="h3">Explore the demonstration</h3>
           <div class="product-chapter-list">
-            <button type="button" data-product-chapter="vr" data-time="83.5" aria-pressed="false" disabled>
-              <img alt="" hidden><span><b>VR tracking</b><small>Avatar follows body movement</small></span><time>1:23</time>
+            <button type="button" data-product-chapter="vr" data-time="83.5" aria-pressed="false">
+              <img src="assets/product-demo/vr.jpg" alt="" loading="lazy"><span><b>VR tracking</b><small>Avatar follows body movement</small></span><time>1:23</time>
             </button>
-            <button type="button" data-product-chapter="learning" data-time="100" aria-pressed="false" disabled>
-              <img alt="" hidden><span><b>Dance learning</b><small>Virtual dance tutor and score</small></span><time>1:40</time>
+            <button type="button" data-product-chapter="learning" data-time="100" aria-pressed="false">
+              <img src="assets/product-demo/learning.jpg" alt="" loading="lazy"><span><b>Dance learning</b><small>Virtual dance tutor and score</small></span><time>1:40</time>
             </button>
-            <button type="button" data-product-chapter="museum" data-time="125.5" aria-pressed="false" disabled>
-              <img alt="" hidden><span><b>Cultural museum</b><small>Explore Indonesian heritage</small></span><time>2:05</time>
+            <button type="button" data-product-chapter="museum" data-time="125.5" aria-pressed="false">
+              <img src="assets/product-demo/museum.jpg" alt="" loading="lazy"><span><b>Cultural museum</b><small>Explore Indonesian heritage</small></span><time>2:05</time>
             </button>
-            <button type="button" data-product-chapter="piring" data-time="152.5" aria-pressed="false" disabled>
-              <img alt="" hidden><span><b>Piring &amp; digital archive</b><small>Piring, Pendet and Saman render</small></span><time>2:32</time>
+            <button type="button" data-product-chapter="piring" data-time="152.5" aria-pressed="false">
+              <img src="assets/product-demo/piring.jpg" alt="" loading="lazy"><span><b>Piring &amp; digital archive</b><small>Piring, Pendet and Saman render</small></span><time>2:32</time>
             </button>
           </div>
-          <button type="button" class="btn btn-line btn-sm" id="product-restart" hidden>Play from beginning</button>
+          <button type="button" class="btn btn-line btn-sm" id="product-restart">Play from beginning</button>
           <p class="fine product-provenance">Rendered demonstration from the mentor's product video. Research measurements are reported in <a href="#results">Results</a>.</p>
         </aside>
       </div>
@@ -948,16 +947,16 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/offline.js?v=20261221-j"></script>
+<script src="js/offline.js?v=20261221-k"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261221-j"></script>
-<script src="js/camera.js?v=20261221-j"></script>
-<script src="js/app.js?v=20261221-j"></script>
+<script src="js/motion.js?v=20261221-k"></script>
+<script src="js/camera.js?v=20261221-k"></script>
+<script src="js/app.js?v=20261221-k"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261221-j"></script>
-<script type="module" src="js/hero-motion.js?v=20261221-j"></script>
+<script src="js/landing.js?v=20261221-k"></script>
+<script type="module" src="js/hero-motion.js?v=20261221-k"></script>
 </body>
 </html>

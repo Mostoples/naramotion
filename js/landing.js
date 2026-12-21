@@ -201,7 +201,7 @@
   if (productVideo) {
     const chapterButtons = $$('#product-demo [data-product-chapter]');
     const restart = $('#product-restart');
-    const root = 'assets/research/local-footage/';
+    let pendingSeek = null;
     function chapterAt(time) {
       return chapterButtons.filter((button) => time >= Number(button.dataset.time)).at(-1);
     }
@@ -209,45 +209,36 @@
       chapterButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       $('#product-chapter-title').textContent = button ? $('b', button).textContent : 'Full product walkthrough';
       $('#product-chapter-caption').textContent = button
-        ? 'Mentor-provided render · ' + $('time', button).textContent + ' in the source video'
-        : 'Mentor-provided render · 2 min 48 s · Indonesian';
+        ? 'Mentor-provided render · ' + $('time', button).textContent + ' · English subtitles'
+        : 'Mentor-provided render · 2 min 48 s · English subtitles';
     }
-    async function playFrom(time, button) {
-      try {
-        if (productVideo.readyState === 0) await new Promise((resolve, reject) => {
-          productVideo.addEventListener('loadedmetadata', resolve, { once: true });
-          productVideo.addEventListener('error', reject, { once: true });
-        });
-        productVideo.currentTime = time; labelChapter(button);
-        if (matchMedia('(max-width: 1039px)').matches) productVideo.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-        await productVideo.play();
-      } catch { /* Native controls and the original video remain available. */ }
+    function seekToChapter() {
+      if (pendingSeek === null || productVideo.readyState === 0 || productVideo.error) return;
+      productVideo.currentTime = pendingSeek;
+      pendingSeek = null;
     }
+    function playFrom(time, button) {
+      if (productVideo.error) return;
+      pendingSeek = time;
+      labelChapter(button);
+      seekToChapter();
+      if (matchMedia('(max-width: 1039px)').matches) productVideo.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      productVideo.play().catch(() => { /* The native play control remains available. */ });
+    }
+    productVideo.addEventListener('loadedmetadata', seekToChapter);
     chapterButtons.forEach((button) => button.addEventListener('click', () => playFrom(Number(button.dataset.time), button)));
     restart.addEventListener('click', () => playFrom(0));
     productVideo.addEventListener('timeupdate', () => labelChapter(chapterAt(productVideo.currentTime)));
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) productVideo.pause(); }).observe($('#demo'));
     }
-    productVideo.addEventListener('error', () => {
+    function showVideoFallback() {
+      pendingSeek = null;
       productVideo.hidden = true; productFallback.hidden = false; restart.hidden = true;
       chapterButtons.forEach((button) => { button.disabled = true; });
-    });
-    // The video is prepared for the local presentation. Hosting keeps the
-    // mentor's source link until the project team releases the media publicly.
-    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-      fetch(root + 'product-demo.json').then((response) => response.ok ? response.json() : null).then((data) => {
-        if (!data?.video) return;
-        productVideo.poster = root + data.poster;
-        productVideo.src = root + data.video;
-        productVideo.hidden = false; productFallback.hidden = true; restart.hidden = false;
-        chapterButtons.forEach((button) => {
-          const image = $('img', button), file = data.chapters?.[button.dataset.productChapter];
-          if (file) { image.src = root + file; image.hidden = false; }
-          button.disabled = false;
-        });
-      }).catch(() => {});
     }
+    productVideo.addEventListener('error', showVideoFallback);
+    if (productVideo.error) showVideoFallback();
   }
 
   // ---------- Peta tubuh interaktif + spesifikasi purwarupa / rancangan ----------

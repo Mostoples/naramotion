@@ -28,7 +28,7 @@ Ruang kerja bisa dicoba tanpa akun lewat tombol **Try without signing in**; sesi
 
 ## Mode presentasi offline
 
-Buka bagian **Try it**, pilih **Save for offline** saat masih terhubung ke internet, lalu tunggu hingga muncul **Saved for offline**. Paket publik sekitar 230–250 MB mencakup halaman, media, aset 3D, dan model AI. Salinan lokal dengan video mentor membutuhkan sekitar 270–290 MB. Setelah tersimpan, gunakan alamat web dan profil peramban yang sama. Login, sinkronisasi Firebase, dan sumber eksternal tetap membutuhkan internet. Rekaman offline tersimpan lokal dan bisa diunduh dari Archive.
+Buka bagian **Try it**, pilih **Save for offline** saat masih terhubung ke internet, lalu tunggu hingga muncul **Saved for offline**. Paket sekitar 280–310 MB mencakup halaman, video produk bersubtitle Inggris, aset 3D, dan model AI. Setelah tersimpan, gunakan alamat web dan profil peramban yang sama. Login, sinkronisasi Firebase, dan sumber eksternal tetap membutuhkan internet. Rekaman offline tersimpan lokal dan bisa diunduh dari Archive.
 
 Saat menyiapkan rilis baru, perbarui daftar aset publik di `offline-assets.json` dan samakan revisinya dengan `REVISION` di `sw.js`. Peramban akan menawarkan **Update offline copy**; salinan sebelumnya tersedia hingga pengunduhan baru berhasil. Aset yang dikecualikan dari Firebase Hosting harus tetap dikecualikan dari daftar publik.
 
@@ -57,7 +57,7 @@ Rancangan perangkat menggunakan sepuluh node GY-85 9-axis dengan ESP32-C3 dan he
 
 - Avatar Pendet, Saman dan Piring menggunakan kostum dan rig MakeHuman/MPFB 2 dari `naramotion-client` (CC0 1.0). Cuplikan gerak berasal dari rekaman pose video GVHMR uji lapangan 16 Desember 2026 (`00059.MTS`, `00070.MTS`, `00046.MTS`) dengan pemulusan ringan dan transisi loop. Impor ulang aset melalui `python tools/import_client_avatars.py <folder-client>`. Pose ilustratif tersedia sebagai cadangan.
 - Studio dan Dance Class menampilkan avatar serta kerangka berdasarkan pose yang dipilih. Nilai sensor dan skor pada mode Simulation merupakan nilai simulasi. Titik headset merupakan referensi kepala terpisah.
-- Video produk mentor `naramotion-video-produk.mp4` (20 Desember 2026, 2:48) berasal dari [Google Drive](https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view). Salinan 1080p dengan bab VR, pembelajaran, museum, dan Piring berada di `assets/research/local-footage/` untuk peninjauan lokal.
+- Video produk mentor dengan subtitle Inggris `naramotion-video-produk-subtitle-en.mp4` (2:48) diputar langsung di website. Salinan web 1080p, poster, dan cuplikan bab VR, pembelajaran, museum, serta Piring berada di `assets/product-demo/` dan termasuk paket offline.
 - Grafik dan nilai penelitian mengikuti materi Result and Discussion revisi IMU dan gambar dari laporan teknis 18 Desember 2026. Diagram digital, rekaman eksperimen, dan render mentor diberi keterangan sumber masing-masing.
 - Audio orisinal `assets/music/naramotion-signature.mp3` (7,6 detik) dan `naramotion-ambient.mp3` (48 detik, berulang) disintesis dengan sumber komposisi `tools/naramotion_sound.py`. Musik latar dimulai bersama opening dengan volume rendah, lalu meningkat setelah opening. Kontrol Sound di navbar mengatur mute dan volume. Browser yang memblokir autoplay memulai audio setelah klik, sentuhan, atau penekanan tombol pertama.
 
