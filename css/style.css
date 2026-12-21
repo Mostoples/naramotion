@@ -120,6 +120,11 @@ p { max-width: 66ch; }
   background: var(--ink);
   box-shadow: 0 6px 14px -8px var(--lo);
 }
+.topbar.has-scroll-progress::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2px;
+  background: var(--gold-bright); transform: scaleX(var(--page-scroll-progress, 0));
+  transform-origin: left center; pointer-events: none;
+}
 .topbar-in { display: flex; align-items: center; gap: 12px; min-height: 70px; padding-inline: clamp(20px, 3.6vw, 56px); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold); min-width: 0; }
 .brand-mark { width: 40px; height: 39px; flex: none; object-fit: contain; }
@@ -184,6 +189,10 @@ p { max-width: 66ch; }
   .nav a { min-height: 40px; padding: 0 9px; font-size: .74rem; color: var(--muted); white-space: nowrap; }
   .nav a:hover { color: var(--gold-bright); }
   .top-actions { margin-left: 8px; }
+}
+.nav a[aria-current="location"] { color: var(--gold-bright); box-shadow: inset 2px 0 var(--gold); }
+@media (min-width: 1360px) {
+  .nav a[aria-current="location"] { box-shadow: inset 0 -2px var(--gold); }
 }
 
 /* ---------- Hero ---------- */
@@ -294,6 +303,16 @@ p { max-width: 66ch; }
 /* ---------- Bagian landing ---------- */
 .section { padding-block: 56px; }
 @media (min-width: 900px) { .section { padding-block: 88px; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  #landing .scroll-await:not(:focus-within) { opacity: 0; translate: 0 24px; }
+  #landing .scroll-arriving:not(:focus-within) {
+    animation: landing-arrive .58s cubic-bezier(.22, .65, .32, 1) var(--scroll-delay, 0ms) backwards;
+  }
+  @keyframes landing-arrive {
+    from { opacity: 0; translate: 0 24px; }
+    to { opacity: 1; translate: 0; }
+  }
+}
 .product-demo-section { background: #15110e; }
 .product-demo-section .wrap { width: min(1512px, 100%); }
 .product-demo { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: none; margin-top: 24px; }

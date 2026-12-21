@@ -296,18 +296,73 @@
     el.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
   });
 
-  // ---------- Tombol kembali ke atas ----------
+  // Reveal content as it enters the viewport. Keep the effect on landing content.
+  const landing = $('#landing'), header = $('.topbar');
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  if ('IntersectionObserver' in window && !motionPreference.matches) {
+    const revealTargets = $$(
+      '.hero-copy, .hero-simulation, .section > .wrap > .eyebrow, .section > .wrap:not(.cta-in) > .h2, ' +
+      '.section > .wrap > .lead, .dances-note, #dance-tabs, #dance-panel, .how-grid > *, ' +
+      '.mini-steps > li, .vs > div, #product-demo, .offline-preparation, .rooms-4 > .room, ' +
+      '.research-summary, .research-gallery, .results-4 > .result, .partner-grid > .pcard, ' +
+      '.pcta, .roadmap-now, .roadmap > .step, .schools > .school, .cta-in', landing);
+    const observer = new IntersectionObserver((entries) => {
+      entries.filter((entry) => entry.isIntersecting).forEach(({ target }, index) => {
+        observer.unobserve(target);
+        target.classList.remove('scroll-await');
+        if (motionPreference.matches || target.matches(':focus-within')) return;
+        const delay = Math.min(index, 3) * 65;
+        target.style.setProperty('--scroll-delay', `${delay}ms`);
+        target.classList.add('scroll-arriving');
+        window.setTimeout(() => {
+          target.classList.remove('scroll-arriving');
+          target.style.removeProperty('--scroll-delay');
+        }, 580 + delay);
+      });
+    }, { rootMargin: '0px 0px -24px 0px' });
+    const pendingTargets = revealTargets.filter((target) => landing.hidden || target.getBoundingClientRect().top >= innerHeight - 24);
+    pendingTargets.forEach((target) => {
+      target.classList.add('scroll-await');
+      observer.observe(target);
+    });
+  }
+
+  // Reading progress, current navigation section and back-to-top share a scroll update.
   const top = $('#to-top');
   if (top) {
+    const sections = $$('#landing > section');
+    const sectionLinks = new Map($$('#site-nav a[href^="#"]').map((link) => [link.hash.slice(1), link]));
+    const hero = $('#start');
     let ticking = false;
+    let activeLink;
     const upd = () => {
       ticking = false;
-      const hero = $('#start');
-      const pastHero = $('#landing').hidden || hero.getBoundingClientRect().bottom <= 96;
-      top.classList.toggle('is-on', window.scrollY > 700 && pastHero);
+      const onLanding = !landing.hidden;
+      const pastHero = !onLanding || hero.getBoundingClientRect().bottom <= 96;
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
+      const readingLine = header.offsetHeight + Math.min(innerHeight * .22, 180);
+      const current = onLanding && sections.find((section) => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= readingLine && bounds.bottom > readingLine;
+      });
+      const nextLink = current ? sectionLinks.get(current.id) : undefined;
+      if (activeLink !== nextLink) {
+        activeLink?.removeAttribute('aria-current');
+        nextLink?.setAttribute('aria-current', 'location');
+        activeLink = nextLink || undefined;
+      }
+      header.classList.toggle('has-scroll-progress', onLanding);
+      header.style.setProperty('--page-scroll-progress', progress.toFixed(4));
+      top.classList.toggle('is-on', scrollY > 700 && pastHero);
     };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
-    window.addEventListener('hashchange', () => setTimeout(upd, 60));
+    function scheduleUpdate() {
+      if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+    }
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('hashchange', scheduleUpdate);
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(landing);
     top.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       const target = $('#landing').hidden ? $('#app-title') : $('.brand');
