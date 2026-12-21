@@ -587,7 +587,11 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .class-focus strong { color: var(--gold-pale); font: 600 1rem var(--f-display); }
 .class-score-note { grid-column: 1 / -1; margin: 4px 0 0; }
 #view-kelas .frame { border: 1px solid var(--line); box-shadow: none; border-radius: 14px; }
-.class-app-note { margin: 0 0 12px; color: var(--muted); }
+.class-app-note { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--gold-deep); border-left: 4px solid var(--gold); border-radius: 12px; background: linear-gradient(90deg, rgba(192, 138, 76, .18), rgba(192, 138, 76, .04)); }
+.class-app-note svg { flex: none; width: 34px; height: 34px; fill: none; stroke: var(--gold-bright); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.class-app-note p { margin: 0; font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.class-app-note .vr-highlight { display: block; margin-bottom: 2px; font: 600 1.02rem/1.35 var(--f-display); color: var(--gold-pale); }
+.app-badge { display: inline-block; margin: 0 0 .8rem; padding: 4px 10px; border: 1px solid var(--gold-deep); border-radius: 8px; background: rgba(192, 138, 76, .14); color: var(--gold-pale); font: 600 .66rem var(--f-display); letter-spacing: .08em; text-transform: uppercase; line-height: 1.4; }
 #view-kelas .joints .ebar { box-shadow: none; background: var(--ink-2); }
 .score-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 18px; align-items: center; }
 .score-panel .panel-title { grid-column: 1 / -1; margin-bottom: 4px; }
