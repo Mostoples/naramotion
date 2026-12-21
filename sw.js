@@ -1,4 +1,4 @@
-const REVISION = '20261221-m';
+const REVISION = '20261221-n';
 const PREFIX = 'naramotion-offline-';
 const CACHE = PREFIX + REVISION;
 const COMPLETE = new URL('__offline_ready__', self.registration.scope).href;
@@ -52,18 +52,6 @@ async function prepare() {
       for (const id of ['pendet', 'saman', 'piring']) {
         if (clips[id]) {
           for (const suffix of ['jpg', 'mp4']) urls.push(new URL(`assets/research/local-footage/${id}.${suffix}`, self.registration.scope).href);
-        }
-      }
-    }
-    const productURL = new URL('assets/research/local-footage/product-demo.json', self.registration.scope).href;
-    const productResponse = await fetch(productURL, { cache: 'no-store' });
-    if (productResponse.ok) {
-      const product = await productResponse.json();
-      urls.push(productURL);
-      const files = new Set([product.video, product.poster, ...Object.values(product.chapters || {})]);
-      for (const file of files) {
-        if (typeof file === 'string' && /^mentor-[a-z-]+\.(jpg|mp4)$/.test(file)) {
-          urls.push(new URL('assets/research/local-footage/' + file, self.registration.scope).href);
         }
       }
     }

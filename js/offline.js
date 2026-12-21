@@ -8,8 +8,7 @@
   let older = false;
   let preparing = false;
   let errorMessage = '';
-  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  const downloadNote = 'Download the presentation, videos, 3D assets and AI models (about ' + (isLocal ? '270–290' : '230–250') + ' MB) before going offline.';
+  const downloadNote = 'Download the presentation, videos, 3D assets and AI models (about 280–310 MB) before going offline.';
 
   function updateConnection() {
     button.disabled = !worker || !navigator.onLine || ready || preparing;

@@ -1,5 +1,5 @@
 {
-  "revision": "20261221-l",
+  "revision": "20261221-n",
   "core": [
     "404.html",
     "arena.html",
@@ -54,6 +54,12 @@
     "assets/music/naramotion-ambient.mp3",
     "assets/music/naramotion-signature.mp3",
     "assets/og/naramotion-og.jpg",
+    "assets/product-demo/learning.jpg",
+    "assets/product-demo/museum.jpg",
+    "assets/product-demo/naramotion-video-produk-subtitle-en.mp4",
+    "assets/product-demo/piring.jpg",
+    "assets/product-demo/poster.jpg",
+    "assets/product-demo/vr.jpg",
     "assets/reels/gambyong.jpg",
     "assets/reels/gambyong.mp4",
     "assets/reels/putra__Agem_Kanan.jpg",
