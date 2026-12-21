@@ -42,7 +42,7 @@
     pendet: {
       name: 'Pendet', region: 'Bali', segment: 'Right upper arm',
       blurb: 'A Balinese welcoming dance with lifted arms, expressive glances and delicate hand gestures.',
-      r: 0.90, dtwR: 0.95, mae: 7.5, dtwMae: 6.1, direction: [13.3, 11.6], samples: 22.1, timing: 67,
+      r: 0.90, dtwR: 0.95, mae: 7.5, dtwMae: 6.1, direction: [13.3, 11.6], samples: 22.1, timing: 67, jumps: 6.3, yaw: 8,
       rows: [['ok', 'Right upper arm', 'Strong elevation correlation. Mean error fell to 6.1° after alignment.'],
         ['mid', 'Right forearm & elbow', 'Forearm elevation r = 0.72 (MAE 18.5°); elbow bend r = 0.77 (MAE 16.7°). 6.3 forearm orientation jumps/min.'],
         ['na', 'Other body segments', 'Outside the assessed right-arm segments.']],
@@ -53,23 +53,24 @@
     saman: {
       name: 'Saman', region: 'Gayo Lues, Aceh', segment: 'Right upper arm',
       blurb: 'A kneeling group dance with synchronised clapping, chest taps and rapid body movements.',
-      r: 0.70, dtwR: 0.75, mae: 9.9, dtwMae: 8.4, direction: [16.3, 14.0], samples: 22.3, timing: 33,
+      r: 0.70, dtwR: 0.75, mae: 9.9, dtwMae: 8.4, direction: [16.3, 14.0], samples: 22.3, timing: 33, jumps: 138, yaw: 59,
       rows: [['mid', 'Right upper arm', 'Moderate elevation correlation, improving after DTW.'],
         ['bad', 'Right forearm', '138 orientation jumps/min during fast movements prevented reliable assessment.'],
         ['na', 'Other body segments', 'Only the right upper arm was assessed quantitatively.']],
       q: { uArmR: 'mid', fArmR: 'bad' },
       chart: { figure: 5, width: 1246, height: 805, caption: 'Right upper-arm elevation over the dance and a 30-second detail.' },
+      act: { label: 'Practise Saman simulation', dance: 'sim-saman' },
     },
     piring: {
       name: 'Piring', region: 'Minangkabau, West Sumatra', segment: 'Left upper arm',
       blurb: 'The Minangkabau plate dance, with fast swings and energetic steps.',
-      r: 0.88, dtwR: 0.94, mae: 10.5, dtwMae: 7.9, direction: [17.7, 12.4], samples: 22.1, timing: 33,
+      r: 0.88, dtwR: 0.94, mae: 10.5, dtwMae: 7.9, direction: [17.7, 12.4], samples: 22.1, timing: 33, jumps: 143, yaw: 17,
       rows: [['ok', 'Left upper arm', 'Strong elevation correlation after DTW.'],
         ['bad', 'Right upper arm & both forearms', 'Right upper-arm r = 0.00. Forearm orientation jumps: right 143/min, left 117/min.'],
         ['na', 'Torso and other segments', 'Excluded from the reported quantitative arm comparison.']],
       q: { uArmL: 'ok', uArmR: 'bad', fArmR: 'bad', fArmL: 'bad' },
       chart: { figure: 6, width: 1245, height: 805, caption: 'Left upper-arm elevation over the dance and a 30-second detail.' },
-      act: { label: 'Watch Piring in the 3D Arena', href: 'arena.html?gerak=' + encodeURIComponent('yt/piring__GIO0MXLQO6M') },
+      act: { label: 'Practise Piring simulation', dance: 'sim-piring' },
     },
   };
   const panel = $('#dance-panel'), tabs = $$('#dance-tabs [role="tab"]');
@@ -79,7 +80,7 @@
     activeDance = id;
     tabs.forEach((t) => { const on = t.dataset.dance === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
     panel.setAttribute('aria-labelledby', 'tab-' + id);
-    const act = d.act ? (d.act.href ? `<a class="btn btn-gold btn-sm" href="${esc(d.act.href)}">${esc(d.act.label)}</a>`
+    const act = d.act ? (d.act.dance ? `<button type="button" class="btn btn-gold btn-sm" data-sim-practice="${esc(d.act.dance)}">${esc(d.act.label)}</button>`
       : `<button type="button" class="btn btn-gold btn-sm" data-practice="${esc(d.act.ds)}" data-move="${esc(d.act.move)}">${esc(d.act.label)}</button>`) : '';
     const clip = fieldClips[id];
     const chart = 'assets/research/' + id + '-comparison.png';
@@ -121,6 +122,8 @@
     panel.addEventListener('click', (e) => {
       const p = e.target.closest('[data-practice]');
       if (p) { window.dispatchEvent(new CustomEvent('nara:practice', { detail: { ds: p.dataset.practice, move: p.dataset.move } })); return; }
+      const sim = e.target.closest('[data-sim-practice]');
+      if (sim) { window.dispatchEvent(new CustomEvent('nara:practice-simulation', { detail: sim.dataset.simPractice })); return; }
       const h = e.target.closest('[data-hist]'); if (h) openHistory(h.dataset.hist);
     });
     showDance(activeDance);
@@ -140,10 +143,9 @@
       <tbody>${Object.entries(TESTED).map(([id, d]) => `<tr>
         <th scope="row"><button type="button" class="research-dance" data-research-dance="${id}">${esc(d.name)} <span aria-hidden="true">↗</span></button><small>${esc(d.segment)}</small></th>
         <td data-label="Correlation (r)"><div class="metric-values">${d.r.toFixed(2)} <span>→</span> <strong>${d.dtwR.toFixed(2)}</strong></div></td>
-        <td data-label="Mean absolute error"><div class="metric-values">${d.mae.toFixed(1)}° <span>→</span> <strong>${d.dtwMae.toFixed(1)}°</strong></div>
-          <div class="metric-track" aria-hidden="true"><span style="width:${(d.mae / 12 * 100).toFixed(2)}%"></span><span style="width:${(d.dtwMae / 12 * 100).toFixed(2)}%"></span></div></td>
+        <td data-label="Mean absolute error"><div class="metric-values">${d.mae.toFixed(1)}° <span>→</span> <strong>${d.dtwMae.toFixed(1)}°</strong></div></td>
       </tr>`).join('')}</tbody></table></div>
-      <p class="metric-key"><span><i></i>Before DTW</span><span><i></i>After DTW</span><span>MAE scale: 0–12°</span></p>`;
+      <p class="fine">Upper-arm elevation · Pearson r and mean absolute error. Use the chart controls to compare the measures.</p>`;
     metrics.addEventListener('click', (e) => {
       const b = e.target.closest('[data-research-dance]');
       if (!b) return;
@@ -151,6 +153,101 @@
       location.hash = 'dances';
       $('#tab-' + b.dataset.researchDance).focus({ preventScroll: true });
     });
+  }
+
+  const chart = $('#research-chart');
+  if (chart) {
+    const metricOptions = {
+      correlation: { title: 'Upper-arm correlation', max: 1, before: 'r', after: 'dtwR', digits: 2, unit: '', note: 'Pearson r, higher agreement with the GVHMR reference. Scale 0–1.' },
+      mae: { title: 'Mean absolute elevation error', max: 12, before: 'mae', after: 'dtwMae', digits: 1, unit: '°', note: 'Lower MAE indicates closer elevation estimates. Scale 0–12°.' },
+      jumps: { title: 'Right-forearm orientation jumps', max: 150, after: 'jumps', digits: 1, unit: '', note: 'Jumps greater than 45° between successive frames, expressed per minute. Scale 0–150/min.' },
+      yaw: { title: 'Maximum yaw shift', max: 60, after: 'yaw', digits: 0, unit: '°', note: 'Maximum relative yaw shift in the field-test comparison. Scale 0–60°.' },
+    };
+    function renderMetric(key) {
+      const metric = metricOptions[key];
+      $('#research-chart-title').textContent = metric.title;
+      $('#research-chart-note').textContent = metric.note;
+      $$('#research-metric-switch button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.metric === key)));
+      const label = (value) => (key === 'jumps' && Number.isInteger(value) ? value.toFixed(0) : value.toFixed(metric.digits)) + metric.unit;
+      chart.innerHTML = (metric.before ? '<p class="research-chart-key"><span><i></i>Before DTW</span><span><i></i>After DTW</span></p>' : '')
+        + Object.values(TESTED).map((dance) => {
+          const bars = (metric.before ? [dance[metric.before], dance[metric.after]] : [dance[metric.after]]).map((value, i, list) =>
+            `<div class="research-chart-bar ${list.length === 2 && i === 0 ? 'before' : 'after'}"><div><span style="width:${100 * value / metric.max}%"></span></div><b>${label(value)}</b></div>`).join('');
+          return `<div class="research-chart-row"><strong>${esc(dance.name)}</strong><div>${bars}</div></div>`;
+        }).join('');
+    }
+    $('#research-metric-switch').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-metric]'); if (button) renderMetric(button.dataset.metric);
+    });
+    renderMetric('correlation');
+  }
+  const figures = [
+    ['direction-error.png', 'Median 3D directional error before calibration, after calibration and after DTW'],
+    ['tracker-jumps.png', 'Tracker orientation jumps per minute during the three tested recordings'],
+    ['local-timing.png', 'Local time shifts between IMU and video after DTW'],
+    ['heading-drift.png', 'Relative IMU yaw drift for the three dances over time'],
+  ];
+  $('#research-gallery').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-research-figure]'); if (!button) return;
+    const [name, caption] = figures[Number(button.dataset.researchFigure)], file = 'assets/research/' + name;
+    $('#research-figure-img').src = file; $('#research-figure-img').alt = caption;
+    $('#research-figure-caption').textContent = caption + '. Original figure labels are in Indonesian.';
+    $('#research-figure-link').href = file;
+    $$('#research-gallery [data-research-figure]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+  });
+
+  // ---------- Mentor's rendered VR demonstration ----------
+  const productVideo = $('#product-video'), productFallback = $('#product-unavailable');
+  if (productVideo) {
+    const chapterButtons = $$('#product-demo [data-product-chapter]');
+    const restart = $('#product-restart');
+    const root = 'assets/research/local-footage/';
+    function chapterAt(time) {
+      return chapterButtons.filter((button) => time >= Number(button.dataset.time)).at(-1);
+    }
+    function labelChapter(button) {
+      chapterButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      $('#product-chapter-title').textContent = button ? $('b', button).textContent : 'Full product walkthrough';
+      $('#product-chapter-caption').textContent = button
+        ? 'Mentor-provided render · ' + $('time', button).textContent + ' in the source video'
+        : 'Mentor-provided render · 2 min 48 s · Indonesian';
+    }
+    async function playFrom(time, button) {
+      try {
+        if (productVideo.readyState === 0) await new Promise((resolve, reject) => {
+          productVideo.addEventListener('loadedmetadata', resolve, { once: true });
+          productVideo.addEventListener('error', reject, { once: true });
+        });
+        productVideo.currentTime = time; labelChapter(button);
+        if (matchMedia('(max-width: 1039px)').matches) productVideo.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        await productVideo.play();
+      } catch { /* Native controls and the original video remain available. */ }
+    }
+    chapterButtons.forEach((button) => button.addEventListener('click', () => playFrom(Number(button.dataset.time), button)));
+    restart.addEventListener('click', () => playFrom(0));
+    productVideo.addEventListener('timeupdate', () => labelChapter(chapterAt(productVideo.currentTime)));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) productVideo.pause(); }).observe($('#demo'));
+    }
+    productVideo.addEventListener('error', () => {
+      productVideo.hidden = true; productFallback.hidden = false; restart.hidden = true;
+      chapterButtons.forEach((button) => { button.disabled = true; });
+    });
+    // The video is prepared for the local presentation. Hosting keeps the
+    // mentor's source link until the project team releases the media publicly.
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+      fetch(root + 'product-demo.json').then((response) => response.ok ? response.json() : null).then((data) => {
+        if (!data?.video) return;
+        productVideo.poster = root + data.poster;
+        productVideo.src = root + data.video;
+        productVideo.hidden = false; productFallback.hidden = true; restart.hidden = false;
+        chapterButtons.forEach((button) => {
+          const image = $('img', button), file = data.chapters?.[button.dataset.productChapter];
+          if (file) { image.src = root + file; image.hidden = false; }
+          button.disabled = false;
+        });
+      }).catch(() => {});
+    }
   }
 
   // ---------- Peta tubuh interaktif + spesifikasi purwarupa / rancangan ----------
@@ -212,7 +309,12 @@
   const top = $('#to-top');
   if (top) {
     let ticking = false;
-    const upd = () => { ticking = false; top.classList.toggle('is-on', window.scrollY > 700); };
+    const upd = () => {
+      ticking = false;
+      const hero = $('#start');
+      const pastHero = $('#landing').hidden || hero.getBoundingClientRect().bottom <= 96;
+      top.classList.toggle('is-on', window.scrollY > 700 && pastHero);
+    };
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
     window.addEventListener('hashchange', () => setTimeout(upd, 60));
     top.addEventListener('click', () => {

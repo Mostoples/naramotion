@@ -12,7 +12,6 @@
       "assets/3d/*.png",
       "qa*.html",
       "pemantau.html",
-      "assets/arena/semar.glb",
       "assets/ml/anim/*.glb",
       "assets/logo/naramotion-logo-source.png",
       "assets/logo/icon-512.png",
@@ -34,6 +33,14 @@
       "**/*.sh"
     ],
     "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/offline-assets.json",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
       {
         "source": "**/*.@(js|mjs|css)",
         "headers": [

@@ -218,6 +218,8 @@
         }
         video.muted = true; video.setAttribute('playsinline', '');
         await video.play(); st.running = true; resetTracks(); st.mode = kind; st.lastVT = -1; st.result = null; el.classList.add('is-live');
+        const inputLabel = $('#cam-input-label');
+        if (inputLabel) inputLabel.textContent = kind === 'camera' ? 'Camera' : 'Uploaded video';
         if (kind === 'camera') { setCalib(true); say('Camera calibration: follow the on-screen tips.'); }
         else { setCalib(false); st.calibrated = true; say('Analysing the video…'); }
       } catch (e) { say(kind === 'camera' && e && e.name ? cameraError(e) : 'Could not start: ' + e.message + '.'); }
@@ -225,7 +227,7 @@
     function stop(silent) {
       st.running = false; el.classList.remove('is-live'); calibBox.hidden = true; goBtn.hidden = true;
       if (st.src) { st.src.getTracks().forEach((t) => t.stop()); st.src = null; }
-      video.pause(); const [w, h] = sizeCanvas(over); octx.clearRect(0, 0, w, h); if (!silent) say('Berhenti.');
+      video.pause(); const [w, h] = sizeCanvas(over); octx.clearRect(0, 0, w, h); if (!silent) say('Analysis stopped.');
     }
     $('#cam-start').addEventListener('click', () => start('camera'));
     $('#cam-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) start('file', f); });

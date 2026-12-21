@@ -70,6 +70,7 @@
     }
 
     function beginHero() {
+      window.NaraAudio?.site();
       if (!reducedMotion.matches) playVideo();
       if (navigationEvents.signal.aborted) return;
       if (reducedMotion.matches || location.hash.length > 1 || window.scrollY > 4 || document.hidden) {
@@ -107,7 +108,13 @@
       if (event.matches) finish();
     }
 
-    opening.querySelector('.cinematic-skip').addEventListener('click', finish);
+    opening.addEventListener('click', finish);
+    opening.addEventListener('keydown', (event) => {
+      if (event.target === opening && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        finish();
+      }
+    });
     opening.addEventListener('cancel', (event) => {
       event.preventDefault();
       finish();
@@ -121,10 +128,13 @@
 
     opening.addEventListener('close', beginHero, { once: true });
     opening.showModal();
-    // Safety fallback shortly after the 4.4-second CSS animation.
-    fallback = window.setTimeout(finish, 4800);
+    opening.focus({ preventScroll: true });
+    window.NaraAudio?.opening();
+    // Safety fallback shortly after the 7.6-second CSS animation.
+    fallback = window.setTimeout(finish, 8000);
     prepareVideo();
-  } else if (!reducedMotion.matches) {
-    playVideo();
+  } else {
+    window.NaraAudio?.site();
+    if (!reducedMotion.matches) playVideo();
   }
 })();

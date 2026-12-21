@@ -16,6 +16,30 @@
   };
   const danceById = Object.fromEntries(M.DANCES.map((d) => [d.id, d]));
   const DS_LABEL = { putri: 'female', putra: 'male' };   // gaya tari Bali putri/putra
+  const FIELD_MOTIFS = { pendet: ['Arm gestures', 'Agem', 'Hand positions'], saman: ['Claps', 'Chest taps', 'Seated sways'], piring: ['Plate swings', 'Steps', 'Low stance'] };
+  const poseJoints = (pose) => Object.fromEntries(Object.entries(pose).filter(([, value]) => value.isVector3)
+    .map(([name, value]) => [name, value.toArray()]));
+  let fieldDances;
+  function loadFieldDances() {
+    fieldDances ||= import('./dance-motion.mjs?v=20261221-g').then(({ DANCES, dancerPose, studentDancePose }) =>
+      Object.entries(DANCES).map(([id, dance]) => {
+        const key = 'sim-' + id, motifs = FIELD_MOTIFS[id];
+        return danceById[key] = {
+          id: key, name: dance.name, region: dance.region, about: dance.description, motifs,
+          motionModel: true, motionId: id, pose: (t) => dancerPose(id, t),
+          studentPose: (t, skill) => studentDancePose(id, t, skill),
+          p: { tempo: motifs.length / dance.duration },
+          clip: (t) => poseJoints(dancerPose(id, t)),
+        };
+      }));
+    return fieldDances;
+  }
+  function addFieldChoices(select, dances) {
+    const group = document.createElement('optgroup');
+    group.label = 'Field-tested dances · illustrative motion';
+    dances.forEach((dance) => group.append(new Option(dance.name + ' · ' + dance.region, dance.id)));
+    select.prepend(group);
+  }
 
   function toast(msg) {
     const el = $('#toast');
@@ -105,7 +129,7 @@
       get mode() { return mode; },
       reset() { mode = 'checking'; },
       async list() {
-        if (DB && Auth.user) {   // basis data hanya bisa dibaca setelah login; mode demo memakai penyimpanan lokal
+        if (DB && Auth.user && navigator.onLine && !Auth.demo) {   // basis data hanya bisa dibaca setelah login; mode demo memakai penyimpanan lokal
           try {
             const data = await req('/sessions.json?orderBy=%22createdAt%22&limitToLast=50');
             mode = 'cloud';
@@ -118,6 +142,7 @@
         return local.read().map(({ frames, ...meta }) => meta);
       },
       async save(meta, frames, localOnly = false) {
+        localOnly = localOnly || !navigator.onLine || Auth.demo;
         if (!localOnly && mode === 'checking') await this.list();
         if (!localOnly && mode === 'cloud') {
           const { id, ...body } = meta;
@@ -163,7 +188,15 @@
     const h = location.hash.slice(1);
     let appView = h === 'masuk' ? 'auth' : APP_VIEWS[h] && h !== 'auth' ? h : null;
     // Ruang kerja wajib login (atau mode demo); landing tetap publik.
-    if (appView && appView !== 'auth' && Auth.available && !Auth.user && !Auth.demo) { wanted = appView; appView = 'auth'; }
+    if (appView && appView !== 'auth' && Auth.available && !Auth.user && !Auth.demo && navigator.onLine) { wanted = appView; appView = 'auth'; }
+    if (appView && !navigator.onLine && !Auth.user) {
+      Auth.setDemo(true);
+      if (appView === 'auth') {
+        appView = wanted;
+        history.replaceState(null, '', '#' + appView);
+        toast('Sign-in requires an internet connection. The local workspace is available.');
+      }
+    }
     if (appView === 'auth' && Auth.user) { appView = wanted; history.replaceState(null, '', '#' + appView); }
     if (view === 'studio' && appView !== 'studio') Studio.leave();
     if (view === 'kelas' && appView !== 'kelas') Kelas.leave();   // matikan kamera saat meninggalkan Kelas
@@ -179,6 +212,7 @@
       window.scrollTo(0, 0);
       if (appView === 'auth') AuthUI.show();
       if (appView === 'studio') Studio.loadClips();   // data rekaman Studio baru diunduh saat Studio dibuka
+      if (appView === 'kelas') Kelas.loadField();
       if (appView === 'arsip') Arsip.refresh();
     } else {
       view = 'landing';
@@ -248,7 +282,7 @@
     });
     $('#auth-demo').addEventListener('click', () => {
       Auth.setDemo(true);
-      toast('Demo mode: every feature works. Recordings stay in this browser only.');
+      toast('Demo mode: recordings stay in this browser.');
       if (location.hash.slice(1) === wanted) route(); else location.hash = wanted;
     });
     return {
@@ -264,12 +298,22 @@
     const chip = $('#user-chip');
     chip.hidden = !u; $('#btn-logout').hidden = !u; $('#btn-login').hidden = !!u;
     if (u) {
+      Auth.setDemo(false);
       const nm = Auth.name(u);
       chip.innerHTML = `<span class="av" aria-hidden="true">${esc(nm.charAt(0).toUpperCase())}</span><span class="nm">${esc(nm)}</span>`;
       chip.title = u.email || nm;
     }
     Store.reset();
     Promise.resolve().then(route); // tunggu semua modul selesai didefinisikan
+  });
+  window.addEventListener('online', () => {
+    Store.reset();
+    if (view === 'arsip') Arsip.refresh();
+  });
+  window.addEventListener('offline', () => {
+    Store.reset();
+    if (view === 'arsip') Arsip.refresh();
+    if (view === 'auth') route();
   });
   $('#btn-logout').addEventListener('click', async () => { await Auth.signOut(); toast('You are signed out.'); });
 
@@ -353,6 +397,9 @@
     const recBtn = $('#studio-rec'), recLabel = $('#studio-rec-label'), recInfo = $('#studio-rec-info');
     const badge = $('#studio-badge'), liveStatus = $('#studio-live-status'), liveUrl = $('#studio-live-url');
     const headsetBtn = $('#studio-headset'), list = $('#node-list');
+    const modelCanvas = $('#studio-model'), jointCanvas = $('#studio-canvas');
+    const renderButtons = $$('#studio-render button');
+    const renderLabel = $('#studio-render-label');
     const q = ['w', 'x', 'y', 'z'].map((k) => $('#q-' + k));
     const e = ['r', 'p', 'y'].map((k) => $('#e-' + k));
     const scopes = {
@@ -381,6 +428,37 @@
       stale: 'No recent tracker packets. Check the server or tracker Wi-Fi connection.',
     };
     let uiTimer = 1, sampleTimer = 0, plottedPacket = 0, motifShown = '';
+    let avatar, avatarLoading = false, renderMode = 'both';
+    const renderLabels = { character: 'Character · tracking points', skeleton: 'Skeleton · tracking points', both: 'Character + skeleton · tracking points' };
+    function useJointPreview() {
+      avatar = null; modelCanvas.hidden = true; jointCanvas.hidden = false;
+      renderButtons.forEach((btn) => { btn.disabled = true; });
+      renderLabel.textContent = 'Joint preview';
+    }
+    function loadAvatar() {
+      if (avatar || avatarLoading) return;
+      avatarLoading = true;
+      import('./studio-view.mjs?v=20261221-g').then(({ createStudioView }) =>
+        createStudioView(modelCanvas, { nodes: studioNodes, bones: M.BONES, cameraState: stage, onSelectNode: selectNode })
+      ).then((instance) => {
+        avatar = instance;
+        modelCanvas.hidden = false; jointCanvas.hidden = true;
+        renderButtons.forEach((btn) => { btn.disabled = false; });
+        renderLabel.textContent = renderLabels[renderMode];
+        modelCanvas.dataset.ready = 'true';
+      }).catch((error) => {
+        console.warn('Studio 3D view unavailable.', error);
+        useJointPreview();
+      });
+    }
+    $('#studio-render').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-render]');
+      if (!button || !avatar || button.disabled) return;
+      renderMode = button.dataset.render;
+      renderButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn === button)));
+      renderLabel.textContent = renderLabels[renderMode];
+    });
+    modelCanvas.addEventListener('webglcontextlost', useJointPreview);
     function clearScopes() {
       Object.values(scopes).forEach((scope) => scope.clear());
       sampleTimer = 0; plottedPacket = 0;
@@ -390,35 +468,20 @@
       if (!danceById[id] || st.record) return;
       st.dance = id; st.userSelected ||= user; sel.value = id; st.t = 0;
       stage.trails = {}; clearScopes();
+      updateStageSource();
     }
     fillSelect(sel, st.dance);
     sel.addEventListener('change', () => setDance(sel.value));
     // Data rekaman (±6 MB sebelum kompresi) baru diunduh saat Studio pertama kali dibuka, bukan saat halaman depan dimuat.
     let clipsLoaded = false;
     function loadClips() {
+      loadAvatar();
       if (clipsLoaded) return;
       clipsLoaded = true;
       // Share the three illustrative dance poses used by the public preview.
-      import('./dance-motion.mjs?v=20261220-2').then(({ DANCES, dancerPose }) => {
-        const group = document.createElement('optgroup');
-        group.label = 'Field-tested dances · illustrative motion';
-        const motifs = { pendet: ['Arm gestures', 'Agem', 'Hand positions'], saman: ['Claps', 'Chest taps', 'Seated sways'], piring: ['Plate swings', 'Steps', 'Low stance'] };
-        for (const [id, d] of Object.entries(DANCES)) {
-          const key = 'sim-' + id;
-          danceById[key] = {
-            id: key, name: d.name, region: d.region, motifs: motifs[id],
-            motionModel: true, p: { tempo: 1 / d.duration * motifs[id].length },
-            clip: (t) => {
-              const pose = dancerPose(id, t), J = {};
-              for (const [name, value] of Object.entries(pose)) {
-                if (value.isVector3) J[name] = value.toArray();
-              }
-              return J;
-            },
-          };
-          group.append(new Option(d.name + ' · ' + d.region, key));
-        }
-        sel.prepend(group);
+      loadFieldDances().then((dances) => {
+        addFieldChoices(sel, dances);
+        sel.value = st.dance;
         if (!st.userSelected && st.source === 'simulation' && !st.record) setDance('sim-pendet', false);
       }).catch(() => {});
       // Rekaman mocap AIST++ (CC BY 4.0) diputar sebagai sumber gerak nyata: kerangka & sensor sintetis 10 node.
@@ -487,6 +550,14 @@
       return st.liveState === 'open' && now - st.lastPacket < 2000;
     }
     function liveCount() { return bodyNodes.filter((n) => st.nodes[n.id]).length; }
+    function updateStageSource() {
+      const live = st.source === 'live';
+      const source = live ? 'SlimeVR · server-solved body pose'
+        : st.dance.startsWith('aist-') ? 'AIST++ mocap · synthetic IMU channels'
+        : st.dance.startsWith('sam3d-') ? 'SAM 3D Body pose · synthetic IMU channels'
+        : 'Illustrative dance · simulated IMU channels';
+      $('#studio-stage-source').textContent = source;
+    }
     function updateControls() {
       const live = st.source === 'live';
       const busy = ['connecting', 'waiting', 'open', 'stale', 'invalid'].includes(st.liveState);
@@ -504,7 +575,7 @@
       $$('#studio-speed button').forEach((btn) => { btn.disabled = !!st.record; });
       $('#studio-live-control').hidden = !live;
       $('#studio-motif-panel').hidden = live;
-      $('#studio-stage-source').textContent = live ? 'SlimeVR · server-solved body pose' : 'Illustrative motion';
+      updateStageSource();
       $('#studio-source-note').textContent = live
         ? 'Connect to a running local SlimeVR server. Physical IMUs are identified separately from the server-solved skeleton.'
         : 'Illustrative 9-axis signals generated from dance motion.';
@@ -593,7 +664,10 @@
         nodes[id] = sample;
         if (id !== 'head') rec.seen.add(id);
       }
-      rec.frames.push({ t: Math.round(elapsed * 1000) / 1000, nodes });
+      const frame = { t: Math.round(elapsed * 1000) / 1000, nodes };
+      if (st.pose) frame.pose = Object.fromEntries(Object.entries(st.pose).map(([key, point]) =>
+        [key, point.map((value) => Math.round(value * 1000) / 1000)]));
+      rec.frames.push(frame);
     }
 
     async function stopRec() {
@@ -657,7 +731,29 @@
       }
     }
 
-    function updateStudioUI(s, isLive, now) {
+    function updateMotionAngle(J) {
+      const selected = st.node, suffix = selected.endsWith('L') ? 'L' : 'R';
+      const arm = /^(uArm|fArm)/.test(selected), leg = /^(thigh|shin)/.test(selected);
+      const label = arm ? 'Elbow flexion' : leg ? 'Knee flexion' : selected === 'head' ? 'Head tilt' : 'Body tilt';
+      $('#studio-angle-label').textContent = label;
+      const result = $('#studio-angle-value');
+      if (!J) { result.textContent = '—'; return; }
+      const difference = (a, b) => a.map((v, i) => v - b[i]);
+      let a, b;
+      if (arm || leg) {
+        const joint = (arm ? 'elbow' : 'knee') + suffix;
+        a = difference(J[joint], J[(arm ? 'shoulder' : 'hip') + suffix]);
+        b = difference(J[(arm ? 'wrist' : 'ankle') + suffix], J[joint]);
+      } else {
+        a = [0, 1, 0];
+        b = selected === 'head' ? difference(J.head, J.neck) : difference(J.neck, J.pelvis);
+      }
+      const norm = Math.hypot(...a) * Math.hypot(...b);
+      result.textContent = norm > 0.00001
+        ? Math.round(Math.acos(Math.max(-1, Math.min(1, a.reduce((sum, v, i) => sum + v * b[i], 0) / norm))) * 180 / Math.PI) + '°' : '—';
+    }
+
+    function updateStudioUI(s, isLive, now, J) {
       const count = isLive && liveFresh(now) ? liveCount() : isLive ? 0 : bodyNodes.length;
       const rates = Object.entries(st.nodes).filter(([id, n]) => id !== 'head' && n.tps).map(([, n]) => n.tps);
       const rate = rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) + ' tracker tps' : 'rate unavailable';
@@ -675,6 +771,7 @@
       $('#studio-channel-note').textContent = isLive ? 'Available channels are supplied by the tracker and SlimeVR. Linear acceleration excludes gravity. Missing channels are marked unavailable.'
         : 'GY-85 design · 3 × acceleration + 3 × angular velocity + 3 × magnetic field. Simulated values below.';
       updateSensorReadout(s, isLive);
+      updateMotionAngle(J);
       if (st.record) recInfo.textContent = 'REC ' + st.record.elapsed.toFixed(1) + ' s · ' + st.record.frames.length + ' frames';
       updateControls();
     }
@@ -709,36 +806,53 @@
         const wait = $('#studio-stage-wait');
         wait.hidden = !isLive || !!J;
         if (isLive && !J) { wait.textContent = liveCount() ? 'Waiting for the server’s body pose' : 'Waiting for live body trackers'; }
-        if (J) {
-          const active = !isLive || s ? st.node : '';
+        const active = !isLive || s ? st.node : '';
+        const nodeStates = isLive ? new Set(Object.keys(st.nodes)) : null;
+        if (avatar) {
+          try {
+            avatar.draw({ joints: J, pose: !isLive && d.pose ? d.pose(st.t) : null,
+              id: !isLive && d.motionId ? d.motionId : 'tracking', mode: renderMode, active, nodeStates });
+          } catch (error) {
+            console.warn('Studio switched to the joint preview.', error); useJointPreview();
+          }
+        }
+        if (!avatar && J) {
           const trail = (!isLive && st.playing) || (isLive && s) ? [nodeById[st.node].at] : [];
-          stage.draw(J, { trail, active, trackingNodes: studioNodes, nodeStates: isLive ? new Set(Object.keys(st.nodes)) : null,
+          stage.draw(J, { trail, active, trackingNodes: studioNodes, nodeStates,
             sampur: !isLive && !d.motionModel && !d.clip });
-        } else {
+        } else if (!avatar) {
           stage.ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
           stage.ctx.clearRect(0, 0, stage.w, stage.h);
           if (stage.w) stage.drawGround();
         }
-        sampleTimer += dt;
-        const plotLive = isLive && st.lastPacket > plottedPacket && liveFresh(now);
-        if (sampleTimer >= 0.05 && (plotLive || (!isLive && st.playing))) {
-          sampleTimer %= 0.05;
-          if (plotLive) plottedPacket = st.lastPacket;
-          if (st.node !== 'head') {
-            for (const key of Object.keys(scopes)) if (s?.[key]) scopes[key].push(s[key]);
+        if (isLive) {
+          sampleTimer += dt;
+          if (sampleTimer >= 0.05 && st.lastPacket > plottedPacket && liveFresh(now)) {
+            sampleTimer %= 0.05; plottedPacket = st.lastPacket;
+            if (st.node !== 'head') for (const key of Object.keys(scopes)) if (s?.[key]) scopes[key].push(s[key]);
           }
-          const rec = st.record;
-          if (rec && !isLive) {
-            rec.frames.push(studioNodes.map((n) => M.quatFromFrame(M.frameOf(J, n)).map((v) => Math.round(v * 1000) / 1000)));
-            rec.elapsed = rec.frames.length / 20;
-            if (rec.frames.length >= 1200) void stopRec();
+        } else if (st.playing) {
+          // Sample the simulation at 20 Hz even when a device renders fewer
+          // than 20 frames per second. The recorder uses the same sample pose.
+          sampleTimer += dt;
+          while (sampleTimer >= 0.05) {
+            sampleTimer -= 0.05;
+            const sampleTime = Math.max(0, st.t - sampleTimer * st.speed);
+            const sample = sampleTimer < 0.001 ? s : M.sensors(d.clip || d.p, sampleTime, st.node);
+            if (st.node !== 'head') for (const key of Object.keys(scopes)) if (sample[key]) scopes[key].push(sample[key]);
+            const rec = st.record;
+            if (rec) {
+              rec.frames.push(studioNodes.map((n) => M.quatFromFrame(M.frameOf(sample.J, n)).map((v) => Math.round(v * 1000) / 1000)));
+              rec.elapsed = rec.frames.length / 20;
+              if (rec.frames.length >= 1200) void stopRec();
+            }
           }
         }
         if (st.record?.source === 'live' && (now - st.record.started) >= 60_000) void stopRec();
         Object.values(scopes).forEach((scope) => scope.draw());
         uiTimer += dt;
         if (uiTimer >= 0.15) {
-          uiTimer = 0; updateStudioUI(s, isLive, now);
+          uiTimer = 0; updateStudioUI(s, isLive, now, J);
           if (!isLive) renderMotifs(d, st.t);
         }
       },
@@ -750,14 +864,47 @@
     const ref = new M.Stage($('#kelas-ref'), { palette: PAL, yaw: 0.45 });
     const stu = new M.Stage($('#kelas-stu'), { palette: PAL, yaw: 0.45 });
     const sel = $('#kelas-dance'), skillEl = $('#kelas-skill'), skillVal = $('#kelas-skill-val');
-    const st = { dance: 'gambyong', t: 0, playing: true, skill: 0.55, err: {}, score: 0, hist: [], refBuf: [], stuBuf: [], acc: 0, lag: 0, dtw: 0, fbT: 0, sampT: 0 };
+    const st = { dance: 'gambyong', t: 0, playing: !reduced, skill: 0.55, err: {}, score: null, hist: [], refBuf: [], stuBuf: [], acc: 0, lag: 0, dtw: 0, fbT: 0, sampT: 0, userSelected: false };
+    let classViews, classLoading = false, classChoices = false;
+    const referenceCanvas = $('#kelas-ref-3d'), studentCanvas = $('#kelas-stu-3d');
+    function classFallback() {
+      classViews = null; referenceCanvas.hidden = true; studentCanvas.hidden = true;
+      $('#kelas-ref').hidden = false; $('#kelas-stu').hidden = false;
+    }
+    function loadField() {
+      if (!classChoices) {
+        classChoices = true;
+        loadFieldDances().then((dances) => {
+          addFieldChoices(sel, dances);
+          if (!st.userSelected) st.dance = 'sim-pendet';
+          sel.value = st.dance; reset();
+        }).catch(() => {});
+      }
+      if (classLoading) return;
+      classLoading = true;
+      import('./studio-view.mjs?v=20261221-g').then(({ createStudioView }) => Promise.all([
+        createStudioView(referenceCanvas, { nodes: [], bones: M.BONES, cameraState: ref, classroom: true }),
+        createStudioView(studentCanvas, { nodes: M.NODES, bones: M.BONES, cameraState: stu, classroom: true }),
+      ])).then((views) => {
+        classViews = views;
+        referenceCanvas.hidden = false; studentCanvas.hidden = false;
+        $('#kelas-ref').hidden = true; $('#kelas-stu').hidden = true;
+        referenceCanvas.dataset.ready = 'true';
+      }).catch(classFallback);
+    }
+    [referenceCanvas, studentCanvas].forEach((canvas) => canvas.addEventListener('webglcontextlost', classFallback));
     fillSelect(sel, st.dance);
-    sel.addEventListener('change', () => { st.dance = sel.value; reset(); });
+    sel.addEventListener('change', () => { st.dance = sel.value; st.userSelected = true; st.t = 0; reset(); });
     function skillLabel(v) { return v < 0.35 ? 'Beginner' : v < 0.7 ? 'Intermediate' : 'Advanced'; }
-    skillEl.addEventListener('input', () => { st.skill = skillEl.value / 100; skillVal.textContent = skillLabel(st.skill); });
+    skillEl.addEventListener('input', () => { st.skill = skillEl.value / 100; skillVal.textContent = skillLabel(st.skill); reset(); });
     const playBtn = $('#kelas-play');
+    playBtn.textContent = st.playing ? 'Pause' : 'Play';
     playBtn.addEventListener('click', () => { st.playing = !st.playing; playBtn.textContent = st.playing ? 'Pause' : 'Play'; });
-    function reset() { st.hist = []; st.refBuf = []; st.stuBuf = []; st.err = {}; }
+    function reset() {
+      st.hist = []; st.refBuf = []; st.stuBuf = []; st.err = {};
+      st.score = null; st.lag = 0; st.dtw = 0; st.acc = 0; st.sampT = 0; st.fbT = 0;
+      ref.trails = {}; stu.trails = {};
+    }
 
     // Mode Kamera AI (js/camera.js): pengenal gerak dasar tari Bali + skor terhadap gerak acuan
     const view = $('#view-kelas'), camBlock = $('#kelas-cam'), badge = $('#kelas-badge');
@@ -769,7 +916,8 @@
       $$('#kelas-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       const isCam = st.mode === 'cam';
       view.classList.toggle('is-cam', isCam); camBlock.hidden = !isCam;
-      badge.textContent = isCam ? 'Camera · AI on this device' : 'Sample student · simulated data';
+      badge.textContent = isCam ? 'AI Camera · on-device inference' : 'Sample student · simulated data';
+      $('#class-feedback-title').textContent = isCam ? 'Tips from the AI coach' : 'Practice feedback';
       if (isCam) cam.activate(); else { cam.deactivate(); reset(); }
     });
     const camScore = $('#cam-score'), camGrade = $('#cam-grade'), camTop = $('#cam-top');
@@ -843,7 +991,11 @@
       const items = [];
       if (st.lag > 0.08) items.push(['', `You are about ${fmt(st.lag, 2)} s behind the maestro. Listen to the drum beat and start each move a little earlier.`]);
       const worst = M.NODES.map((n) => [n.id, st.err[n.id] || 0]).sort((a, b) => b[1] - a[1]);
-      for (const [id, e] of worst.slice(0, 2)) if (e > 12) items.push(['', ADVICE[id] + ` (error ${fmt(e, 1)}°)`]);
+      for (const [id, e] of worst.slice(0, 2)) if (e > 12) {
+        const advice = st.mode === 'sim' && danceById[st.dance]?.motionModel
+          ? 'Match the maestro’s ' + M.nodeById[id].label.toLowerCase() + ' angle and timing.' : ADVICE[id];
+        items.push(['', advice + ` (error ${fmt(e, 1)}°)`]);
+      }
       const good = worst.filter(([, e]) => e < 8).map(([id]) => M.nodeById[id].label.toLowerCase());
       if (good.length) items.push(['good', `On target: ${good.slice(0, 3).join(', ')}. Keep it up.`]);
       if (!items.length) items.push(['good', 'Your movement is very close to the maestro. Move on to the next motif.']);
@@ -875,7 +1027,12 @@
     }
 
     const api = {
-      setDance(id) { st.dance = id; sel.value = id; reset(); },
+      loadField,
+      setDance(id) {
+        if (!danceById[id]) return;
+        if (st.mode !== 'sim') $('#kelas-mode [data-mode="sim"]').click();
+        st.dance = id; st.userSelected = true; st.t = 0; sel.value = id; reset();
+      },
       leave() { if (cam && st.mode === 'cam') cam.deactivate(); },
       openCam(ds, move) {
         if (!cam) return;
@@ -885,11 +1042,23 @@
       tick(dt) {
         if (st.mode === 'cam') { cam.tick(dt, performance.now()); return; }
         if (st.playing) st.t += dt;
-        const p = danceById[st.dance].p;
-        const Jr = M.skeleton(M.angles(p, st.t));
-        const Js = M.skeleton(studentAngles(p, st.t, st.skill));
-        ref.draw(Jr, { nodes: false, trail: ['handR'] });
-        stu.draw(Js, { ghost: Jr, nodes: false, trail: ['handR'] });
+        const dance = danceById[st.dance], p = dance.p;
+        const referencePose = dance.pose?.(st.t), studentPose = dance.studentPose?.(st.t, st.skill);
+        const Jr = referencePose ? poseJoints(referencePose) : M.skeleton(M.angles(p, st.t));
+        const Js = studentPose ? poseJoints(studentPose) : M.skeleton(studentAngles(p, st.t, st.skill));
+        if (classViews) {
+          try {
+            const id = dance.motionId || 'tracking';
+            classViews[0].draw({ joints: Jr, pose: referencePose, id, mode: 'character', showSensors: false });
+            classViews[1].draw({ joints: Js, pose: studentPose, id, mode: 'character', ghostJoints: Jr, errors: st.err });
+          } catch { classFallback(); }
+        }
+        if (!classViews) {
+          ref.opt.centerY = stu.opt.centerY = dance.motionId === 'saman' ? 0.48 : 0.85;
+          ref.opt.viewHeight = stu.opt.viewHeight = dance.motionId === 'saman' ? 1.25 : 1.85;
+          ref.draw(Jr, { nodes: false, trail: ['handR'] });
+          stu.draw(Js, { ghost: Jr, nodes: false, trail: ['handR'] });
+        }
         if (!st.playing) return;
 
         let sum = 0;
@@ -900,7 +1069,7 @@
         }
         const mean = sum / M.NODES.length;
         const target = Math.max(0, Math.min(100, 100 - mean * 2.1));
-        st.score = st.score * 0.94 + target * 0.06;
+        st.score = st.score === null ? target : st.score * 0.94 + target * 0.06;
 
         st.sampT += dt;
         while (st.sampT >= 1 / 30) {
@@ -915,6 +1084,8 @@
           if (st.refBuf.length > 40) { st.lag = estimateLag(st.refBuf, st.stuBuf); st.dtw = dtw(st.refBuf, st.stuBuf) * 100; }
           st.hist.push(st.score); if (st.hist.length > 60) st.hist.shift();
           const sc = Math.round(st.score);
+          const focus = [...M.NODES].sort((a, b) => (st.err[b.id] || 0) - (st.err[a.id] || 0))[0];
+          $('#class-focus-joint').textContent = (st.err[focus.id] || 0) < 10 ? 'Keep the rhythm' : focus.label;
           num.textContent = sc;
           arc.style.strokeDashoffset = String(314.16 * (1 - sc / 100));
           arc.style.stroke = sc >= 80 ? tok('--gold-bright') : sc >= 60 ? tok('--gold') : tok('--sogan');
@@ -945,6 +1116,26 @@
   // ---------- Arsip ----------
   const Arsip = (() => {
     const cards = $('#dance-cards');
+    const featured = $('#archive-featured');
+    let featuredLoaded = false;
+    function loadFeatured() {
+      if (featuredLoaded) return;
+      featuredLoaded = true;
+      loadFieldDances().then((dances) => {
+        featured.innerHTML = dances.map((dance) => `
+          <article class="archive-dance frame">
+            <img src="assets/3d/${esc(dance.motionId)}-preview.webp" alt="Illustrative 3D pose of ${esc(dance.name)}" width="720" height="440" loading="lazy">
+            <div class="archive-dance-body">
+              <div><h3>${esc(dance.name)}</h3><span class="region">${esc(dance.region)}</span></div>
+              <p>${esc(dance.about)}</p>
+              <p class="fine">Illustrative 3D reference · dance tested 16 Dec 2026</p>
+              <div class="acts"><button type="button" class="btn btn-line btn-sm" data-go="studio" data-d="${esc(dance.id)}">Open Studio</button>
+              <button type="button" class="btn btn-gold btn-sm" data-go="kelas" data-d="${esc(dance.id)}">Practise</button></div>
+            </div>
+          </article>`).join('');
+      }).catch(() => { featuredLoaded = false; });
+    }
+    $('[data-archive-scroll]').addEventListener('click', () => $('#archive-3d').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
     cards.innerHTML = M.DANCES.map((d) => `
       <article class="dcard frame">
         <h3>${esc(d.name)}</h3>
@@ -957,11 +1148,13 @@
           <button type="button" class="btn btn-line btn-sm" data-go="kelas" data-d="${d.id}">Practise</button>
         </div>
       </article>`).join('');
-    cards.addEventListener('click', (e) => {
+    function openDance(e) {
       const b = e.target.closest('[data-go]'); if (!b) return;
       (b.dataset.go === 'studio' ? Studio : Kelas).setDance(b.dataset.d);
       location.hash = b.dataset.go;
-    });
+    }
+    cards.addEventListener('click', openDance);
+    featured.addEventListener('click', openDance);
 
     // Gerak dasar tari Bali (dataset Mendeley, CC BY 4.0) → latihan langsung di Kelas · Kamera AI
     const BALI = [
@@ -989,26 +1182,39 @@
       const LIMITED = { 'putri__Seledet': 'Seledet is an eye and head movement filmed close up, so the body animation barely moves.',
         'putra__Seledet': 'Seledet is an eye and head movement filmed close up, so the body animation barely moves.',
         'putri__Tapak_Sirangpada': 'The Tapak Sirangpada video mostly shows the feet, so the upper-body motion of the character is less accurate.' };
-      let list = [], ds = 'putri', cur = null, srcMode = 'rig';
+      let list = [], ds = 'putri', cur = null, srcMode = 'rig', playing = true;
+      const search = $('#anim-search'), play = $('#anim-play');
+      function updatePlay() {
+        play.textContent = playing ? 'Pause' : 'Play';
+        play.setAttribute('aria-pressed', String(playing));
+        mv.autoplay = playing;
+        if (playing) { mv.play?.(); vid.play().catch(() => {}); }
+        else { mv.pause?.(); vid.pause(); }
+      }
+      play.addEventListener('click', () => { playing = !playing; updatePlay(); });
       function show(key) {
         const r = list.find((x) => x.key === key); if (!r) return; cur = r;
         const glb = srcMode === 'rig' && r.rig ? r.rig : `assets/ml/anim/m2mr/${r.key}.glb`;
         mv.src = glb; mv.alt = `3D animation of ${r.gerak} (${DS_LABEL[r.ds] || r.ds})`;
         $('#anim-arena').href = `arena.html?gerak=${encodeURIComponent(r.key)}`;
         const dl = $('#anim-dl'); dl.href = glb; dl.setAttribute('download', `naramotion_${r.key}_${srcMode}.glb`);
-        vid.src = `assets/ml/anim/m2mr/${r.key}.mp4`; vid.play().catch(() => {});
+        vid.src = `assets/ml/anim/m2mr/${r.key}.mp4`;
+        updatePlay();
         const clip = (srcMode === 'rig' && r.rig_clip ? r.rig_clip : r.clip).replace(/_/g, ' ');
         $('#anim-cap').textContent = `${r.gerak} · ${DS_LABEL[r.ds] || r.ds} · clip ${clip} · ${srcMode === 'rig' ? 'rig from SAM 3D Body' : 'Motion2MixamoRig'}`;
         const w = $('#anim-warn'); w.hidden = !LIMITED[r.key]; w.textContent = LIMITED[r.key] || '';
         moves.querySelectorAll('[data-akey]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.akey === key));
       }
-      function renderMoves() {
-        const rows = list.filter((x) => x.ds === ds);
-        moves.innerHTML = rows.map((r) => `<button type="button" class="chip-btn" data-akey="${esc(r.key)}" aria-pressed="false">${esc(r.gerak)}</button>`).join('');
+      function renderMoves(keep = false) {
+        const query = search.value.trim().toLowerCase();
+        const rows = list.filter((x) => x.ds === ds && x.gerak.toLowerCase().includes(query));
+        moves.innerHTML = rows.length ? rows.map((r) => `<button type="button" class="chip-btn" data-akey="${esc(r.key)}" aria-pressed="${Boolean(cur && cur.key === r.key)}">${esc(r.gerak)}</button>`).join('')
+          : '<p class="fine">No matching movements</p>';
         document.querySelectorAll('[data-ads]').forEach((b) => b.setAttribute('aria-selected', b.dataset.ads === ds));
-        if (rows[0]) show(rows[0].key);
+        if (rows[0] && (!keep || !rows.some((row) => row.key === cur?.key))) show(rows[0].key);
       }
-      document.querySelectorAll('[data-ads]').forEach((b) => b.addEventListener('click', () => { ds = b.dataset.ads; renderMoves(); }));
+      search.addEventListener('input', () => renderMoves(true));
+      document.querySelectorAll('[data-ads]').forEach((b) => b.addEventListener('click', () => { ds = b.dataset.ads; search.value = ''; renderMoves(); }));
       document.querySelectorAll('[data-asrc]').forEach((b) => b.addEventListener('click', () => {
         srcMode = b.dataset.asrc; document.querySelectorAll('[data-asrc]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         if (cur) show(cur.key);
@@ -1021,6 +1227,9 @@
 
     // dari feed video contoh (js/landing.js): langsung latihan gerak itu di Kamera AI
     window.addEventListener('nara:practice', (e) => { location.hash = 'kelas'; Kelas.openCam(e.detail.ds, e.detail.move); });
+    window.addEventListener('nara:practice-simulation', (e) => {
+      loadFieldDances().then(() => { Kelas.setDance(e.detail); location.hash = 'kelas'; }).catch(() => {});
+    });
 
     if ($('#landing-dances')) $('#landing-dances').innerHTML = M.DANCES.map((d) => `
       <article><h3>${esc(d.name)}</h3><p class="region">${esc(d.region)}</p><p>${esc(d.character)}. ${esc(d.motifs.slice(0, 3).join(', '))}.</p></article>`).join('');
@@ -1028,6 +1237,63 @@
     const table = $('#sessions-table'), tbody = $('#session-rows'), empty = $('#sessions-empty'), sync = $('#sync-status');
     let sessions = [];
     const armed = new Set();
+    const replayDialog = $('#replay-dialog'), replayPlay = $('#replay-play'), replayPosition = $('#replay-position');
+    const replayStage = new M.Stage($('#replay-canvas'), { palette: PAL, yaw: 0.25 });
+    let replay = null, replayAnimation = 0, replayLast = 0;
+
+    function replayTick(now) {
+      if (!replay || !replayDialog.open) return;
+      if (replay.playing && replayLast) replay.time = Math.min(replay.duration, replay.time + (now - replayLast) / 1000);
+      replayLast = now;
+      if (replay.time >= replay.duration && replay.playing) {
+        replay.playing = false; replayPlay.textContent = 'Play';
+      }
+      const index = replay.live
+        ? Math.max(0, replay.frames.findLastIndex((frame) => frame.t <= replay.time))
+        : Math.min(replay.frames.length - 1, Math.floor(replay.time * replay.rate));
+      const frame = replay.frames[index];
+      const J = replay.live ? frame?.pose : M.poseFromStudioFrame(frame);
+      const states = replay.live ? new Set(Object.keys(frame?.nodes || {})) : null;
+      const valid = J && [...new Set([...M.BONES.flat(), ...M.STUDIO_NODES.map((node) => node.at), 'nose'])]
+        .every((key) => Array.isArray(J[key]) && J[key].length === 3 && J[key].every(Number.isFinite));
+      $('#replay-unavailable').hidden = !!valid;
+      const kneeling = String(replay.meta.dance || '').includes('saman');
+      replayStage.opt.centerY = kneeling ? 0.48 : 0.85;
+      replayStage.opt.viewHeight = kneeling ? 1.25 : 1.85;
+      if (valid) replayStage.draw(J, { trackingNodes: M.STUDIO_NODES, nodeStates: states, sampur: false });
+      else {
+        replayStage.ctx.setTransform(replayStage.dpr, 0, 0, replayStage.dpr, 0, 0);
+        replayStage.ctx.clearRect(0, 0, replayStage.w, replayStage.h);
+        if (replayStage.w) replayStage.drawGround();
+      }
+      replayPosition.value = String(replay.time);
+      $('#replay-time').textContent = replay.time.toFixed(1) + ' / ' + replay.duration.toFixed(1) + ' s';
+      $('#replay-frame-info').textContent = 'Frame ' + (index + 1) + ' of ' + replay.frames.length
+        + (replay.live ? ' · ' + states.size + ' recorded tracking references' : ' · ' + replay.rate + ' Hz');
+      replayAnimation = requestAnimationFrame(replayTick);
+    }
+    function openReplay(meta, frames) {
+      if (!Array.isArray(frames) || !frames.length) { toast('This session has no recorded frames.'); return; }
+      const live = meta.source === 'live', rate = Number(meta.rate) || 20;
+      const duration = live ? Number(frames.at(-1).t) || 0 : frames.length / rate;
+      replay = { meta, frames, live, rate, duration, time: 0, playing: false };
+      replayPosition.max = String(duration); replayPosition.value = '0';
+      replayPlay.textContent = 'Play';
+      $('#replay-session').textContent = meta.danceName || meta.dance;
+      $('#replay-source').textContent = live
+        ? 'Recorded live tracker data. The skeleton appears when the server-solved pose is present in the frame.'
+        : 'Recorded segment orientations reconstructed with fixed limb lengths. Root position and finger movement are illustrative.';
+      replayDialog.showModal(); replayLast = 0;
+      replayAnimation = requestAnimationFrame(replayTick);
+    }
+    replayPlay.addEventListener('click', () => {
+      if (!replay) return;
+      if (replay.time >= replay.duration) replay.time = 0;
+      replay.playing = !replay.playing; replayLast = 0; replayPlay.textContent = replay.playing ? 'Pause' : 'Play';
+    });
+    replayPosition.addEventListener('input', () => { if (replay) { replay.time = Number(replayPosition.value); replayLast = 0; } });
+    $('#replay-close').addEventListener('click', () => replayDialog.close());
+    replayDialog.addEventListener('close', () => { cancelAnimationFrame(replayAnimation); replay = null; replayLast = 0; });
     function render() {
       empty.hidden = sessions.length > 0; table.hidden = sessions.length === 0;
       tbody.innerHTML = sessions.map((s) => {
@@ -1035,14 +1301,20 @@
         const when = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
         const mine = !Auth.available || s.uid === 'lokal' || (Auth.user && s.uid === Auth.user.uid);
         return `<tr><td class="mono" data-label="Time">${esc(when)}</td><td data-label="Dance">${esc(s.danceName || s.dance)}<small class="session-source">${s.source === 'live' ? 'Live tracker · local' : 'Simulation'}</small></td><td data-label="By">${esc(s.ownerName || '—')}${mine ? '<span class="tag">you</span>' : ''}</td><td class="mono" data-label="Duration">${fmt(+s.duration || 0, 1)} s</td><td class="mono" data-label="Frames">${+s.frameCount || 0}</td>
-          <td><div class="acts"><button type="button" class="btn btn-line btn-sm" data-copy="${esc(s.id)}">Copy JSON</button>
+          <td><div class="acts"><button type="button" class="btn btn-gold btn-sm" data-replay="${esc(s.id)}">Replay</button><button type="button" class="btn btn-line btn-sm" data-copy="${esc(s.id)}">Copy JSON</button>
           <button type="button" class="btn btn-line btn-sm" data-download="${esc(s.id)}">Download</button>
           ${mine ? `<button type="button" class="btn btn-line btn-sm" data-del="${esc(s.id)}">${armed.has(s.id) ? 'Delete for sure?' : 'Delete'}</button>` : ''}</div></td></tr>`;
       }).join('');
     }
     tbody.addEventListener('click', async (e) => {
-      const c = e.target.closest('[data-copy]'), download = e.target.closest('[data-download]'), d = e.target.closest('[data-del]');
-      if (c || download) {
+      const play = e.target.closest('[data-replay]'), c = e.target.closest('[data-copy]'), download = e.target.closest('[data-download]'), d = e.target.closest('[data-del]');
+      if (play) {
+        const session = sessions.find((item) => item.id === play.dataset.replay);
+        play.disabled = true;
+        try { openReplay(session, await Store.frames(session.id)); }
+        catch { toast('Could not open this recording.'); }
+        finally { play.disabled = false; }
+      } else if (c || download) {
         const s = sessions.find((x) => x.id === (c ? c.dataset.copy : download.dataset.download));
         try {
           const frames = await Store.frames(s.id);
@@ -1061,10 +1333,13 @@
     });
     return {
       async refresh() {
+        loadFeatured();
         if (!animStarted) { animStarted = true; animGallery(); }
         sync.textContent = 'Loading sessions…';
         sessions = await Store.list();
-        sync.textContent = Store.mode === 'cloud'
+        sync.textContent = !navigator.onLine
+          ? 'Offline · sessions are stored on this device. Download a recording to keep a copy.'
+          : Store.mode === 'cloud'
           ? 'Shared simulation sessions are synced with Firebase. Live tracker recordings are stored on this device.'
           : Auth.available && !Auth.user
             ? 'Demo mode: sessions are kept in this browser only. Sign in to save to and view the shared Archive.'
@@ -1077,9 +1352,9 @@
   // ---------- Loop utama ----------
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (view === 'studio') Studio.tick(dt);
-    else if (view === 'kelas') Kelas.tick(dt);
+    const elapsed = (now - last) / 1000; last = now;
+    if (view === 'studio') Studio.tick(Math.min(0.25, elapsed));
+    else if (view === 'kelas') Kelas.tick(Math.min(0.05, elapsed));
     requestAnimationFrame(frame);
   }
   route();

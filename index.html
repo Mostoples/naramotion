@@ -23,16 +23,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Javanese:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261220-1">
+<link rel="stylesheet" href="css/style.css?v=20261221-g">
 </head>
 <body>
 
-<dialog class="cinematic-opening" id="cinematic-opening" aria-label="NaraMotion opening animation">
+<dialog class="cinematic-opening" id="cinematic-opening" aria-label="NaraMotion opening animation" tabindex="-1">
   <div class="cinematic-lockup" role="img" aria-label="NaraMotion">
     <div class="cinematic-logo-part cinematic-emblem" aria-hidden="true"></div>
     <div class="cinematic-logo-part cinematic-wordmark" aria-hidden="true"></div>
   </div>
-  <button type="button" class="cinematic-skip" autofocus>Skip intro</button>
+  <button type="button" class="cinematic-skip">Click anywhere to skip</button>
 </dialog>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -46,6 +46,7 @@
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="#dances">Dances</a>
       <a href="#how">How it works</a>
+      <a href="#demo">Demo</a>
       <a href="#try">Try it</a>
       <a href="#results">Results</a>
       <a href="#partners">Partners</a>
@@ -56,6 +57,14 @@
     <div class="top-actions">
       <span id="user-chip" class="user-chip" hidden></span>
       <button type="button" id="btn-logout" class="btn btn-line btn-sm" hidden>Sign out</button>
+      <div class="sound-control" id="sound-control">
+        <button type="button" class="sound-button" id="sound-settings" aria-expanded="false" aria-controls="sound-panel" aria-label="Sound settings">Sound<span id="sound-state" aria-hidden="true"> Off</span></button>
+        <div class="sound-panel" id="sound-panel" hidden>
+          <div class="sound-panel-head"><strong>Website sound</strong><button type="button" class="btn btn-line btn-sm" id="sound-mute">Enable sound</button></div>
+          <label class="sound-volume"><span>Volume <output id="sound-volume-value" for="sound-volume">35%</output></span><input id="sound-volume" type="range" min="0" max="100" value="35"></label>
+          <p class="fine" id="sound-status" role="status">Original NaraMotion music</p>
+        </div>
+      </div>
       <a id="btn-login" class="btn btn-line btn-sm" href="#masuk">Sign in</a>
       <a class="btn btn-gold btn-sm top-cta" href="#studio">Open Studio</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
@@ -81,7 +90,10 @@
       <a class="intro-down" href="#start">Scroll to start<span aria-hidden="true">↓</span></a>
     </div>
   </section>
-  <script src="js/opening.js?v=20261220-1"></script>
+  <audio id="nara-signature" src="assets/music/naramotion-signature.mp3" preload="auto"></audio>
+  <audio id="nara-ambient" src="assets/music/naramotion-ambient.mp3" preload="metadata" loop></audio>
+  <script src="js/audio.js?v=20261221-g"></script>
+  <script src="js/opening.js?v=20261221-g"></script>
 
   <section class="hero" id="start">
     <div class="wrap hero-grid">
@@ -97,9 +109,9 @@
         </div>
         <dl class="stats">
           <div><dt>Axes per node</dt><dd>9</dd></div>
-          <div><dt>Body points</dt><dd>10</dd></div>
+          <div title="Ten body IMUs plus the separate headset reference."><dt>Body nodes</dt><dd>10</dd></div>
           <div title="Design target for the GY-85 node; the December field test measured 22.1–22.3 samples per second."><dt>Target rate</dt><dd>100<small>Hz</small></dd></div>
-          <div><dt>Dances &amp; moves</dt><dd>29</dd></div>
+          <div title="Seven unique dance titles and 24 Balinese basic movements."><dt>Dances &amp; moves</dt><dd>31</dd></div>
         </dl>
       </div>
 
@@ -130,8 +142,11 @@
           </svg>
           <canvas id="hero-canvas" class="hero-canvas" tabindex="0" aria-label="Simulated dance character. Use the arrow keys to rotate the view and Home to reset it." aria-describedby="hero-dance hero-motion-description">Your browser does not support a canvas preview.</canvas>
           <div class="hero-stage-head">
-            <span>Simulated motion <span class="hero-mode" id="hero-render-mode">3D view</span></span>
-            <button type="button" id="hero-markers" aria-pressed="false" title="Show the illustrative body tracking points and head reference">Tracking points</button>
+            <span>Dance simulation <span class="hero-mode" id="hero-render-mode">3D view</span></span>
+            <div class="hero-stage-actions">
+              <button type="button" id="hero-markers" aria-pressed="false" title="Show the ten illustrative body tracking points and the head reference">Tracking points</button>
+              <button type="button" id="hero-fullscreen" aria-pressed="false">Full screen</button>
+            </div>
           </div>
           <div class="hero-stage-foot" aria-hidden="true">Drag to rotate</div>
         </div>
@@ -140,7 +155,7 @@
             <div><strong id="hero-dance">Pendet</strong><span id="hero-region">Bali</span></div>
             <a id="hero-results" href="#dances">View Pendet test →</a>
           </div>
-          <p id="hero-motion-description">A lowered stance, graceful arm gestures and a flower bowl.</p>
+          <p id="hero-motion-description">Balinese welcoming gestures, a lowered stance, expressive wrist turns and a bokor of flowers.</p>
           <div class="hero-playback" role="group" aria-label="Simulation playback and camera">
             <button type="button" id="hero-play" aria-label="Pause simulation">Pause</button>
             <select id="hero-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
@@ -157,7 +172,7 @@
           </div>
           <div class="hero-sim-foot">
             <label><input type="checkbox" id="hero-auto" checked> Auto-cycle dances</label>
-            <small>Illustrative animation</small>
+            <small>Illustrative choreography</small>
           </div>
         </figcaption>
       </figure>
@@ -235,10 +250,61 @@
     </div>
   </section>
 
+  <section id="demo" class="section product-demo-section">
+    <div class="wrap">
+      <p class="eyebrow">Product demonstration · 20 December 2026</p>
+      <h2 class="h2">Experience NaraMotion in VR</h2>
+      <p class="lead">Explore the mentor's rendered walkthrough of body tracking, dance practice, the virtual cultural museum and the three dance characters.</p>
+      <div class="product-demo frame" id="product-demo">
+        <figure class="product-film">
+          <div class="product-screen">
+            <video id="product-video" controls playsinline preload="metadata" aria-label="Mentor-provided NaraMotion product demonstration" hidden></video>
+            <div id="product-unavailable" class="product-source-preview">
+              <img src="assets/logo/naramotion-mark.webp" alt="" width="116" height="116">
+              <strong>NaraMotion product walkthrough</strong>
+              <a class="btn btn-gold" href="https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view" target="_blank" rel="noopener">Watch source video ↗</a>
+            </div>
+          </div>
+          <figcaption class="product-film-caption">
+            <div><strong id="product-chapter-title">Full product walkthrough</strong><span id="product-chapter-caption">Mentor-provided render · 2 min 48 s · Indonesian</span></div>
+            <a href="https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view" target="_blank" rel="noopener">Original video ↗</a>
+          </figcaption>
+        </figure>
+        <aside class="product-chapters" aria-label="Demonstration chapters">
+          <h3 class="h3">Explore the demonstration</h3>
+          <div class="product-chapter-list">
+            <button type="button" data-product-chapter="vr" data-time="83.5" aria-pressed="false" disabled>
+              <img alt="" hidden><span><b>VR tracking</b><small>Avatar follows body movement</small></span><time>1:23</time>
+            </button>
+            <button type="button" data-product-chapter="learning" data-time="100" aria-pressed="false" disabled>
+              <img alt="" hidden><span><b>Dance learning</b><small>Virtual dance tutor and score</small></span><time>1:40</time>
+            </button>
+            <button type="button" data-product-chapter="museum" data-time="125.5" aria-pressed="false" disabled>
+              <img alt="" hidden><span><b>Cultural museum</b><small>Explore Indonesian heritage</small></span><time>2:05</time>
+            </button>
+            <button type="button" data-product-chapter="piring" data-time="152.5" aria-pressed="false" disabled>
+              <img alt="" hidden><span><b>Piring &amp; digital archive</b><small>Piring, Pendet and Saman render</small></span><time>2:32</time>
+            </button>
+          </div>
+          <button type="button" class="btn btn-line btn-sm" id="product-restart" hidden>Play from beginning</button>
+          <p class="fine product-provenance">Rendered demonstration from the mentor's product video. Research measurements are reported in <a href="#results">Results</a>.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <section id="try" class="section section-band">
     <div class="wrap">
       <p class="eyebrow">Try it</p>
       <h2 class="h2">Explore the platform in your browser</h2>
+      <div class="offline-preparation" aria-label="Offline presentation">
+        <div>
+          <strong>Offline presentation</strong>
+          <p class="fine" id="offline-status" role="status">Checking offline availability…</p>
+          <progress id="offline-progress" aria-label="Offline download progress" hidden></progress>
+        </div>
+        <button type="button" class="btn btn-line btn-sm" id="offline-prepare" disabled>Save for offline</button>
+      </div>
       <div class="try-grid">
         <div class="rooms-4">
           <a class="room frame room-technology" href="#studio">
@@ -262,8 +328,14 @@
           <a class="room frame room-culture" href="arena.html">
             <img class="room-icon" src="assets/3d/gunungan.webp" alt="" width="120" height="120" loading="lazy">
             <h3>Dance Arena</h3>
-            <p>Watch digitised dances on a Javanese pendapa, at Borobudur or at the Trowulan gate.</p>
+            <p>Watch digitised dances in 3D or enter immersive VR with a compatible headset.</p>
             <span class="room-go">Open Arena →</span>
+          </a>
+          <a class="room frame room-culture room-museum" href="museum.html">
+            <img class="room-icon" src="assets/3d/kawung.webp" alt="" width="120" height="120" loading="lazy">
+            <h3>Virtual Cultural Museum</h3>
+            <p>Explore digital models of wayang, gamelan and Indonesian architecture, together with batik motifs.</p>
+            <span class="room-go">Explore Museum →</span>
           </a>
         </div>
         <div class="try-reels">
@@ -292,7 +364,7 @@
 
   <section id="results" class="section">
     <div class="wrap">
-      <p class="eyebrow">Results so far</p>
+      <p class="eyebrow">Research &amp; documentation</p>
       <h2 class="h2">What we have measured</h2>
       <p class="lead">Our IMU measurements are compared with single-camera GVHMR pose estimates. The other results use open datasets.</p>
       <article class="research-summary frame" aria-labelledby="research-summary-title">
@@ -301,24 +373,42 @@
             <h3 class="h3" id="research-summary-title">Upper-arm elevation agreement</h3></div>
           <a class="btn btn-line btn-sm" href="#dances">Explore the three tests ↑</a>
         </div>
-        <div class="research-method"><span>Initial calibration (20 s)</span><span>Time synchronisation</span><span>Dynamic Time Warping (DTW)</span></div>
-        <div id="field-metrics"></div>
+        <div class="research-method"><span>MPU-6500 · 6-axis</span><span>22.1–22.3 Hz · ±1000°/s</span><span>20 s initial calibration</span><span>Dynamic Time Warping (DTW)</span></div>
+        <div class="research-data-grid">
+          <div id="field-metrics"></div>
+          <div class="research-chart-card">
+            <div class="research-chart-head">
+              <h4 id="research-chart-title">Upper-arm correlation</h4>
+              <div class="seg" id="research-metric-switch" role="group" aria-label="Select measured result">
+                <button type="button" data-metric="correlation" aria-pressed="true">Correlation</button>
+                <button type="button" data-metric="mae" aria-pressed="false">MAE</button>
+                <button type="button" data-metric="jumps" aria-pressed="false">Jumps</button>
+                <button type="button" data-metric="yaw" aria-pressed="false">Yaw</button>
+              </div>
+            </div>
+            <div id="research-chart" aria-label="Measured dance comparison"></div>
+            <p class="fine" id="research-chart-note"></p>
+          </div>
+        </div>
         <div class="research-findings">
           <p><strong>1.7–5.3°</strong><span>Reduction in median 3D directional error after DTW</span></p>
           <p><strong>33–67 ms</strong><span>Median local timing shifts across the three dances</span></p>
           <p><strong>6.3 / 138 / 143 per min</strong><span>Right-forearm orientation jumps during Pendet, Saman and Piring</span></p>
         </div>
         <p class="fine">r measures linear correlation; MAE is mean absolute elevation error in degrees. The comparison uses video pose estimates as a reference. Rapid forearm motion remains the main tracking limitation. Gyroscope saturation is a possible cause; the study did not record raw gyroscope data. The next test will evaluate the ±2000 °/s range.</p>
-        <details class="research-figures">
-          <summary>View the supporting research graphs</summary>
-          <div class="research-graphs">
-            <figure><a href="assets/research/direction-error.png" target="_blank" rel="noopener"><img src="assets/research/direction-error.png" alt="Figure 7. Median 3D directional error before calibration, after calibration and after dynamic time warping." loading="lazy" width="1102" height="527"></a><figcaption>Fig. 7 · Directional error</figcaption></figure>
-            <figure><a href="assets/research/tracker-jumps.png" target="_blank" rel="noopener"><img src="assets/research/tracker-jumps.png" alt="Figure 2. Tracker orientation jumps per minute during the tested recordings." loading="lazy" width="1245" height="1120"></a><figcaption>Fig. 2 · Tracker stability</figcaption></figure>
-            <figure><a href="assets/research/local-timing.png" target="_blank" rel="noopener"><img src="assets/research/local-timing.png" alt="Figure 8. Local time shifts between IMU and video after DTW." loading="lazy" width="1244" height="986"></a><figcaption>Fig. 8 · Timing alignment</figcaption></figure>
-            <figure><a href="assets/research/heading-drift.png" target="_blank" rel="noopener"><img src="assets/research/heading-drift.png" alt="Figure 9. Relative IMU yaw drift for the three dances over time." loading="lazy" width="1123" height="503"></a><figcaption>Fig. 9 · Heading drift</figcaption></figure>
+        <p class="fine research-source">Source: NaraMotion, <cite>IMU vs. Video — Pendet, Saman and Piring</cite>, 18 December 2026, Tables 1, 2 and 4, Sections 4.6 and 7. The GY-85 9-axis configuration remains the device design.</p>
+      </article>
+      <article class="research-gallery frame" id="research-gallery" aria-labelledby="research-gallery-title">
+        <div class="research-head"><div><h3 class="h3" id="research-gallery-title">Research figures</h3><p class="fine">Original graphs from the team's technical report · 18 December 2026</p></div><a class="btn btn-line btn-sm" id="research-figure-link" href="assets/research/direction-error.png" target="_blank" rel="noopener">Open original ↗</a></div>
+        <div class="research-gallery-grid">
+          <div class="research-figure-tabs" role="group" aria-label="Choose a research figure">
+            <button type="button" data-research-figure="0" aria-pressed="true"><b>Fig. 7 · Directional error</b><span>Calibration and DTW</span></button>
+            <button type="button" data-research-figure="1" aria-pressed="false"><b>Fig. 2 · Tracker stability</b><span>Orientation jumps per minute</span></button>
+            <button type="button" data-research-figure="2" aria-pressed="false"><b>Fig. 8 · Timing alignment</b><span>Local shifts after DTW</span></button>
+            <button type="button" data-research-figure="3" aria-pressed="false"><b>Fig. 9 · Heading drift</b><span>Relative IMU yaw over time</span></button>
           </div>
-        </details>
-        <p class="fine research-source">Source: NaraMotion, <cite>IMU vs. Video — Pendet, Saman and Piring</cite>, 18 December 2026. Graphs reproduced from the team’s technical report.</p>
+          <figure class="research-original"><img id="research-figure-img" src="assets/research/direction-error.png" alt="Median 3D directional error before calibration, after calibration and after DTW"><figcaption id="research-figure-caption">Median 3D directional error for the assessed arm segments. Original figure labels are in Indonesian.</figcaption></figure>
+        </div>
       </article>
       <div class="results-4">
         <a class="result frame" href="#dances">
@@ -470,7 +560,7 @@
       <p class="auth-note" id="auth-note">Sign in to open the Studio, Class and Archive.</p>
       <div class="auth-demo">
         <button class="btn btn-gold" type="button" id="auth-demo">Try without signing in</button>
-        <p class="fine">Every feature works. Recordings are kept in this browser only.</p>
+        <p class="fine">Explore the workspace in demo mode. Recordings are kept in this browser.</p>
         <div class="auth-or"><span>or sign in</span></div>
       </div>
       <div class="seg auth-switch" id="auth-switch" role="group" aria-label="Sign in or create an account">
@@ -537,13 +627,28 @@
 
     <div class="studio-grid">
       <div class="stage-card frame">
-        <canvas id="studio-canvas" class="stage" tabindex="0" aria-label="Motion skeleton. Drag or use the arrow keys to rotate. Home resets the view."></canvas>
-        <div class="stage-hud">
-          <span id="studio-clock" class="mono">00:00.0</span>
-          <span id="studio-rec-info" class="mono rec-info" hidden>● REC 00:00</span>
+        <div class="studio-viewbar">
+          <div>
+            <strong>Motion viewport</strong>
+            <span class="fine" id="studio-render-label">Joint preview · loading 3D</span>
+          </div>
+          <div class="seg" id="studio-render" role="group" aria-label="Motion visualization">
+            <button type="button" data-render="character" aria-pressed="false" disabled>Character</button>
+            <button type="button" data-render="skeleton" aria-pressed="false" disabled>Skeleton</button>
+            <button type="button" data-render="both" aria-pressed="true" disabled>Both</button>
+          </div>
         </div>
-        <div class="stage-wait" id="studio-stage-wait" hidden>Waiting for live motion</div>
-        <div class="studio-stage-footer"><span id="studio-stage-source">Illustrative motion</span><button type="button" id="studio-front" class="btn btn-line btn-sm">Reset view</button></div>
+        <div class="studio-stage-main">
+          <canvas id="studio-model" class="stage" tabindex="0" aria-label="Interactive 3D motion view. Select a tracker or drag to orbit. Arrow keys rotate, Home resets." hidden></canvas>
+          <canvas id="studio-canvas" class="stage" tabindex="0" aria-label="Motion skeleton. Drag or use the arrow keys to rotate. Home resets the view."></canvas>
+          <div class="stage-hud">
+            <span id="studio-clock" class="mono">00:00.0</span>
+            <span id="studio-rec-info" class="mono rec-info" hidden>● REC 00:00</span>
+          </div>
+          <div class="stage-wait" id="studio-stage-wait" hidden>Waiting for live motion</div>
+          <div class="studio-stage-footer"><span id="studio-stage-source">Illustrative motion</span><button type="button" id="studio-front" class="btn btn-line btn-sm">Reset view</button></div>
+        </div>
+        <div class="studio-stage-legend"><span><i></i>Body tracking point</span><span><i class="reference"></i>Headset reference</span><span>Drag to rotate · select a point to inspect</span></div>
       </div>
 
       <aside class="side">
@@ -566,16 +671,16 @@
             <div><span>Yaw</span><b id="e-y">0°</b></div>
           </div>
           <p class="fine" id="studio-orientation-note">Simulated segment orientation · unit quaternion (w, x, y, z).</p>
+          <div class="studio-angle"><div><span id="studio-angle-label">Elbow flexion</span><small>Derived from the displayed pose</small></div><b id="studio-angle-value" class="mono">—</b></div>
         </div>
         <div class="panel frame" id="studio-motif-panel">
           <h2 class="panel-title">Movement motifs <span class="muted">illustration</span></h2>
           <ul id="motif-list" class="motif-list"></ul>
-          <p class="fine">Illustrates the motif sequence in the simulated data, not model output. AI move recognition is in Dance Class · AI Camera.</p>
+          <p class="fine">Illustrative motif sequence. For AI move recognition, open Dance Class · AI Camera.</p>
         </div>
       </aside>
-    </div>
-
-    <div class="studio-scope-heading">
+      <div class="studio-channels">
+        <div class="studio-scope-heading">
       <h2 class="h3">Sensor channels</h2><p class="fine" id="studio-channel-note">GY-85 design · 3 × acceleration + 3 × angular velocity + 3 × magnetic field. Simulated values below.</p>
     </div>
     <div class="scopes">
@@ -591,6 +696,8 @@
         <figcaption><b>Magnetometer</b> <span class="muted">µT</span> <span class="legend"><i class="lx">x</i><i class="ly">y</i><i class="lz">z</i></span> <span class="mono read" id="r-mag"></span></figcaption>
         <canvas id="scope-mag" aria-label="Magnetic field graph"></canvas><p class="fine scope-state" id="scope-mag-state">Simulated · x, y, z</p>
       </figure>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -628,7 +735,7 @@
       </div>
       <div class="kelas-grid">
         <figure class="stage-card frame cam-view">
-          <figcaption class="stage-label">Camera <span class="muted">processed on your device</span></figcaption>
+          <figcaption class="stage-label"><span id="cam-input-label">Camera</span> <span class="muted">processed on your device</span></figcaption>
           <video id="cam-video" playsinline muted></video>
           <canvas id="cam-overlay"></canvas>
           <div class="calib" id="cam-calib" hidden>
@@ -663,13 +770,16 @@
     </div>
 
     <div class="kelas-grid" id="kelas-sim">
-      <figure class="stage-card frame">
+      <figure class="stage-card frame class-stage">
         <figcaption class="stage-label">Maestro <span class="muted">simulated motion</span></figcaption>
-        <canvas id="kelas-ref" class="stage stage-sm"></canvas>
+        <canvas id="kelas-ref-3d" class="stage stage-sm" tabindex="0" aria-label="Illustrative reference dancer in 3D. Use arrow keys or drag to rotate." hidden></canvas>
+        <canvas id="kelas-ref" class="stage stage-sm" tabindex="0" aria-label="Reference motion joint preview"></canvas>
       </figure>
-      <figure class="stage-card frame">
-        <figcaption class="stage-label">Student <span class="muted">shadow = maestro</span></figcaption>
-        <canvas id="kelas-stu" class="stage stage-sm"></canvas>
+      <figure class="stage-card frame class-stage">
+        <figcaption class="stage-label">Student <span class="muted">blue outline = maestro</span></figcaption>
+        <canvas id="kelas-stu-3d" class="stage stage-sm" tabindex="0" aria-label="Illustrative student motion with comparison skeleton and joint feedback." hidden></canvas>
+        <canvas id="kelas-stu" class="stage stage-sm" tabindex="0" aria-label="Student motion joint preview"></canvas>
+        <div class="class-feedback-legend"><span><i class="ok"></i>On target</span><span><i class="warn"></i>Close</span><span><i class="bad"></i>Fix</span></div>
       </figure>
       <aside class="panel frame score-panel">
         <h2 class="panel-title">Similarity score</h2>
@@ -683,8 +793,10 @@
         <p class="grade" id="score-grade">Calculating…</p>
         <div class="metrics mono">
           <div><span>Time lag</span><b id="m-lag">0.00 s</b></div>
-          <div><span>DTW distance</span><b id="m-dtw">0.00</b></div>
+          <div><span>DTW (wrist height)</span><b id="m-dtw">0.00</b></div>
         </div>
+        <p class="class-focus"><span>Focus next</span><strong id="class-focus-joint">—</strong></p>
+        <p class="fine class-score-note">Sample score based on segment-angle differences.</p>
         <canvas id="score-spark" class="spark" aria-label="Score history, last 30 seconds"></canvas>
       </aside>
     </div>
@@ -700,7 +812,7 @@
         </div>
       </div>
       <div class="panel frame">
-        <h2 class="panel-title">Tips from the AI coach</h2>
+        <h2 class="panel-title" id="class-feedback-title">Practice feedback</h2>
         <ul id="feedback" class="feedback"></ul>
       </div>
     </div>
@@ -708,13 +820,18 @@
 
   <!-- ARSIP -->
   <section id="view-arsip" class="wrap view" hidden>
-    <h2 class="h3">Dance collection</h2>
+    <div class="archive-head">
+      <div><p class="eyebrow">Field-tested dances</p><h2 class="h3">Nusantara dance collection</h2></div>
+      <button type="button" class="btn btn-line btn-sm" data-archive-scroll>Browse the 3D archive ↓</button>
+    </div>
+    <div class="archive-featured" id="archive-featured" aria-label="Pendet, Saman and Piring"></div>
+    <h2 class="h3">Additional practice models</h2>
     <div id="dance-cards" class="dance-cards"></div>
 
     <h2 class="h3">Balinese basic moves</h2>
     <div id="bali-cards" class="dance-cards"></div>
 
-    <h2 class="h3">3D animation from dancer videos</h2>
+    <h2 class="h3" id="archive-3d">3D animation from dancer videos</h2>
     <p class="fine anim-note">All 24 Balinese basic moves from dancer videos, retargeted to a 3D character rig (Mixamo Y Bot). Main source: SAM 3D Body digitisation, including the fingers. Pick a move, drag to rotate, pinch or scroll to zoom.</p>
     <div class="anim-viewer frame">
       <div class="anim-bar">
@@ -722,6 +839,7 @@
           <button type="button" role="tab" class="seg-btn" data-ads="putri" aria-selected="true">Female · 13</button>
           <button type="button" role="tab" class="seg-btn" data-ads="putra" aria-selected="false">Male · 11</button>
         </div>
+        <label class="archive-search"><span class="sr">Search Balinese movements</span><input type="search" id="anim-search" placeholder="Search movements" autocomplete="off"></label>
         <div class="chips" id="anim-moves"></div>
         <div class="seg" role="group" aria-label="Animation source">
           <button type="button" class="seg-btn" data-asrc="rig" aria-pressed="true">SAM 3D Body + fingers</button>
@@ -738,6 +856,7 @@
       <div class="anim-foot">
         <p id="anim-cap" class="anim-cap"></p>
         <div class="anim-acts">
+          <button type="button" class="btn btn-line btn-sm" id="anim-play" aria-pressed="true">Pause</button>
           <a class="btn btn-line btn-sm" id="anim-arena" href="arena.html">Watch in Arena</a>
           <a class="btn btn-line btn-sm" id="anim-dl" href="#" download>Download .glb</a>
           <button type="button" class="btn btn-gold btn-sm" id="anim-practice">Practise this move</button>
@@ -760,6 +879,20 @@
         </table>
       </div>
     </div>
+    <dialog class="replay-dialog frame" id="replay-dialog" aria-labelledby="replay-title">
+      <div class="replay-head"><div><h2 class="h3" id="replay-title">Studio Motion Replay</h2><p class="fine" id="replay-session"></p></div><button class="btn btn-line btn-sm" type="button" id="replay-close">Close</button></div>
+      <div class="replay-viewport">
+        <canvas id="replay-canvas" class="stage" tabindex="0" aria-label="Recorded movement skeleton. Drag or use arrow keys to rotate."></canvas>
+        <p id="replay-unavailable" class="stage-wait" hidden>Body pose unavailable for this frame</p>
+      </div>
+      <div class="replay-controls">
+        <button class="btn btn-gold btn-sm" type="button" id="replay-play">Play</button>
+        <label class="sr" for="replay-position">Recording position</label><input type="range" id="replay-position" min="0" max="0" step="0.01" value="0">
+        <span id="replay-time" class="mono">0.0 / 0.0 s</span>
+      </div>
+      <p class="fine" id="replay-frame-info"></p>
+      <p class="fine" id="replay-source"></p>
+    </dialog>
   </section>
 
   <nav class="bottom-nav" aria-label="Workspace (mobile)">
@@ -779,7 +912,7 @@
     <ul class="footer-links fine" aria-label="Contact and links">
       <li><a href="mailto:naramotionn@gmail.com">naramotionn@gmail.com</a></li>
       <li><a href="https://www.instagram.com/naramotion_id/" target="_blank" rel="noopener">Instagram @naramotion_id</a></li>
-      <li><a href="arena.html">Dance Arena</a> · <a href="ekosistem.html">Ecosystem</a> · <a href="#credits">Credits</a></li>
+      <li><a href="arena.html">Dance Arena</a> · <a href="museum.html">Virtual Museum</a> · <a href="ekosistem.html">Ecosystem</a> · <a href="#credits">Credits</a></li>
     </ul>
     <p class="fine">© 2026 Team NaraMotion · Studio offers simulated motion and local tracker input. The research section and credits identify each data source.</p>
   </div>
@@ -813,15 +946,16 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="js/offline.js?v=20261221-g"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="js/motion.js?v=20261219-4"></script>
-<script src="js/camera.js"></script>
-<script src="js/app.js?v=20261220-2"></script>
+<script src="js/motion.js?v=20261221-g"></script>
+<script src="js/camera.js?v=20261221-g"></script>
+<script src="js/app.js?v=20261221-g"></script>
 <script src="js/history.js"></script>
-<script src="js/landing.js?v=20261219-5"></script>
-<script type="module" src="js/hero-motion.js?v=20261220-2"></script>
+<script src="js/landing.js?v=20261221-g"></script>
+<script type="module" src="js/hero-motion.js?v=20261221-g"></script>
 </body>
 </html>

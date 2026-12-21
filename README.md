@@ -9,7 +9,7 @@ Platform motion capture dan pelatihan berbasis AI untuk tari tradisional Indones
 | Folder | Isi |
 |---|---|
 | `index.html`, `css/`, `js/`, `assets/` | Web statis (Studio, Kelas Tari, Arsip) di Firebase Hosting |
-| `arena.html`, `ekosistem.html`, `404.html` | Arena Tari 3D, rich picture ekosistem, halaman tidak ditemukan |
+| `arena.html`, `museum.html`, `ekosistem.html`, `404.html` | Arena Tari 3D dan VR, museum virtual, rich picture ekosistem, halaman tidak ditemukan |
 | `print/` | Poster dan brosur (HTML, PDF); tidak ikut di-deploy |
 | `ml/kaggle/` | Kernel Kaggle: ekstraksi pose RTMW, pelatihan TCN, IMU sintetis AIST++, IMU Turki, SAM 3D Body, Motion2MixamoRig |
 | `ml/DATASETS.md` | Daftar dataset, lisensi, dan atribusi |
@@ -21,10 +21,16 @@ Data mentah, hasil Kaggle, video, dan naskah paper tidak disimpan di repo ini.
 
 ## Menjalankan web secara lokal
 ```bash
-python -m http.server 8765 --bind 127.0.0.1   # buka http://127.0.0.1:8765
+python -m tools.serve 8765   # buka http://127.0.0.1:8765
 ```
 Kamera AI tetap bisa dipakai di `localhost` karena peramban menganggap alamat itu aman.
 Ruang kerja bisa dicoba tanpa akun lewat tombol **Try without signing in**; sesi rekaman mode demo hanya disimpan di peramban.
+
+## Mode presentasi offline
+
+Buka bagian **Try it**, pilih **Save for offline** saat masih terhubung ke internet, lalu tunggu hingga muncul **Saved for offline**. Paket publik sekitar 230–250 MB mencakup halaman, media, aset 3D, dan model AI. Salinan lokal dengan video mentor membutuhkan sekitar 270–290 MB. Setelah tersimpan, gunakan alamat web dan profil peramban yang sama. Login, sinkronisasi Firebase, dan sumber eksternal tetap membutuhkan internet. Rekaman offline tersimpan lokal dan bisa diunduh dari Archive.
+
+Saat menyiapkan rilis baru, perbarui daftar aset publik di `offline-assets.json` dan samakan revisinya dengan `REVISION` di `sw.js`. Peramban akan menawarkan **Update offline copy**; salinan sebelumnya tersedia hingga pengunduhan baru berhasil. Aset yang dikecualikan dari Firebase Hosting harus tetap dikecualikan dari daftar publik.
 
 ## Studio: input tracker langsung (lokal)
 1. Jalankan SlimeVR Server dari paket Nara Motion. Nyalakan tracker, hubungkan ke hotspot yang benar, tetapkan posisi masing-masing node, lalu kalibrasi dari aplikasi operator.
@@ -34,10 +40,26 @@ Ruang kerja bisa dicoba tanpa akun lewat tombol **Try without signing in**; sesi
 
 Studio memakai data feed dari SolarXR-Protocol (commit `00c38a6dc28070b30850a89c26b17928e56245d4`) dan bone pose dari SlimeVR. Data akselerometer, giroskop dan magnetometer ditampilkan jika benar-benar tersedia. Pada SlimeVR v21.1.0, kanal akselerasi linear dan vektor magnetik mungkin tersedia; giroskop mentah bergantung pada dukungan server/firmware. Nilainya tidak disintesis dalam mode live. Rekaman live disimpan lokal dan dapat diekspor sebagai JSON. Rekaman simulasi yang sudah ada tetap dapat dibuka dan diekspor.
 
+Pada Archive, tombol **Replay** memutar frame rekaman. Sesi simulasi v1/v2 direkonstruksi dari quaternion segmen dengan panjang anggota tubuh tetap. Sesi live baru menyimpan pose yang diterima jika tersedia. Rekaman tanpa pose tetap menampilkan waktu dan kanal orientasi yang tersedia.
+
+## Arena VR dan museum virtual
+
+Dance Arena menampilkan **Enter VR** jika browser dan headset mendukung sesi WebXR `immersive-vr` dengan referensi lantai. Pilih arena dan gerak sebelum memakai headset. Mode browser tetap menyediakan kontrol kamera; pengujian dengan headset fisik masih diperlukan.
+
+Virtual Cultural Museum (`museum.html`) berisi lima model 3D interaktif (Semar, gamelan, Borobudur, joglo, gerbang Trowulan) dan ilustrasi motif kawung. Model dilengkapi atribusi CC BY 4.0 serta tautan referensi budaya. Halaman dan semua aset pameran termasuk dalam paket offline.
+
 ## Data penelitian
 Grafik di `assets/research/` berasal dari laporan IMU vs Video tanggal 18 Desember 2026. Bukti video lokal adalah cuplikan 12 detik dari tiga rekaman asli di folder Uji Coba EkosDance tanggal 16 Desember (`00059.MTS` Pendet, `00070.MTS` Saman, `00046.MTS` Piring). Cuplikan ada di `assets/research/local-footage/`; materi dokumentasi ini disiapkan untuk demo lokal dan publikasi mengikuti izin tim Ekosdance.
 
 Rancangan perangkat menggunakan sepuluh node GY-85 9-axis dengan ESP32-C3 dan headset VR, target 100 Hz. Data uji lapangan menggunakan konfigurasi ESP + MPU-6500 sebelumnya (6-axis, 22.1–22.3 Hz). Angka pengujian dan spesifikasi GY-85 ditampilkan sesuai konfigurasi masing-masing.
+
+## Materi visual presentasi
+
+- Simulasi Pendet, Saman dan Piring adalah koreografi ilustratif yang mengikuti referensi visual tari. Anatomi wajah dan tangan diambil dari mesh penari NaraMotion yang sudah digunakan di Arena, dengan kostum yang diadaptasi dari referensi budaya dan demonstrasi mentor. Asset dapat dibangun ulang dengan `tools/extract_dancer_anatomy.mjs` dan decoder Meshopt yang digunakan Arena.
+- Studio dan Dance Class menampilkan avatar serta kerangka berdasarkan pose yang dipilih. Nilai sensor dan skor pada mode Simulation merupakan nilai simulasi. Titik headset merupakan referensi kepala terpisah.
+- Video produk mentor `naramotion-video-produk.mp4` (20 Desember 2026, 2:48) berasal dari [Google Drive](https://drive.google.com/file/d/1jtoyjPoPI716vEBscwRzj9MPY2AVkxEj/view). Salinan 1080p dengan bab VR, pembelajaran, museum, dan Piring berada di `assets/research/local-footage/` untuk peninjauan lokal.
+- Grafik dan nilai penelitian mengikuti materi Result and Discussion revisi IMU dan gambar dari laporan teknis 18 Desember 2026. Diagram digital, rekaman eksperimen, dan render mentor diberi keterangan sumber masing-masing.
+- Audio orisinal `assets/music/naramotion-signature.mp3` (7,6 detik) dan `naramotion-ambient.mp3` (48 detik, berulang) disintesis dengan sumber komposisi `tools/naramotion_sound.py`. Kontrol Sound di navbar mengatur mute dan volume. Browser yang memblokir autoplay memulai audio setelah interaksi pengguna.
 
 ## Deploy
 Perlu akun yang punya akses ke project Firebase `naramotion`:

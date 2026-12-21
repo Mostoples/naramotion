@@ -10,19 +10,19 @@ const rotation = (pitch, yaw, roll) => new THREE.Quaternion().setFromEuler(new T
 export const DANCES = {
   pendet: {
     name: 'Pendet', region: 'Bali', duration: 8,
-    description: 'A lowered stance, graceful arm gestures and a flower bowl.',
-    targetY: 0.89, viewHeight: 2.06, viewWidth: 1.95,
-    palette: { cloth: 0x476951, secondary: 0x8b2227, trim: 0xd5aa56 },
+    description: 'Balinese welcoming gestures, a lowered stance, expressive wrist turns and a bokor of flowers.',
+    targetY: 0.85, viewHeight: 1.84, viewWidth: 1.84,
+    palette: { cloth: 0x8d252e, secondary: 0x3f6042, trim: 0xcda653 },
     // Wrist positions in torso space, followed by wrist pitch and palm turn.
     // The right hand carries the bokor while the left traces a flowing phrase.
     gestures: [
-      [[0.43, 0.48, 0.22, 1.25, 0.20], [-0.37, 0.54, 0.23, 0.03, 0.80]],
-      [[0.51, 0.53, 0.18, 0.65, -0.45], [-0.34, 0.63, 0.16, -0.05, 0.55]],
-      [[0.36, 0.66, 0.26, -0.15, -0.35], [-0.33, 0.66, 0.25, 0.04, 0.40]],
+      [[0.43, 0.43, 0.20, 1.32, 0.20], [-0.30, 0.44, 0.30, 0.03, 0.80]],
+      [[0.53, 0.49, 0.18, 0.72, -0.45], [-0.32, 0.57, 0.24, -0.05, 0.55]],
+      [[0.36, 0.69, 0.24, -0.18, -0.35], [-0.33, 0.61, 0.25, 0.04, 0.40]],
       [[0.19, 0.57, 0.39, 0.45, 0.25], [-0.41, 0.52, 0.20, 0.03, 0.85]],
       [[0.30, 0.33, 0.42, 1.90, -0.20], [-0.32, 0.54, 0.27, -0.04, 0.55]],
       [[0.52, 0.46, 0.14, 1.35, 0.45], [-0.43, 0.61, 0.12, 0.06, 0.90]],
-      [[0.45, 0.65, 0.21, 0.25, 0.40], [-0.28, 0.51, 0.35, 0.00, 0.50]],
+      [[0.46, 0.65, 0.21, 0.25, 0.40], [-0.28, 0.49, 0.35, 0.00, 0.50]],
       [[0.26, 0.55, 0.39, -0.30, -0.60], [-0.39, 0.48, 0.23, -0.03, 0.80]],
     ],
     // Pelvis height, torso turn, forward lean and side lean through the phrase.
@@ -40,27 +40,27 @@ export const DANCES = {
   },
   saman: {
     name: 'Saman', region: 'Gayo Lues, Aceh', duration: 5.4,
-    description: 'Three kneeling dancers with coordinated claps, chest taps and body sways.',
-    targetY: 0.50, viewHeight: 1.46, viewWidth: 2.46,
-    palette: { cloth: 0x25211d, secondary: 0xa84a3a, trim: 0xd5aa56 },
+    description: 'Three dancers kneeling in formation, alternating thigh taps, chest strikes, claps and sways.',
+    targetY: 0.50, viewHeight: 1.24, viewWidth: 2.48,
+    palette: { cloth: 0x212120, secondary: 0xa4352c, trim: 0xd3ad56 },
     // Alternate thigh taps, chest strikes and claps. Wrist flexion, turn and
     // roll are timed alongside the position, from preparation to contact.
     gestures: [
       [[0.16, -0.025, 0.22, 1.67, 0, 0], [-0.16, -0.025, 0.22, 1.67, 0, 0]],
-      [[0.022, 0.32, 0.34, 0, 1.57, 0], [-0.022, 0.32, 0.34, 0, 1.57, 0]],
+      [[0.032, 0.32, 0.34, 0, 1.57, 0], [-0.032, 0.32, 0.34, 0, 1.57, 0]],
       [[0.13, 0.30, 0.15, 0.22, 2.90, 0.58], [-0.16, -0.025, 0.22, 1.67, 0, 0]],
       [[0.16, -0.025, 0.22, 1.67, 0, 0], [-0.13, 0.30, 0.15, 0.22, 2.90, 0.58]],
-      [[0.022, 0.42, 0.34, 0, 1.57, 0], [-0.022, 0.42, 0.34, 0, 1.57, 0]],
+      [[0.032, 0.42, 0.34, 0, 1.57, 0], [-0.032, 0.42, 0.34, 0, 1.57, 0]],
       [[0.25, 0.32, 0.25, 0.20, 0.55, 0.1], [-0.25, 0.32, 0.25, 0.20, 0.55, 0.1]],
       [[0.16, -0.025, 0.22, 1.67, 0, 0], [-0.16, -0.025, 0.22, 1.67, 0, 0]],
-      [[0.022, 0.32, 0.35, 0, 1.57, 0], [-0.022, 0.32, 0.35, 0, 1.57, 0]],
+      [[0.032, 0.32, 0.35, 0, 1.57, 0], [-0.032, 0.32, 0.35, 0, 1.57, 0]],
       [[0.13, 0.30, 0.15, 0.22, 2.90, 0.58], [-0.15, -0.025, 0.22, 1.67, 0, 0]],
       [[0.16, -0.025, 0.22, 1.67, 0, 0], [-0.13, 0.30, 0.15, 0.22, 2.90, 0.58]],
-      [[0.023, 0.44, 0.32, 0, 1.57, 0], [-0.023, 0.44, 0.32, 0, 1.57, 0]],
+      [[0.032, 0.44, 0.32, 0, 1.57, 0], [-0.032, 0.44, 0.32, 0, 1.57, 0]],
       [[0.22, 0.33, 0.28, 0.20, 0.55, 0.10], [-0.22, 0.33, 0.28, 0.20, 0.55, 0.10]],
       [[0.16, -0.025, 0.22, 1.67, 0, 0], [-0.16, -0.025, 0.22, 1.67, 0, 0]],
       [[0.10, 0.32, 0.16, 0.22, 2.90, 0.55], [-0.10, 0.32, 0.16, 0.22, 2.90, 0.55]],
-      [[0.022, 0.36, 0.34, 0, 1.57, 0], [-0.022, 0.36, 0.34, 0, 1.57, 0]],
+      [[0.032, 0.36, 0.34, 0, 1.57, 0], [-0.032, 0.36, 0.34, 0, 1.57, 0]],
       [[0.23, 0.14, 0.28, 1.00, 0.40, 0.10], [-0.23, 0.14, 0.28, 1.00, 0.40, 0.10]],
     ],
     body: [
@@ -72,9 +72,9 @@ export const DANCES = {
   },
   piring: {
     name: 'Piring', region: 'Minangkabau, West Sumatra', duration: 8,
-    description: 'Low, energetic stepping and sweeping gestures with a plate on each palm.',
-    targetY: 0.88, viewHeight: 2.18, viewWidth: 2.20,
-    palette: { cloth: 0x8e262b, secondary: 0x452c27, trim: 0xe3b861 },
+    description: 'Minangkabau plate dance with high and low sweeps, palm rotation, quick steps and body turns.',
+    targetY: 0.86, viewHeight: 1.90, viewWidth: 2.05,
+    palette: { cloth: 0x242322, secondary: 0xa55b30, trim: 0xe0b261 },
     // Opposing high and low arcs, with tilting and rotating plate-bearing wrists.
     gestures: [
       [[0.24, 0.28, 0.40, 0.20, 0.20], [-0.35, 0.74, 0.23, -0.40, 0.80]],
@@ -168,7 +168,7 @@ export function dancerPose(id, time) {
   const [height, yaw, pitch, roll] = sampleTrack(dance.body, phase);
 
   // Transfer weight to the supporting foot while the other foot lifts.
-  const feet = seated ? null : dance.steps.map((steps) => footAt(steps, phase, piring ? 0.135 : 0.065));
+  const feet = seated ? null : dance.steps.map((steps) => footAt(steps, phase, piring ? 0.24 : 0.065));
   const pelvis = seated ? V(0, height, -0.105) : feet[1].ankle.clone().lerp(feet[0].ankle, 0.5 + sway * (piring ? 0.28 : 0.24));
   pelvis.y = height;
   const hipRotation = rotation(0, seated ? 0 : yaw * 0.62, 0);
@@ -248,6 +248,24 @@ export function dancerPose(id, time) {
     pose['fArm' + suffix] = midpoint(elbow, wrist);
     pose['thigh' + suffix] = midpoint(hip, knee);
     pose['shin' + suffix] = midpoint(knee, ankle);
+  }
+  return pose;
+}
+
+// A sample learner follows the same illustrative phrase with a skill-dependent
+// timing and arm-angle difference. This is a visualization of assessment.
+export function studentDancePose(id, time, skill) {
+  const error = 1 - skill;
+  const pose = dancerPose(id, time - error * 0.34);
+  const axis = V(0, 0, 1).applyQuaternion(pose.chestRotation);
+  for (const [suffix, sign] of [['L', 1], ['R', -1]]) {
+    const pivot = pose['shoulder' + suffix];
+    const angle = sign * error * (0.38 + 0.20 * Math.sin(time * 1.8 + sign));
+    const swing = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+    for (const part of ['elbow', 'wrist', 'hand', 'uArm', 'fArm']) {
+      pose[part + suffix].sub(pivot).applyQuaternion(swing).add(pivot);
+    }
+    pose['palm' + suffix].applyQuaternion(swing);
   }
   return pose;
 }

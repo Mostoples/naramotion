@@ -18,7 +18,11 @@ html,body{height:100%;margin:0;background:var(--ink);color:var(--cream);font:15p
 .brand{display:flex;align-items:center;gap:10px;pointer-events:auto;text-decoration:none;color:var(--gold-b);font:700 18px Cinzel,serif;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .brand img{width:38px;height:auto}
 .pill{pointer-events:auto;font:500 12px IBM Plex Mono,monospace;color:var(--pale);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:8px 12px;text-decoration:none;backdrop-filter:blur(6px)}
+.top-actions{display:flex;align-items:center;gap:8px;pointer-events:auto}
+button.pill{cursor:pointer;min-height:38px}
 .panel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;backdrop-filter:blur(8px);max-height:46svh;overflow:auto}
+.panel[hidden]{display:none}
+@media(max-width:540px){.brand{font-size:14px;gap:6px}.brand img{width:28px}.top-actions{gap:6px}.pill{padding:8px;font-size:11px}}
 @media (min-width:900px){.panel{left:16px;right:auto;top:76px;bottom:16px;width:330px;max-height:none;align-content:start}}
 .lbl{font:500 11px IBM Plex Mono,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -29,6 +33,7 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{font:500 13px IBM Plex Mono,monospace;color:#1a0f07;background:var(--gold);border:0;border-radius:99px;padding:9px 14px;cursor:pointer;min-height:40px}
 .btn.line{background:transparent;color:var(--gold-b);border:1px solid var(--gold)}
+.btn:disabled{opacity:.58;cursor:default}
 .info{font-size:13px;color:var(--muted);margin:0}
 .credit{font-size:12px;color:var(--muted);margin:0}
 .credit a{color:var(--gold-b)}
@@ -38,13 +43,13 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas id="c" aria-label="3D dance arena. Drag to rotate the camera, pinch or scroll to zoom."></canvas>
+<canvas id="c" tabindex="0" aria-label="3D dance arena. Drag or use arrow keys to rotate, pinch or scroll to zoom. Home resets the camera."></canvas>
 <div class="top">
   <a class="brand" href="./"><img src="assets/logo/naramotion-mark.webp" alt="" width="38" height="37">Dance Arena</a>
-  <a class="pill" href="./#arsip">← Back</a>
+  <div class="top-actions"><button type="button" class="pill" id="toggle-panel" aria-controls="arena-panel" aria-expanded="true">Hide controls</button><a class="pill" href="./#arsip">← Back</a></div>
 </div>
 <div id="load" role="status">Preparing the arena…</div>
-<aside class="panel" aria-label="Arena controls">
+<aside class="panel" id="arena-panel" aria-label="Arena controls">
   <div><p class="lbl">Arena</p><div class="chips" id="arenas"></div></div>
   <div><p class="lbl">Dance move</p><select id="move" aria-label="Choose a dance move"></select></div>
   <div><p class="lbl">Character</p><div class="chips" id="chars"></div></div>
@@ -53,6 +58,11 @@ select{width:100%;font:15px Spectral,serif;color:var(--cream);background:rgba(0,
     <button type="button" class="btn" id="play">Pause</button>
     <button type="button" class="btn line" id="orbit" aria-pressed="true">Camera orbiting</button>
     <button type="button" class="btn line" id="speed">Speed 1×</button>
+    <button type="button" class="btn line" id="reset-camera">Reset view</button>
+  </div>
+  <div>
+    <button type="button" class="btn line" id="vr-enter" disabled>Enter VR</button>
+    <p class="info" id="vr-status" role="status">Checking headset support…</p>
   </div>
   <p class="info" id="desc"></p>
   <div><p class="lbl">Gamelan music</p><div class="chips" id="music"></div>
@@ -82,7 +92,7 @@ const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Arena: model Sketchfab (CC BY 4.0) + suasana cahaya. size = ukuran horizontal terbesar (m), spot = posisi penari relatif kotak model.
 const ARENAS = [
-  { id: 'panggung', name: 'Golden Stage', file: null, props: ['gamelan'], exposure: 1.0, crowdR: 1.42, crowdY: -0.4,
+  { id: 'panggung', name: 'Golden Stage', file: null, props: ['gamelan'], cam: [1.45, 1.75, 4.6], exposure: 0.82, fill: 4, crowdR: 1.42, crowdY: -0.4,
     desc: 'A night stage with spotlights and gamelan music.' },
   { id: 'joglo', name: 'Joglo Pendapa', file: 'assets/arena/joglo.glb', size: 48, spot: { xf: 0.49, zf: 0.67 }, cam: [3.2, 1.7, 4.2], sun: [42, 150], turbidity: 5, exposure: 0.6, fill: 12, env: 0.4, props: ['gamelan'], swap: [/Concrete/, 'brick_floor_02', 2.2],
     desc: 'The open hall of a Javanese joglo house, where palace and studio dances are performed. Late-afternoon light from the side.',
@@ -112,6 +122,8 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 2000);
 const controls = new OrbitControls(camera, canvas);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 1.6; controls.maxDistance = 30;
 controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
@@ -168,12 +180,18 @@ const stage = new THREE.Group();
   floor.position.y = -0.2; floor.receiveShadow = true; stage.add(floor);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.04, 8, 160), new THREE.MeshStandardMaterial({ color: 0xdcaa66, metalness: 1, roughness: 0.25, emissive: 0x6a4413, emissiveIntensity: 0.4 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.01; stage.add(ring);
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 10, 96, 1, true, Math.PI * 0.15, Math.PI * 0.7), new THREE.MeshStandardMaterial({ color: 0x4a0d12, roughness: 0.9, side: THREE.BackSide }));
-  back.position.y = 5; stage.add(back);
+  const motif = texL.load('assets/batik/kawung.svg');
+  motif.colorSpace = THREE.SRGBColorSpace;
+  motif.wrapS = motif.wrapT = THREE.RepeatWrapping;
+  motif.repeat.set(18, 1.6);
+  const back = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 8, 96, 1, true), new THREE.MeshBasicMaterial({ map: motif, color: 0x49392c, side: THREE.BackSide }));
+  back.position.y = 3.6; stage.add(back);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(13.95, 0.035, 8, 160), new THREE.MeshBasicMaterial({ color: 0x8a6235 }));
+  trim.rotation.x = Math.PI / 2; trim.position.y = 3.25; stage.add(trim);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0x0c0704, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.4; ground.receiveShadow = true; stage.add(ground);
   for (const [x, z, c] of [[4, 5, 0xffd9a0], [-4, 5, 0xffd9a0], [0, -6, 0xff9a6a]]) {
-    const s = new THREE.SpotLight(c, 180, 30, 0.32, 0.6, 1.6); s.position.set(x, 9, z); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0005;
+    const s = new THREE.SpotLight(c, 130, 30, 0.32, 0.6, 1.6); s.position.set(x, 9, z); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0005;
     s.target.position.set(0, 1, 0); stage.add(s, s.target);
   }
 })();
@@ -225,8 +243,8 @@ async function showArena(a) { a_cur = a;
     scene.fog = skyHDR ? new THREE.Fog(0xc2c7cb, 45, 170) : new THREE.Fog(0xcfb79a, 90, 600);   // ujung pelataran melebur ke cakrawala foto
   } else {
     scene.add(stage); arenaObj = null; dancerSpot.set(0, 0, 0);
-    scene.environment = roomEnv; scene.background = new THREE.Color(0x070403); scene.fog = null;
-    sun.intensity = 0.4; sun.position.set(3, 10, 6); sun.target.position.set(0, 0, 0); hemi.intensity = 0.08;
+    scene.environment = roomEnv; scene.environmentIntensity = 0.65; scene.background = new THREE.Color(0x100906); scene.fog = null;
+    sun.intensity = 0.32; sun.position.set(3, 10, 6); sun.target.position.set(0, 0, 0); hemi.intensity = 0.24;
   }
   for (const pid of a.props || []) {
     const P = PROPS[pid], g = (await load(P.file)).scene.clone(true);
@@ -240,10 +258,11 @@ async function showArena(a) { a_cur = a;
   // di ponsel panel menutupi separuh bawah layar: bidik lebih rendah agar penari tampil di separuh atas
   controls.target.copy(dancerSpot).add(new THREE.Vector3(0, innerWidth < 900 ? 0.15 : 1.0, 0));
   camera.position.copy(clearCamera(a));
+  controls.update(); controls.saveState();
   fill.position.copy(camera.position).add(new THREE.Vector3(0, 2.2, 0)); fill.target.position.copy(dancerSpot).add(new THREE.Vector3(0, 1, 0)); fill.intensity = a.fill ?? 6;
   sun.shadow.camera.updateProjectionMatrix();
   $('#desc').textContent = a.desc;
-  const cr = [a.credit && `Arena: <a href="${a.url}" target="_blank" rel="noopener">${a.credit}</a>`, ...(a.props || []).map((p) => `Properti: <a href="${PROPS[p].url}" target="_blank" rel="noopener">${PROPS[p].credit}</a>`)].filter(Boolean);
+  const cr = [a.credit && `Arena: <a href="${a.url}" target="_blank" rel="noopener">${a.credit}</a>`, ...(a.props || []).map((p) => `Props: <a href="${PROPS[p].url}" target="_blank" rel="noopener">${PROPS[p].credit}</a>`)].filter(Boolean);
   $('#credit').innerHTML = (cr.length ? cr.join(' · ') + ' (CC BY 4.0, Sketchfab). ' : '') + 'Moves: SAM 3D Body from videos by Hendrawan et al. (CC BY 4.0), Y Bot rig (Adobe Mixamo).';
   $('#load').hidden = true;
 }
@@ -275,7 +294,7 @@ const MATS = {
   asli: null,
 };
 // tampilan "Asli" Penari Jawa: kulit sawo matang & rambut hitam (bukan logam), kain tidak memantul, cunduk tetap emas
-const SKIN = { Penari: { color: 0x9a6442, metalness: 0, roughness: 0.66, map: null }, Rambut: { color: 0x15100c, metalness: 0, roughness: 0.42, map: null },
+const SKIN = { Penari: { color: 0x9a6442, metalness: 0, roughness: 0.8, map: null }, Rambut: { color: 0x15100c, metalness: 0, roughness: 0.42, map: null },
   Cunduk: { metalness: 1, roughness: 0.3 }, Kemben: { metalness: 0, roughness: 0.6 }, Jarik: { metalness: 0, roughness: 0.75 }, Sampur: { color: 0x9c2424, metalness: 0, roughness: 0.6, map: null }, Stagen: { metalness: 0, roughness: 0.7 } };
 function naturalMat(o) {
   const f = SKIN[o.name]; if (!f) return o.material;
@@ -390,8 +409,101 @@ lookBox.innerHTML = LOOKS.map((l, i) => `<button type="button" class="chip" data
 arenaBox.addEventListener('click', (e) => { const b = e.target.closest('[data-arena]'); if (!b) return; arenaBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); showArena(ARENAS.find((a) => a.id === b.dataset.arena)).catch(fail); });
 lookBox.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (!b) return; lookBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); look = b.dataset.look; applyLook(); });
 $('#play').addEventListener('click', (e) => { playing = !playing; if (mixer) mixer.timeScale = playing ? speed : 0; e.currentTarget.textContent = playing ? 'Pause' : 'Play';
-  if (!playing) audio.pause(); });
+  if (!playing) { audio.pause(); $('#mplay').textContent = 'Play music'; } });
 $('#orbit').addEventListener('click', (e) => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); e.currentTarget.textContent = controls.autoRotate ? 'Camera orbiting' : 'Camera still'; });
+function resetCamera() {
+  controls.reset();
+  controls.autoRotate = false;
+  $('#orbit').setAttribute('aria-pressed', 'false'); $('#orbit').textContent = 'Camera still';
+}
+$('#reset-camera').addEventListener('click', resetCamera);
+
+// The same selected stage and dancer are rendered stereoscopically in WebXR.
+// Use a fixed viewing position facing the performer, with native headset tracking.
+const vrButton = $('#vr-enter');
+const vrStatus = $('#vr-status');
+let xrSupported = false, arenaReady = false, xrSession = null, desktopView = null;
+const viewerRig = new THREE.Group();
+async function checkVRSupport() {
+  try { xrSupported = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); }
+  catch { xrSupported = false; }
+  if (xrSession) return;
+  vrButton.disabled = !xrSupported || !arenaReady;
+  vrStatus.textContent = xrSupported ? 'Put on your headset and enter VR when the stage is ready.' : 'Immersive VR needs a compatible headset and browser. Explore this arena in 3D here.';
+}
+function restoreDesktopView() {
+  if (desktopView) {
+    viewerRig.remove(camera);
+    scene.remove(viewerRig);
+    if (desktopView.parent) desktopView.parent.add(camera);
+    camera.position.copy(desktopView.position);
+    camera.quaternion.copy(desktopView.quaternion);
+    controls.enabled = desktopView.controlsEnabled;
+    controls.autoRotate = desktopView.autoRotate;
+    desktopView = null;
+    resize();
+    controls.update();
+  }
+  xrSession = null;
+  vrButton.textContent = 'Enter VR';
+  vrButton.disabled = !xrSupported || !arenaReady;
+  vrStatus.textContent = 'Returned to the browser view.';
+}
+renderer.xr.addEventListener('sessionend', restoreDesktopView);
+vrButton.addEventListener('click', async () => {
+  if (xrSession) {
+    await xrSession.end().catch(() => { vrStatus.textContent = 'Use your headset to exit VR.'; });
+    return;
+  }
+  if (!xrSupported || !arenaReady || !$('#load').hidden) return;
+  vrButton.disabled = true;
+  vrStatus.textContent = 'Starting immersive VR…';
+  try {
+    xrSession = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
+    desktopView = { parent: camera.parent, position: camera.position.clone(), quaternion: camera.quaternion.clone(), controlsEnabled: controls.enabled, autoRotate: controls.autoRotate };
+    const position = clearCamera(a_cur);
+    viewerRig.position.set(position.x, dancerSpot.y + (a_cur.crowdY || 0), position.z);
+    viewerRig.rotation.set(0, Math.atan2(position.x - dancerSpot.x, position.z - dancerSpot.z), 0);
+    scene.add(viewerRig);
+    viewerRig.add(camera);
+    camera.position.set(0, 0, 0);
+    camera.quaternion.identity();
+    controls.enabled = false;
+    controls.autoRotate = false;
+    await renderer.xr.setSession(xrSession);
+    vrButton.textContent = 'Exit VR';
+    vrStatus.textContent = 'Immersive viewing is active. Use the headset system controls to exit.';
+  } catch {
+    if (xrSession) await xrSession.end().catch(() => {});
+    restoreDesktopView();
+    vrStatus.textContent = 'VR could not start. Check headset and browser permissions, then try again.';
+  } finally {
+    vrButton.disabled = !xrSupported || !arenaReady;
+  }
+});
+checkVRSupport();
+navigator.xr?.addEventListener('devicechange', checkVRSupport);
+
+$('#toggle-panel').addEventListener('click', (event) => {
+  const panel = $('#arena-panel'); panel.hidden = !panel.hidden;
+  event.currentTarget.textContent = panel.hidden ? 'Show controls' : 'Hide controls';
+  event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+  if (innerWidth < 900 && a_cur) {
+    controls.target.copy(dancerSpot).add(new THREE.Vector3(0, panel.hidden ? 1.0 : 0.15, 0)); controls.update();
+  }
+});
+canvas.addEventListener('keydown', (event) => {
+  if (event.key === 'Home') resetCamera();
+  else if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {
+    const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    if (event.key === 'ArrowLeft') spherical.theta -= 0.12;
+    if (event.key === 'ArrowRight') spherical.theta += 0.12;
+    if (event.key === 'ArrowUp') spherical.phi = Math.max(0.1, spherical.phi - 0.10);
+    if (event.key === 'ArrowDown') spherical.phi = Math.min(Math.PI / 2, spherical.phi + 0.10);
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical)); controls.update();
+  } else return;
+  event.preventDefault();
+});
 $('#speed').addEventListener('click', (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; if (mixer && playing) mixer.timeScale = speed; e.currentTarget.textContent = `Speed ${speed}×`; });
 let moves = [];
 window.__showKey = (k) => { const i = moves.findIndex((m) => m.key === k); if (i < 0) throw new Error('gerak tidak ada: ' + k); sel.value = String(i); return showMove(moves[i]); };   // perekam video
@@ -399,12 +511,20 @@ sel.addEventListener('change', () => showMove(moves[+sel.value]).catch(fail));
 function fail(e) { $('#load').hidden = false; $('#load').textContent = 'Failed to load: ' + (e && e.message || e) + '. Reload the page.'; console.error(e); }
 
 function resize() {
+  if (renderer.xr.isPresenting) return;
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix(); bloom.resolution.set(w, h);
 }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.1); if (mixer) mixer.update(dt); if (crowd.visible) for (const u of crowdMix) u.mx.update(dt); controls.update(); composer.render(); });
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (document.hidden && !renderer.xr.isPresenting) return;
+  if (mixer) mixer.update(dt);
+  if (crowd.visible) for (const u of crowdMix) u.mx.update(dt);
+  if (renderer.xr.isPresenting) renderer.render(scene, camera);
+  else { controls.update(); composer.render(); }
+});
 
 (async () => {
   try {
@@ -421,6 +541,8 @@ renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.1); if
     const q = new URLSearchParams(location.search), start = Math.max(0, moves.findIndex((m) => m.key === q.get('gerak')));
     sel.value = String(start);
     await skyReady; await showArena(ARENAS[0]); await showMove(moves[start]);
+    arenaReady = true;
+    checkVRSupport();
     await initMusic(); await buildCrowd();
   } catch (e) { fail(e); }
 })();
